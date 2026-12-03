@@ -1,17 +1,19 @@
-> **See `VALIDATION-SPRINT-REPORT.md` first — it supersedes stale sections below.**
+> Supersedes earlier lists. See VALIDATION-SPRINT-REPORT.md for history.
 
-# Remaining blockers / open items
-1. Production `VOTEL_API_KEY` server env var + key scope/permissions unknown (sandbox used proxy-injected auth).
-2. Update request body unverified; needs explicit approval for the sandbox live write test.
-3. Two "Growth Suite" Supabase projects exist — confirm the production DB before any migration.
-4. `votel_001_foundation.sql` not applied; pg repos never run against a DB.
-5. Dashboard school auth is a GHL-signed JWT.
-6. Votel contact deep-link URL unknown ("Open in GHL" equivalent).
-7. Submission recording/reporting path unproven (sandbox has 0 submissions); native recording needs separate investigation without email-matched writes.
-8. Parity unverified for GHL tags, pipelines/opportunities, conversations, media, email.
-9. Eligibility grade levels recorded but not enforced.
-10. No lightweight forms list; pagination and rate limits unverified.
-11. Does Votel bump `version` on every edit? (schema hash mitigates)
-12. Business decision: consent fields writing back to contacts.
-13. Conditional logic in forms not representable/verified; 5 of 12 forms rejected (file_upload, payment, full_name).
-14. PoC renderer may post unknown hidden fields (server rejects them; UX to confirm).
+# Prevents STAGING (owner actions)
+1. Create/confirm an isolated staging Postgres (not production) and give its host for `STAGING_DB_HOST_ALLOWLIST` — SUPABASE-IDENTITY-FINDINGS.md.
+2. Create two separate Vercel staging projects with the env names in `.env.staging.example`; deploy with `vercel.staging.json` (no crons).
+3. Sandbox Votel API key for the staging env.
+4. (Optional) approve the live plan to enable non-textarea types: LIVE-FIELD-TEST-PLAN-PROPOSED.md.
+Not blockers: Votel SSO question; pooler run (fallback: direct connection string).
+
+# Prevents PRODUCTION
+1. Production DB identity unconfirmed; RLS disabled on 139 tables (CRITICAL advisory) in the likely-live project.
+2. votel_001 / votel_002 never applied outside disposable DBs; conditions in POOLER-AND-BACKSTOP-RESULTS.md.
+3. Live write semantics unverified except textarea: clearing (`""` vs `null`), multiselect format, date/number/phone/dropdown behaviour.
+4. Production `VOTEL_API_KEY` scope/permissions; rate limits/pagination unknown.
+5. Dashboard `/school/{locationId}` auto-mint trust model (pre-existing) vs `require_staff_login`; SSO decision.
+6. Verified email-change process not built (EMAIL-CHANGE-DESIGN.md).
+7. Conditional logic, signatures, validation rules not supported/verified; payments forms deferred; files stay portal-side (no Votel-native file storage claimed).
+8. Votel contact deep-link URL unknown; parity for tags/pipelines/conversations/email unverified.
+9. Pooler run on real Supabase pooler not done.

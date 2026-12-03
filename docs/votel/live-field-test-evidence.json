@@ -1,0 +1,559 @@
+[
+  {
+    "step": "C1a",
+    "at": "2026-12-03T12:23:14.854Z",
+    "contact": "sarah",
+    "key": "custom_emergency_contact_name",
+    "executed": true,
+    "cases": [
+      {
+        "label": "clear with \"\"",
+        "expect": "accept",
+        "request": {
+          "method": "PATCH",
+          "path": "/leads/{id}/view",
+          "body": {
+            "updates": {
+              "custom_emergency_contact_name": ""
+            }
+          }
+        },
+        "http_status": 200,
+        "response": {
+          "success": true,
+          "updated_fields": [
+            "custom_emergency_contact_name"
+          ],
+          "validation_errors": []
+        },
+        "changed_keys": [
+          "custom_fields.custom_emergency_contact_name"
+        ],
+        "readback_flat": "",
+        "readback_custom_fields": "",
+        "readback_type": "string",
+        "other_contact_unchanged": true,
+        "counts_unchanged": true,
+        "accepted": true,
+        "restore": {
+          "request": {
+            "updates": {
+              "custom_emergency_contact_name": "<original:12ch>"
+            }
+          },
+          "http_status": 200,
+          "response": {
+            "success": true,
+            "updated_fields": [
+              "custom_emergency_contact_name"
+            ],
+            "validation_errors": []
+          },
+          "remaining_diff_vs_original": [],
+          "identical_to_original": true,
+          "readback_after_restore": "John Johnson",
+          "key_present_after_restore": true
+        }
+      }
+    ],
+    "preflight": {
+      "enabled_triggers": [
+        {
+          "type": "form"
+        },
+        {
+          "type": "form"
+        }
+      ],
+      "counts": {
+        "total": 624,
+        "runs": {
+          "sarah": 0,
+          "michael": 0
+        }
+      }
+    },
+    "final": {
+      "sarah_identical": true,
+      "michael_identical": true,
+      "counts": {
+        "total": 624,
+        "runs": {
+          "sarah": 0,
+          "michael": 0
+        }
+      }
+    }
+  },
+  {
+    "step": "C1b",
+    "at": "2026-12-03T12:23:23.447Z",
+    "contact": "sarah",
+    "key": "custom_emergency_contact_name",
+    "executed": true,
+    "cases": [
+      {
+        "label": "clear with null",
+        "expect": "accept",
+        "request": {
+          "method": "PATCH",
+          "path": "/leads/{id}/view",
+          "body": {
+            "updates": {
+              "custom_emergency_contact_name": null
+            }
+          }
+        },
+        "http_status": 200,
+        "response": {
+          "success": true,
+          "updated_fields": [
+            "custom_emergency_contact_name"
+          ],
+          "validation_errors": []
+        },
+        "changed_keys": [
+          "custom_fields.custom_emergency_contact_name"
+        ],
+        "readback_flat": null,
+        "readback_custom_fields": null,
+        "readback_type": "object",
+        "other_contact_unchanged": true,
+        "counts_unchanged": true,
+        "accepted": true,
+        "restore": {
+          "request": {
+            "updates": {
+              "custom_emergency_contact_name": "<original:12ch>"
+            }
+          },
+          "http_status": 200,
+          "response": {
+            "success": true,
+            "updated_fields": [
+              "custom_emergency_contact_name"
+            ],
+            "validation_errors": []
+          },
+          "remaining_diff_vs_original": [],
+          "identical_to_original": true,
+          "readback_after_restore": "John Johnson",
+          "key_present_after_restore": true
+        }
+      }
+    ],
+    "preflight": {
+      "enabled_triggers": [
+        {
+          "type": "form"
+        },
+        {
+          "type": "form"
+        }
+      ],
+      "counts": {
+        "total": 624,
+        "runs": {
+          "sarah": 0,
+          "michael": 0
+        }
+      }
+    },
+    "final": {
+      "sarah_identical": true,
+      "michael_identical": true,
+      "counts": {
+        "total": 624,
+        "runs": {
+          "sarah": 0,
+          "michael": 0
+        }
+      }
+    }
+  },
+  {
+    "step": "T1",
+    "at": "2026-12-03T12:23:35.786Z",
+    "contact": "sarah",
+    "key": "custom_emergency_contact_name",
+    "executed": true,
+    "cases": [
+      {
+        "label": "text",
+        "expect": "accept",
+        "request": {
+          "method": "PATCH",
+          "path": "/leads/{id}/view",
+          "body": {
+            "updates": {
+              "custom_emergency_contact_name": "LIVE-TEST text 2026-12-03"
+            }
+          }
+        },
+        "http_status": 200,
+        "response": {
+          "success": true,
+          "updated_fields": [
+            "custom_emergency_contact_name"
+          ],
+          "validation_errors": []
+        },
+        "changed_keys": [
+          "custom_fields.custom_emergency_contact_name"
+        ],
+        "readback_flat": "LIVE-TEST text 2026-12-03",
+        "readback_custom_fields": "LIVE-TEST text 2026-12-03",
+        "readback_type": "string",
+        "other_contact_unchanged": true,
+        "counts_unchanged": true,
+        "accepted": true,
+        "restore": {
+          "request": {
+            "updates": {
+              "custom_emergency_contact_name": "<original:12ch>"
+            }
+          },
+          "http_status": 200,
+          "response": {
+            "success": true,
+            "updated_fields": [
+              "custom_emergency_contact_name"
+            ],
+            "validation_errors": []
+          },
+          "remaining_diff_vs_original": [],
+          "identical_to_original": true,
+          "readback_after_restore": "John Johnson",
+          "key_present_after_restore": true
+        }
+      }
+    ],
+    "preflight": {
+      "enabled_triggers": [
+        {
+          "type": "form"
+        },
+        {
+          "type": "form"
+        }
+      ],
+      "counts": {
+        "total": 624,
+        "runs": {
+          "sarah": 0,
+          "michael": 0
+        }
+      }
+    },
+    "final": {
+      "sarah_identical": true,
+      "michael_identical": true,
+      "counts": {
+        "total": 624,
+        "runs": {
+          "sarah": 0,
+          "michael": 0
+        }
+      }
+    }
+  },
+  {
+    "step": "T2",
+    "at": "2026-12-03T12:23:37.244Z",
+    "contact": "sarah",
+    "key": "custom_emergency_contact_phone",
+    "executed": true,
+    "cases": [
+      {
+        "label": "phone",
+        "expect": "accept",
+        "request": {
+          "method": "PATCH",
+          "path": "/leads/{id}/view",
+          "body": {
+            "updates": {
+              "custom_emergency_contact_phone": "215-555-0199"
+            }
+          }
+        },
+        "http_status": 200,
+        "response": {
+          "success": true,
+          "updated_fields": [
+            "custom_emergency_contact_phone"
+          ],
+          "validation_errors": []
+        },
+        "changed_keys": [
+          "custom_fields.custom_emergency_contact_phone"
+        ],
+        "readback_flat": "215-555-0199",
+        "readback_custom_fields": "215-555-0199",
+        "readback_type": "string",
+        "other_contact_unchanged": true,
+        "counts_unchanged": true,
+        "accepted": true,
+        "restore": {
+          "request": {
+            "updates": {
+              "custom_emergency_contact_phone": "<original:12ch>"
+            }
+          },
+          "http_status": 200,
+          "response": {
+            "success": true,
+            "updated_fields": [
+              "custom_emergency_contact_phone"
+            ],
+            "validation_errors": []
+          },
+          "remaining_diff_vs_original": [],
+          "identical_to_original": true,
+          "readback_after_restore": "215-555-0101",
+          "key_present_after_restore": true
+        }
+      }
+    ],
+    "preflight": {
+      "enabled_triggers": [
+        {
+          "type": "form"
+        },
+        {
+          "type": "form"
+        }
+      ],
+      "counts": {
+        "total": 624,
+        "runs": {
+          "sarah": 0,
+          "michael": 0
+        }
+      }
+    },
+    "final": {
+      "sarah_identical": true,
+      "michael_identical": true,
+      "counts": {
+        "total": 624,
+        "runs": {
+          "sarah": 0,
+          "michael": 0
+        }
+      }
+    }
+  },
+  {
+    "step": "T3",
+    "at": "2026-12-03T12:23:38.814Z",
+    "contact": "sarah",
+    "key": "custom_student_2_allergies",
+    "executed": true,
+    "cases": [
+      {
+        "label": "multiline",
+        "expect": "accept",
+        "request": {
+          "method": "PATCH",
+          "path": "/leads/{id}/view",
+          "body": {
+            "updates": {
+              "custom_student_2_allergies": "LIVE-TEST line1\nline2"
+            }
+          }
+        },
+        "http_status": 200,
+        "response": {
+          "success": true,
+          "updated_fields": [
+            "custom_student_2_allergies"
+          ],
+          "validation_errors": []
+        },
+        "changed_keys": [
+          "custom_fields.custom_student_2_allergies"
+        ],
+        "readback_flat": "LIVE-TEST line1\nline2",
+        "readback_custom_fields": "LIVE-TEST line1\nline2",
+        "readback_type": "string",
+        "other_contact_unchanged": true,
+        "counts_unchanged": true,
+        "accepted": true,
+        "restore": {
+          "request": {
+            "updates": {
+              "custom_student_2_allergies": "<original:4ch>"
+            }
+          },
+          "http_status": 200,
+          "response": {
+            "success": true,
+            "updated_fields": [
+              "custom_student_2_allergies"
+            ],
+            "validation_errors": []
+          },
+          "remaining_diff_vs_original": [],
+          "identical_to_original": true,
+          "readback_after_restore": "None",
+          "key_present_after_restore": true
+        }
+      },
+      {
+        "label": "3900 chars",
+        "expect": "accept",
+        "request": {
+          "method": "PATCH",
+          "path": "/leads/{id}/view",
+          "body": {
+            "updates": {
+              "custom_student_2_allergies": "LIVE-TEST long xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx"
+            }
+          }
+        },
+        "http_status": 200,
+        "response": {
+          "success": true,
+          "updated_fields": [
+            "custom_student_2_allergies"
+          ],
+          "validation_errors": []
+        },
+        "changed_keys": [
+          "custom_fields.custom_student_2_allergies"
+        ],
+        "readback_flat": "LIVE-TEST long xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx",
+        "readback_custom_fields": "LIVE-TEST long xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx",
+        "readback_type": "string",
+        "other_contact_unchanged": true,
+        "counts_unchanged": true,
+        "accepted": true,
+        "restore": {
+          "request": {
+            "updates": {
+              "custom_student_2_allergies": "<original:4ch>"
+            }
+          },
+          "http_status": 200,
+          "response": {
+            "success": true,
+            "updated_fields": [
+              "custom_student_2_allergies"
+            ],
+            "validation_errors": []
+          },
+          "remaining_diff_vs_original": [],
+          "identical_to_original": true,
+          "readback_after_restore": "None",
+          "key_present_after_restore": true
+        }
+      }
+    ],
+    "preflight": {
+      "enabled_triggers": [
+        {
+          "type": "form"
+        },
+        {
+          "type": "form"
+        }
+      ],
+      "counts": {
+        "total": 624,
+        "runs": {
+          "sarah": 0,
+          "michael": 0
+        }
+      }
+    },
+    "final": {
+      "sarah_identical": true,
+      "michael_identical": true,
+      "counts": {
+        "total": 624,
+        "runs": {
+          "sarah": 0,
+          "michael": 0
+        }
+      }
+    }
+  },
+  {
+    "step": "T4",
+    "at": "2026-12-03T12:23:40.927Z",
+    "contact": "sarah",
+    "key": "custom_open_house_date",
+    "executed": true,
+    "cases": [
+      {
+        "label": "valid date",
+        "expect": "accept",
+        "request": {
+          "method": "PATCH",
+          "path": "/leads/{id}/view",
+          "body": {
+            "updates": {
+              "custom_open_house_date": "2026-12-31"
+            }
+          }
+        },
+        "http_status": 200,
+        "response": {
+          "success": true,
+          "updated_fields": [
+            "custom_open_house_date"
+          ],
+          "validation_errors": []
+        },
+        "changed_keys": [
+          "custom_fields.custom_open_house_date"
+        ],
+        "readback_flat": "2026-12-31",
+        "readback_custom_fields": "2026-12-31",
+        "readback_type": "string",
+        "other_contact_unchanged": true,
+        "counts_unchanged": true,
+        "accepted": true,
+        "restore": {
+          "request": {
+            "updates": {
+              "custom_open_house_date": null
+            }
+          },
+          "http_status": 200,
+          "response": {
+            "success": true,
+            "updated_fields": [
+              "custom_open_house_date"
+            ],
+            "validation_errors": []
+          },
+          "remaining_diff_vs_original": [
+            "custom_fields.custom_open_house_date"
+          ],
+          "identical_to_original": false,
+          "readback_after_restore": null,
+          "key_present_after_restore": true
+        }
+      }
+    ],
+    "preflight": {
+      "enabled_triggers": [
+        {
+          "type": "form"
+        },
+        {
+          "type": "form"
+        }
+      ],
+      "counts": {
+        "total": 624,
+        "runs": {
+          "sarah": 0,
+          "michael": 0
+        }
+      }
+    },
+    "stopped": "restoration NOT identical to original: custom_fields.custom_open_house_date"
+  }
+]

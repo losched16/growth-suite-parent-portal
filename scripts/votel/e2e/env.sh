@@ -11,5 +11,5 @@ export VOTEL_API_BASE="http://127.0.0.1:4010/api"
 export PARENT_PORTAL_BASE_URL="http://127.0.0.1:3100"
 unset NODE_USE_ENV_PROXY HTTPS_PROXY HTTP_PROXY https_proxy http_proxy
 export NO_PROXY=127.0.0.1,localhost
-export VOTEL_WRITE_TYPES="text,phone"   # MOCK ONLY: exercises non-textarea types against the mock; hosted staging leaves this unset until the live field-type plan is approved
+export VOTEL_WRITE_TYPES=""   # text+phone+textarea are live-verified defaults; other types stay off
 export VOTEL_RECONCILE_SECRET="e2e-recon"

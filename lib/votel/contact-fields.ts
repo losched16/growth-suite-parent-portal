@@ -12,7 +12,7 @@
 // cannot send an unvalidated key/value.
 //
 // LIVE-VERIFIED vs not (see docs/votel/FIELD-SUPPORT-MATRIX.md):
-//   textarea  — verified live 2026-12-03 (update + independent readback + restore)
+//   textarea, text, phone — verified live 2026-12-03 (update + independent readback + restore; docs/votel/LIVE-FIELD-TEST-RESULTS.md)
 //   every other type — mocked/spec-validated only until the approved live test plan is run.
 //   They are therefore OFF by default and enabled per environment via VOTEL_WRITE_TYPES.
 
@@ -27,7 +27,7 @@ export interface FieldSpec {
 export type FieldSpecs = Record<string, FieldSpec>;
 
 /** Types whose write has been proven against the real API. */
-export const LIVE_VERIFIED_WRITE_TYPES: readonly string[] = ['textarea'];
+export const LIVE_VERIFIED_WRITE_TYPES: readonly string[] = ['textarea', 'text', 'phone'];
 /** Types the validator knows how to check. Anything else is never writable. */
 export const KNOWN_TYPES: readonly string[] = ['text', 'textarea', 'dropdown', 'checkbox', 'multiselect', 'date', 'phone', 'number'];
 /** Standard contact fields are identity: prefill-only. Email change is a separate, verified process (docs/votel/EMAIL-CHANGE-DESIGN.md). */
@@ -42,7 +42,7 @@ export function writePolicyFromEnv(env: Record<string, string | undefined> = pro
   return { writableTypes: new Set([...LIVE_VERIFIED_WRITE_TYPES, ...extra]) };
 }
 
-/** Wire value used to clear a field. UNVERIFIED (empty string vs null): live test C1 in the proposed plan. */
+/** Wire value used to clear a field. LIVE: both '' and null are accepted (200); '' reads back '' and restores cleanly. */
 export const CLEAR_WIRE_VALUE = '';
 
 export type FieldCheck = { ok: true; value: string } | { ok: false; code: string };

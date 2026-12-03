@@ -21,13 +21,15 @@ const SPECS: FieldSpecs = {
 };
 const v = (k: string, val: string, p = ALL) => validateForSpec(k, SPECS[k], val, p, new Date('2026-12-03T00:00:00Z'));
 
-test('only textarea is enabled by default (the only live-verified write type)', () => {
-  assert.deepEqual([...LIVE_VERIFIED_WRITE_TYPES], ['textarea']);
+test('only live-verified types (textarea, text, phone) are enabled by default', () => {
+  assert.deepEqual([...LIVE_VERIFIED_WRITE_TYPES], ['textarea', 'text', 'phone']);
   const p = writePolicyFromEnv({});
   assert.equal(validateForSpec('custom_a_area', SPECS.custom_a_area, 'hi', p).ok, true);
-  assert.deepEqual(validateForSpec('custom_a_text', SPECS.custom_a_text, 'hi', p), { ok: false, code: 'type_not_enabled:text' });
+  assert.equal(validateForSpec('custom_a_text', SPECS.custom_a_text, 'hi', p).ok, true);
+  const dateKey = 'custom_a_future';
+  assert.deepEqual(validateForSpec(dateKey, SPECS[dateKey], '2026-12-31', p), { ok: false, code: 'type_not_enabled:date' });
   const p2 = writePolicyFromEnv({ VOTEL_WRITE_TYPES: 'text, date, bogus' });
-  assert.equal(validateForSpec('custom_a_text', SPECS.custom_a_text, 'hi', p2).ok, true);
+  assert.equal(validateForSpec(dateKey, SPECS[dateKey], '2026-12-31', p2).ok, true);
   assert.equal(p2.writableTypes.has('bogus'), false);
 });
 
@@ -168,9 +170,9 @@ test('sync validates against Votel field_specs: wrong option / readonly / disabl
   const r2 = await submitVotelForm({ claims: w2.claimsA, assignmentId: ID.assignFamily, idempotencyKey: 'idem-spec-ro-00000', answers: { n_s1a: 'x' } }, w2.deps);
   assert.match(r2.syncError ?? '', /field_readonly/);
 
-  const w3 = specWorld({ custom_emergency_contact_name: { type: 'text' } });   // default policy: text not enabled
+  const w3 = specWorld({ custom_emergency_contact_name: { type: 'date' } });   // default policy: date not enabled (not live-verified)
   const r3 = await submitVotelForm({ claims: w3.claimsA, assignmentId: ID.assignFamily, idempotencyKey: 'idem-spec-off-0000', answers: { n_ecn: 'Kim' } }, w3.deps);
-  assert.match(r3.syncError ?? '', /type_not_enabled:text/);
+  assert.match(r3.syncError ?? '', /type_not_enabled:date/);
   assert.equal(w3.votel.writes.length, 0);
 });
 

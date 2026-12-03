@@ -90,6 +90,7 @@ export interface FormAssignment {
   studentId: string | null;
   academicYear: string;
   dueDate: string | null;
+  required: boolean;
 }
 
 export interface ImportedForm {

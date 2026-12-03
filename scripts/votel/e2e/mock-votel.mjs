@@ -16,6 +16,14 @@ const seed = () => ({
   '60877106-693a-4e8e-873f-0f67d3a6db62': { id: '60877106-693a-4e8e-873f-0f67d3a6db62', email: 'michael.smith@example.invalid', first_name: 'Michael', last_name: 'Smith', phone: '555-0102', tags: ['sandbox-test'],
     custom_fields: { custom_student_1_first_name: 'Noah', custom_student_1_last_name: 'Smith', custom_student_1_allergies: 'MICHAEL-ONLY-SECRET', custom_emergency_contact_name: 'Rita Smith', custom_emergency_contact_phone: '555-0198' } },
 });
+// Field specs as Votel returns them in GET /leads/{id}/view -> field_specs (type/label/required/readonly). Types by naming convention.
+const specFor = (k) => ({ type: /allergies|notes/.test(k) ? 'textarea' : /phone/.test(k) ? 'phone' : 'text', label: k, required: false, readonly: false });
+const viewOf = (lead) => {
+  const flat = { id: lead.id, email: lead.email, first_name: lead.first_name, last_name: lead.last_name, phone: lead.phone, tags: lead.tags, ...lead.custom_fields };
+  const field_specs = { first_name: { type: 'text', label: 'First Name', required: false, readonly: false }, email: { type: 'email', label: 'Email', required: false, readonly: false } };
+  for (const k of Object.keys(lead.custom_fields)) field_specs[k] = specFor(k);
+  return { lead_id: lead.id, ui_config: {}, data: { ...flat, custom_fields: { ...lead.custom_fields } }, field_specs };
+};
 let leads = seed(); let mode = 'ok'; let writes = []; let reads = 0;
 const json = (res, code, body) => { res.writeHead(code, { 'Content-Type': 'application/json' }); res.end(JSON.stringify(body)); };
 const body = (req) => new Promise((r) => { let s = ''; req.on('data', (c) => (s += c)); req.on('end', () => { try { r(s ? JSON.parse(s) : {}); } catch { r(null); } }); });
@@ -33,10 +41,13 @@ http.createServer(async (req, res) => {
   if (parts[0] === 'leads' && parts[1]) {
     const lead = leads[parts[1]]; if (!lead) return json(res, 404, { detail: 'not found' });
     if (m === 'GET' && parts.length === 2) { reads++; return json(res, 200, structuredClone(lead)); }
+    if (m === 'GET' && parts[2] === 'view') { reads++; return json(res, 200, viewOf(lead)); }
     if (m === 'PATCH' && parts[2] === 'view') {
       const b = await body(req); const cf = b?.updates;
       if (!cf || typeof cf !== 'object') return json(res, 422, { detail: [{ type: 'missing', loc: ['body', 'updates'], msg: 'Field required', input: b }] });
       writes.push({ id: parts[1], fields: cf, at: new Date().toISOString() });
+      const unknown = Object.keys(cf).filter((k) => !(k in lead.custom_fields) && !['first_name', 'last_name', 'phone', 'email'].includes(k));
+      if (unknown.length) return json(res, 200, { success: false, updated_fields: [], validation_errors: unknown.map((k) => ({ field: k, message: 'unknown field' })) });
       if (mode === 'write500_not_applied') return json(res, 500, { detail: 'boom' });
       if (mode === 'write500_applied') { Object.assign(lead.custom_fields, cf); return json(res, 500, { detail: 'boom after apply' }); }
       if (mode === 'ignore') return json(res, 200, { success: true });

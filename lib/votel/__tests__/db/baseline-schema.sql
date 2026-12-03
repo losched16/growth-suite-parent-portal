@@ -3,7 +3,7 @@
 -- production. Used only against a disposable database.
 CREATE EXTENSION IF NOT EXISTS pgcrypto;
 CREATE TABLE schools (id uuid PRIMARY KEY DEFAULT gen_random_uuid(), name text NOT NULL, slug text, ghl_location_id text, sync_mode text NOT NULL DEFAULT 'snapshot' CHECK (sync_mode IN ('snapshot','attributes_only','off')));
-CREATE TABLE families (id uuid PRIMARY KEY DEFAULT gen_random_uuid(), school_id uuid NOT NULL REFERENCES schools(id) ON DELETE CASCADE, name text);
+CREATE TABLE families (id uuid PRIMARY KEY DEFAULT gen_random_uuid(), school_id uuid NOT NULL REFERENCES schools(id) ON DELETE CASCADE, display_name text);
 CREATE TABLE parents (
   id uuid PRIMARY KEY DEFAULT gen_random_uuid(),
   family_id uuid NOT NULL REFERENCES families(id) ON DELETE CASCADE,

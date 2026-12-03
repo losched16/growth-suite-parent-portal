@@ -18,7 +18,7 @@ const S1 = '11111111-1111-4111-8111-111111111111', S2 = '22222222-2222-4222-8222
 const id = (n) => `00000000-0000-4000-8000-${String(n).padStart(12, '0')}`;
 const PW = { sarah: 'Sarah-Test-Pass-1!', michael: 'Michael-Test-Pass-2!', coparent: 'Pat-Test-Pass-3!', other: 'Other-School-Pass-4!' };
 await c.query(`TRUNCATE schools CASCADE`);
-await c.query(`INSERT INTO schools (id,name,slug,ghl_location_id) VALUES ($1,'Maple Grove Montessori (synthetic)','maple','LOC-MAPLE'),($2,'Harbor Light Academy (synthetic)','harbor','LOC-HARBOR')`, [S1, S2]);
+await c.query(`INSERT INTO schools (id,name,slug,ghl_location_id,require_staff_login) VALUES ($1,'Maple Grove Montessori (synthetic)','maple','LOC-MAPLE',true),($2,'Harbor Light Academy (synthetic)','harbor','LOC-HARBOR',true)`, [S1, S2]);
 await c.query(`INSERT INTO school_branding (school_id,display_name,primary_color,primary_color_soft,primary_color_fg,support_email) VALUES ($1,'Maple Grove Montessori','#047857','#d1fae5','#064e3b','office@maple.example.invalid'),($2,'Harbor Light Academy','#1d4ed8','#dbeafe','#1e3a8a','office@harbor.example.invalid')`, [S1, S2]);
 await c.query(`INSERT INTO families (id,school_id,display_name) VALUES ($1,$4,'Johnson Family'),($2,$4,'Smith Family'),($3,$5,'Rivera Family')`, [id(1), id(2), id(3), S1, S2]);
 const ph = Object.fromEntries(await Promise.all(Object.entries(PW).map(async ([k, v]) => [k, await hashPassword(v)])));
@@ -31,6 +31,8 @@ await c.query(`INSERT INTO parents (id,family_id,school_id,is_primary,email,firs
 await c.query(`INSERT INTO students (id,family_id,first_name,last_name,grade) VALUES ($1,$4,'Emma','Johnson','3'),($2,$4,'Lucas','Johnson','1'),($3,$5,'Noah','Smith','2'),($6,$7,'Ivy','Rivera','K')`, [id(21), id(22), id(23), id(1), id(2), id(24), id(3)]);
 await c.query(`INSERT INTO enrollments (student_id,school_id,academic_year,status) SELECT s.id,f.school_id,'2026-27','enrolled' FROM students s JOIN families f ON f.id=s.family_id`);
 await c.query(`UPDATE students s SET school_id=f.school_id FROM families f WHERE f.id=s.family_id`);
+// standalone staff (magic-link login; migration 056): synthetic admins, one per school
+await c.query(`INSERT INTO school_staff (school_id,email,name,role) VALUES ($1,'admin@maple.example.invalid','Maple Admin (synthetic)','admin'),($2,'admin@harbor.example.invalid','Harbor Admin (synthetic)','admin')`, [S1, S2]);
 // Votel mappings: school->account, parent->contact (the family primary's contact is the write target), student->slot
 await c.query(`INSERT INTO votel_school_accounts (school_id,votel_account_id) VALUES ($1,'30e29ef3-ec18-4f86-a520-1658744681bb'),($2,'99999999-9999-4999-8999-999999999999')`, [S1, S2]);
 await c.query(`INSERT INTO votel_parent_contacts (parent_id,votel_contact_id) VALUES ($1,'8369e2c4-4f66-41c4-8f0f-98684d69815f'),($2,'8369e2c4-4f66-41c4-8f0f-98684d69815f'),($3,'60877106-693a-4e8e-873f-0f67d3a6db62')`, [id(11), id(12), id(13)]);

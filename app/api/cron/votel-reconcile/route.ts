@@ -18,7 +18,9 @@ export const maxDuration = 120;
 
 export async function GET(request: NextRequest) {
   if (!votelPortalEnabled()) return new NextResponse('Not found', { status: 404 });
-  const secret = process.env.CRON_SECRET;
+  // Staging sets ONLY VOTEL_RECONCILE_SECRET (CRON_SECRET is forbidden there, so no scheduled job can ever authenticate);
+  // the reconciler is then run by hand: curl -H "Authorization: Bearer $VOTEL_RECONCILE_SECRET" <staging-url>/api/cron/votel-reconcile
+  const secret = process.env.VOTEL_RECONCILE_SECRET || process.env.CRON_SECRET;
   if (!secret || request.headers.get('authorization') !== `Bearer ${secret}`) {
     return NextResponse.json({ error: 'unauthorized' }, { status: 401 });
   }

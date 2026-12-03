@@ -50,12 +50,12 @@ export const pgMappingRepo: MappingRepo = {
   async getAssignment(id) {
     const { rows } = await query<{
       id: string; school_id: string; votel_form_id: string; version: string; status: FormAssignment['status'];
-      family_id: string | null; student_id: string | null; academic_year: string; due_date: string | null;
-    }>(`SELECT id, school_id, votel_form_id, version, status, family_id, student_id, academic_year, due_date::text
+      family_id: string | null; student_id: string | null; academic_year: string; due_date: string | null; required: boolean;
+    }>(`SELECT id, school_id, votel_form_id, version, status, family_id, student_id, academic_year, due_date::text, required
           FROM votel_form_assignments WHERE id = $1`, [id]);
     const r = rows[0];
     return r ? { id: r.id, schoolId: r.school_id, votelFormId: r.votel_form_id, version: r.version, status: r.status,
-      familyId: r.family_id, studentId: r.student_id, academicYear: r.academic_year, dueDate: r.due_date } : null;
+      familyId: r.family_id, studentId: r.student_id, academicYear: r.academic_year, dueDate: r.due_date, required: r.required === true } : null;
   },
 
   async getApprovedImport(schoolId, votelFormId, version) {
@@ -185,7 +185,7 @@ export const pgFileRepo: FileRepo = {
 // Parent-facing list of published Votel assignments for THIS family (plus the family's latest outcome per assignment).
 export type ParentFormStatus = 'todo' | 'completed' | 'processing' | 'needs_attention';
 export interface ParentAssignmentRow {
-  assignmentId: string; formName: string; academicYear: string; dueDate: string | null;
+  assignmentId: string; formName: string; academicYear: string; dueDate: string | null; required: boolean; syncStatus: SyncStatus | null;
   studentId: string | null; studentName: string | null; status: ParentFormStatus; lastSubmittedAt: Date | null;
 }
 export function parentStatus(last: SyncStatus | null): ParentFormStatus {
@@ -195,8 +195,8 @@ export function parentStatus(last: SyncStatus | null): ParentFormStatus {
   return 'processing';   // pending / in_flight / failed (will retry) / unverified: received, the school's copy is catching up
 }
 export async function listParentAssignments(claims: { parent_id: string; school_id: string; family_id: string }): Promise<ParentAssignmentRow[]> {
-  const { rows } = await query<{ id: string; name: string; academic_year: string; due_date: string | null; student_id: string | null; student_name: string | null; last_status: SyncStatus | null; last_at: Date | null }>(
-    `SELECT a.id, COALESCE(f.name, 'Form') AS name, a.academic_year, a.due_date::text AS due_date, a.student_id, st.first_name AS student_name,
+  const { rows } = await query<{ id: string; name: string; academic_year: string; due_date: string | null; required: boolean; student_id: string | null; student_name: string | null; last_status: SyncStatus | null; last_at: Date | null }>(
+    `SELECT a.id, COALESCE(f.name, 'Form') AS name, a.academic_year, a.due_date::text AS due_date, a.required, a.student_id, st.first_name AS student_name,
             (SELECT s.sync_status FROM votel_submissions s WHERE s.assignment_id = a.id AND s.family_id = $2
                AND COALESCE(s.student_id, '${NIL}'::uuid) = COALESCE(a.student_id, '${NIL}'::uuid) ORDER BY s.created_at DESC LIMIT 1) AS last_status,
             (SELECT s.created_at FROM votel_submissions s WHERE s.assignment_id = a.id AND s.family_id = $2
@@ -210,7 +210,7 @@ export async function listParentAssignments(claims: { parent_id: string; school_
   const out: ParentAssignmentRow[] = [];
   for (const r of rows) {
     if (r.student_id && !(await legacyParentMayAccessStudent(claims.parent_id, r.student_id))) continue;
-    out.push({ assignmentId: r.id, formName: r.name, academicYear: r.academic_year, dueDate: r.due_date, studentId: r.student_id, studentName: r.student_name, status: parentStatus(r.last_status), lastSubmittedAt: r.last_at });
+    out.push({ assignmentId: r.id, formName: r.name, academicYear: r.academic_year, dueDate: r.due_date, required: r.required === true, syncStatus: r.last_status, studentId: r.student_id, studentName: r.student_name, status: parentStatus(r.last_status), lastSubmittedAt: r.last_at });
   }
   return out;
 }

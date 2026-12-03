@@ -22,3 +22,8 @@ ALTER TABLE students ADD COLUMN IF NOT EXISTS preferred_name text;
 ALTER TABLE students ADD COLUMN IF NOT EXISTS school_id uuid, ADD COLUMN IF NOT EXISTS date_of_birth text, ADD COLUMN IF NOT EXISTS gender text;
 ALTER TABLE enrollments ADD COLUMN IF NOT EXISTS classroom_id uuid, ADD COLUMN IF NOT EXISTS created_at timestamptz NOT NULL DEFAULT now(), ADD COLUMN IF NOT EXISTS updated_at timestamptz NOT NULL DEFAULT now(), ADD COLUMN IF NOT EXISTS schedule text;
 CREATE TABLE IF NOT EXISTS classrooms (id uuid PRIMARY KEY DEFAULT gen_random_uuid(), school_id uuid NOT NULL REFERENCES schools(id) ON DELETE CASCADE, name text NOT NULL DEFAULT 'Room', lead_teacher_name text);
+
+-- columns the legacy parent pages read that the first stand-in omitted (found by the legacy-page regression sweep)
+ALTER TABLE parents ADD COLUMN IF NOT EXISTS updated_at timestamptz NOT NULL DEFAULT now();
+ALTER TABLE families ADD COLUMN IF NOT EXISTS updated_at timestamptz NOT NULL DEFAULT now();
+ALTER TABLE students ADD COLUMN IF NOT EXISTS updated_at timestamptz NOT NULL DEFAULT now();

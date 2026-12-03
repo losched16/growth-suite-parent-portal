@@ -174,7 +174,7 @@ export function world() {
   mapping.students.set(ID.stuA1, { id: ID.stuA1, familyId: ID.famA, schoolId: ID.school, slot: 1 });
   mapping.students.set(ID.stuA2, { id: ID.stuA2, familyId: ID.famA, schoolId: ID.school, slot: 2 });
   mapping.students.set(ID.stuB1, { id: ID.stuB1, familyId: ID.famB, schoolId: ID.school, slot: 1 });
-  const base = { schoolId: ID.school, votelFormId: ID.formId, version: '1.1', status: 'published' as const, academicYear: '2026-27', dueDate: null };
+  const base = { schoolId: ID.school, votelFormId: ID.formId, version: '1.1', status: 'published' as const, academicYear: '2026-27', dueDate: null, required: false };
   mapping.assignments.set(ID.assignFamily, { id: ID.assignFamily, ...base, familyId: null, studentId: null });
   mapping.assignments.set(ID.assignStu1, { id: ID.assignStu1, ...base, familyId: ID.famA, studentId: ID.stuA1 });
   mapping.assignments.set(ID.assignFamB, { id: ID.assignFamB, ...base, familyId: ID.famB, studentId: null });

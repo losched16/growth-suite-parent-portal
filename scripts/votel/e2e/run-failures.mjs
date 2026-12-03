@@ -5,7 +5,7 @@ const SHOTS = '/home/user/growth-suite-parent-portal/docs/votel/screenshots'; co
 const creds = JSON.parse(fs.readFileSync(process.env.E2E_CREDS, 'utf8')); const results = []; const rec = (n, ok, d = '') => { results.push({ n, ok, d }); console.log(ok ? 'PASS' : 'FAIL', n, d); };
 const db = new pg.Client({ connectionString: 'postgres://postgres@127.0.0.1:55432/votel_e2e', ssl: { rejectUnauthorized: false } }); await db.connect();
 const mock = async (path, body) => (await fetch(MOCK + path, { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify(body ?? {}) })).json(); const state = async () => (await fetch(MOCK + '/__control/state')).json();
-const asg = (await db.query(`SELECT id FROM votel_form_assignments WHERE status='published'`)).rows[0].id;
+const asg = (await db.query(`SELECT id FROM votel_form_assignments WHERE status='published' AND family_id IS NULL`)).rows[0].id;
 const b = await chromium.launch();
 const login = async (email, pw) => { const c = await b.newContext({ viewport: { width: 1000, height: 1200 } }); const pg_ = await c.newPage(); await pg_.goto(`${PORTAL}/login`); await pg_.fill('input[name=email]', email); await pg_.getByRole('button', { name: 'Continue' }).click(); await pg_.waitForLoadState('networkidle'); await pg_.fill('input[type=password]', pw); await pg_.locator('form button').last().click(); await pg_.waitForLoadState('networkidle'); return pg_; };
 const openForm = async (page) => { await page.goto(`${PORTAL}/forms-votel/${asg}`); await page.waitForLoadState('networkidle'); };
@@ -36,7 +36,7 @@ await mock('/__control/reset'); await db.query('TRUNCATE votel_submissions CASCA
 await mock('/__control/edit', { id: SARAH, field: 'custom_student_2_allergies', value: 'CHANGED-IN-VOTEL-BY-OFFICE' });
 await mock('/__control/edit', { id: SARAH, field: 'custom_student_1_allergies', value: 'Office-updated-Peanuts' });
 const rd = await submit(pp, 'Parent-entered-value'); const stD = await state();
-rec('F4 concurrent contact change: unrelated field NOT clobbered; only the parent-edited field written', stD.leads[SARAH].custom_fields.custom_student_2_allergies === 'CHANGED-IN-VOTEL-BY-OFFICE' && stD.writes.every((w) => Object.keys(w.fields).every((k) => k === 'custom_student_1_allergies')), `http=${rd.status} writes=${JSON.stringify(stD.writes.map((w) => w.fields))}`);
+rec('F4 concurrent office change: unrelated field NOT clobbered; the stale parent edit is held as a CONFLICT (not written over the newer value)', stD.leads[SARAH].custom_fields.custom_student_2_allergies === 'CHANGED-IN-VOTEL-BY-OFFICE' && stD.leads[SARAH].custom_fields.custom_student_1_allergies === 'Office-updated-Peanuts' && stD.writes.length === 0 && (await subs())[0].sync_status === 'conflict', `http=${rd.status} writes=${JSON.stringify(stD.writes.map((w) => w.fields))} status=${(await subs())[0]?.sync_status}`);
 // E. write 500 but APPLIED (ambiguous) -> verified by read-after-write, no double write
 await mock('/__control/reset'); await db.query('TRUNCATE votel_submissions CASCADE'); await openForm(pp); await mock('/__control', { mode: 'write500_applied' });
 await submit(pp, 'Ambiguous-500'); const sE = await subs(); const stE = await state();

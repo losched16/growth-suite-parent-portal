@@ -57,7 +57,7 @@ before(async () => {
   // ---- synthetic pre-existing data: two schools, three families, real scrypt hashes ----
   await q.query(`INSERT INTO schools (id,name,slug,ghl_location_id) VALUES ($1,'Synthetic School One','one','loc1'),($2,'Synthetic School Two','two','loc2')`, [ID.school, ID.otherSchool]);
   await q.query(`INSERT INTO school_branding (school_id,display_name,logo_url,primary_color) VALUES ($1,'One Montessori','https://example.invalid/1.png','#047857'),($2,'Two Academy','https://example.invalid/2.png','#1d4ed8')`, [ID.school, ID.otherSchool]);
-  await q.query(`INSERT INTO families (id,school_id,name) VALUES ($1,$2,'Family A'),($3,$2,'Family B'),($4,$5,'Family C')`, [ID.famA, ID.school, ID.famB, U.famC, ID.otherSchool]);
+  await q.query(`INSERT INTO families (id,school_id,display_name) VALUES ($1,$2,'Family A'),($3,$2,'Family B'),($4,$5,'Family C')`, [ID.famA, ID.school, ID.famB, U.famC, ID.otherSchool]);
   const ph = { A: await hashPassword(PW.A), A2: await hashPassword(PW.A2), B: await hashPassword(PW.B), C: await hashPassword(PW.C) };
   await q.query(`INSERT INTO parents (id,family_id,school_id,is_primary,email,first_name,last_name,password_hash,password_set_at) VALUES
     ($1,$5,$6,true,'a@example.invalid','Pat','Tester',$9,now()),($2,$5,$6,false,'a2@example.invalid','Casey','Tester',$10,now()),
@@ -481,7 +481,7 @@ T('CRM-sync rebuild: a family that genuinely LEAVES the CRM blocks COMMIT until 
   assert.equal((await sql(`SELECT count(*)::int n FROM votel_parent_contacts WHERE parent_id=$1`, [ID.parentB]))[0].n, 0);
   assert.equal((await sql(`SELECT count(*)::int n FROM votel_submissions`))[0].n, 0);
   // restore Family B so later tests / baseline comparisons stay meaningful
-  await q.query(`INSERT INTO families (id,school_id,name) VALUES ($1,$2,'Family B')`, [ID.famB, ID.school]);
+  await q.query(`INSERT INTO families (id,school_id,display_name) VALUES ($1,$2,'Family B')`, [ID.famB, ID.school]);
   await q.query(`INSERT INTO parents (id,family_id,school_id,is_primary,email,first_name,last_name,password_hash,password_set_at) VALUES ($1,$2,$3,true,'b@example.invalid','Bo','Other',$4,now())`, [ID.parentB, ID.famB, ID.school, await hashPassword(PW.B)]);
   await q.query(`INSERT INTO students (id,family_id,first_name,last_name) VALUES ($1,$2,'Bea','Other')`, [ID.stuB1, ID.famB]);
   await q.query(`INSERT INTO votel_parent_contacts (parent_id,votel_contact_id) VALUES ($1,$2)`, [ID.parentB, ID.contactB]);

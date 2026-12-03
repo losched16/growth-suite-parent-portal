@@ -89,6 +89,7 @@ CREATE TABLE IF NOT EXISTS votel_form_assignments (
   student_id    uuid REFERENCES students(id) DEFERRABLE INITIALLY DEFERRED,   -- null = family-level
   academic_year text NOT NULL,
   due_date      date,
+  required      boolean NOT NULL DEFAULT false,   -- shown to parents as Required, counted by completion tracking
   eligibility   jsonb NOT NULL DEFAULT '{}'::jsonb,
   created_at    timestamptz NOT NULL DEFAULT now(),
   updated_at    timestamptz NOT NULL DEFAULT now()

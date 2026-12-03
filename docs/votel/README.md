@@ -1,3 +1,5 @@
+> **See `VALIDATION-SPRINT-REPORT.md` first — it supersedes stale sections below.**
+
 # Votel migration: status, tested vs proposed
 
 Branch `claude/zen-archimedes-uy1uw4` in both repos. Nothing deployed, no production migration, no live write executed.

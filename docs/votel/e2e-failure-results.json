@@ -1,0 +1,92 @@
+[
+ {
+  "n": "F1 Votel down at prefill: form degrades with a clear notice (no 500)",
+  "ok": true,
+  "d": ""
+ },
+ {
+  "n": "F2 Votel down at submit: submission PERSISTED, sync not synced, no data loss",
+  "ok": true,
+  "d": "http=200 {\"sync_status\":\"failed\",\"attempts\":1,\"last_error\":\"read_http_503\"}"
+ },
+ {
+  "n": "F2b contact unchanged while Votel was down",
+  "ok": true,
+  "d": ""
+ },
+ {
+  "n": "F3 repeated submission (same idempotency key): ONE row, ONE Votel write",
+  "ok": true,
+  "d": "rows=1 writes=1 dup=true"
+ },
+ {
+  "n": "F4 concurrent contact change: unrelated field NOT clobbered; only the parent-edited field written",
+  "ok": true,
+  "d": "http=200 writes=[{\"custom_student_1_allergies\":\"Parent-entered-value\"}]"
+ },
+ {
+  "n": "F5 write errors but was applied: classified via read-after-write (not blindly retried to duplicate)",
+  "ok": true,
+  "d": "status=synced writes=1"
+ },
+ {
+  "n": "F6 Votel returns 200 but ignores write: NOT marked synced (read-after-write catches it)",
+  "ok": true,
+  "d": "{\"sync_status\":\"failed\",\"attempts\":1,\"last_error\":\"write_not_applied\"}"
+ },
+ {
+  "n": "F7 co-parent (restricted to Emma) can still see family form list (family-level form)",
+  "ok": true,
+  "d": "Forms from your school | Forms you have not finished are listed first. Earlier forms are still under"
+ },
+ {
+  "n": "F8 other-school parent cannot open this school's assignment (404)",
+  "ok": true,
+  "d": "status=404"
+ },
+ {
+  "n": "F9 cross-family isolation: Michael sees HIS contact data, never Sarah's",
+  "ok": true,
+  "d": "[\"Michael\",\"Smith\",\"michael.smith@example.invalid\",\"555-0102\",\"Noah\",\"Smith\",\"MICHAEL-ONLY-SECRET\",\"Rita Smith\",\"555-0198\"]"
+ },
+ {
+  "n": "F10 tamper (foreign parent/family/contact ids in body) cannot redirect the write to Sarah",
+  "ok": true,
+  "d": "http=400 writes=[\"8369e2c4\"]"
+ },
+ {
+  "n": "F11 unauthenticated submit refused",
+  "ok": true,
+  "d": "http=307"
+ },
+ {
+  "n": "L1 parent UUID / family / school unchanged after the whole run",
+  "ok": true,
+  "d": ""
+ },
+ {
+  "n": "L2 family/student relationships intact (2 students; co-parent restriction intact)",
+  "ok": true,
+  "d": ""
+ },
+ {
+  "n": "L3 wrong password rejected",
+  "ok": true,
+  "d": "http://localhost:3100/login?email=sarah.johnson%40example.invalid&err=wrong_password"
+ },
+ {
+  "n": "L4 school branding (Maple Grove) shown to Maple parent",
+  "ok": true,
+  "d": ""
+ },
+ {
+  "n": "L5 other school parent sees THEIR branding (Harbor Light)",
+  "ok": true,
+  "d": ""
+ },
+ {
+  "n": "L6 historical submission + signed document still in DB",
+  "ok": true,
+  "d": ""
+ }
+]

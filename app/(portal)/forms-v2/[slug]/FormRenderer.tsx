@@ -133,6 +133,8 @@ interface Props {
   //   extraFields  — server-meaningful selectors (assignment id, idempotency key);
   //                  NEVER contact/account ids — the server derives those.
   submitUrl?: string;
+  /** Votel forms: server enforces locks, so never strip readOnly client-side (else locked fields are posted back and rejected). */
+  keepLocks?: boolean;
   extraFields?: Record<string, string>;
 }
 
@@ -151,6 +153,7 @@ export function FormRenderer({
   enrollmentFeePaidStudentIds,
   changeRequestEmail,
   submitUrl,
+  keepLocks,
   extraFields,
 }: Props) {
   const router = useRouter();
@@ -370,6 +373,9 @@ export function FormRenderer({
     try {
       const fd = new FormData(e.currentTarget);
       fd.set('form_definition_id', definition.id);
+      // Votel forms: locked (read-only) fields are display-only. A readonly input still posts, and the server
+      // rejects any posted locked key as tampering, so do not send them.
+      if (keepLocks) for (const b of definition.field_schema) { if ('key' in b && (b as { readOnly?: boolean }).readOnly) fd.delete((b as { key: string }).key); }
       if (definition.per_student && studentId) fd.set('student_id', studentId);
 
       // Comprehensive client-side required-field validation. Native HTML
@@ -947,7 +953,7 @@ export function FormRenderer({
             // so their pricing/plan fields are editable. Existing families
             // keep the locked, pre-filled review.
             .map((block) => {
-              if (isExistingFamily) return block; // existing families: all locks stay
+              if (isExistingFamily || keepLocks) return block; // existing families (or server-locked Votel forms): all locks stay
               if (!('readOnly' in block) || !block.readOnly) return block;
               // New families get editable fields — EXCEPT a field flagged
               // `lock_when_prefilled` (e.g. enrollment_start_date) stays

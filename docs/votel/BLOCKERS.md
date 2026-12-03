@@ -1,3 +1,5 @@
+> **See `VALIDATION-SPRINT-REPORT.md` first — it supersedes stale sections below.**
+
 # Remaining blockers / open items
 1. Production `VOTEL_API_KEY` server env var + key scope/permissions unknown (sandbox used proxy-injected auth).
 2. Update request body unverified; needs explicit approval for the sandbox live write test.

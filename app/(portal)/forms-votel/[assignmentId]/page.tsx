@@ -54,6 +54,7 @@ export default async function VotelFormPage({ params }: { params: Params }) {
         familyFlags={[]}
         familyEmergencyContact={null}
         submitUrl="/api/votel-forms/submit"
+        keepLocks
         extraFields={{
           form_assignment_id: ctx.assignment.id,
           idempotency_key: randomUUID().replace(/-/g, ''),   // per render: retries of THIS page are deduped server-side

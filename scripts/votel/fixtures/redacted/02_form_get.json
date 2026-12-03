@@ -1,0 +1,157 @@
+{
+  "request": "GET /forms/3b45cea2-5cf7-4335-975e-266440f8995f",
+  "status": 200,
+  "body": {
+    "id": "3b45cea2-5cf7-4335-975e-266440f8995f",
+    "name": "Parent Portal - Family Information Update Test",
+    "slug": "UcQS",
+    "url_slug": "UcQS",
+    "form_type": "premium",
+    "status": "published",
+    "closes_at": null,
+    "folder_id": null,
+    "nodes": [
+      {
+        "id": "node_d8d60bfc",
+        "type": "first_name",
+        "label": "First Name",
+        "style": {
+          "width": "full"
+        },
+        "placeholder": "John",
+        "contactField": "first_name"
+      },
+      {
+        "id": "node_94fd44e1",
+        "type": "last_name",
+        "label": "Last Name",
+        "style": {
+          "width": "full"
+        },
+        "placeholder": "Doe",
+        "contactField": "last_name"
+      },
+      {
+        "id": "node_627c3cef",
+        "type": "email",
+        "label": "Email Address",
+        "style": {
+          "width": "full"
+        },
+        "placeholder": "<email>",
+        "contactField": "email"
+      },
+      {
+        "id": "node_eb15a2e4",
+        "type": "phone",
+        "label": "Phone Number",
+        "style": {
+          "width": "full"
+        },
+        "placeholder": "(<phone>",
+        "contactField": "phone"
+      },
+      {
+        "id": "node_f625b0f9",
+        "type": "first_name",
+        "label": "Student 1 First Name",
+        "style": {
+          "width": "full"
+        },
+        "callerId": "s1_first_name",
+        "placeholder": "John",
+        "contactField": "custom_student_1_first_name"
+      },
+      {
+        "id": "node_f7f11854",
+        "type": "last_name",
+        "label": "Student 1 Last Name",
+        "style": {
+          "width": "full"
+        },
+        "callerId": "s1_last_name",
+        "placeholder": "Doe",
+        "contactField": "custom_student_1_last_name"
+      },
+      {
+        "id": "node_ff75d966",
+        "type": "textarea",
+        "label": "Student 1 Allergies",
+        "style": {
+          "width": "full"
+        },
+        "callerId": "s1_allergies",
+        "placeholder": "Enter your message...",
+        "contactField": "custom_student_1_allergies"
+      },
+      {
+        "id": "node_710fefd6",
+        "type": "text",
+        "label": "Emergency Contact Name",
+        "style": {
+          "width": "full"
+        },
+        "callerId": "emergency_contact_name",
+        "placeholder": "Text",
+        "contactField": "custom_emergency_contact_name"
+      },
+      {
+        "id": "node_5a081502",
+        "type": "phone",
+        "label": "Emergency Contact Phone",
+        "style": {
+          "width": "full"
+        },
+        "callerId": "emergency_contact_phone",
+        "placeholder": "(<phone>",
+        "contactField": "custom_emergency_contact_phone"
+      },
+      {
+        "id": "node_6ddec6b4",
+        "type": "button",
+        "label": "Submit",
+        "style": {
+          "width": "full"
+        },
+        "buttonOptions": {
+          "text": "Submit",
+          "action": "submit"
+        }
+      }
+    ],
+    "settings": {
+      "fontColor": "#333333",
+      "formColor": "#ffffff",
+      "pageColor": "#ffffff",
+      "fontFamily": "Inter, sans-serif",
+      "shadowBlur": "4px",
+      "accentColor": "#e0f2fe",
+      "borderColor": "#e5e7eb",
+      "buttonColor": "#3b82f6",
+      "buttonStyle": "solid",
+      "designTheme": "modern-minimal",
+      "shadowColor": "rgba(0,0,0,0.08)",
+      "borderRadius": "0.375rem",
+      "labelPosition": "top",
+      "shadowOpacity": 0.08,
+      "secondaryColor": "#f3f4f6",
+      "successMessage": "Thank you! Your family information has been updated.",
+      "buttonTextColor": "#ffffff",
+      "inputBackground": "#ffffff",
+      "showProgressBar": false,
+      "submitButtonText": "Update Family Information",
+      "requiredIndicator": "asterisk"
+    },
+    "popup_settings": null,
+    "conversational_settings": null,
+    "version": 1.1,
+    "created_by": "<uuid>",
+    "created_at": "2026-12-03T01:22:49.391851+00:00",
+    "updated_at": "2026-12-03T01:23:19.950116+00:00",
+    "locked_at": null,
+    "locked_by_user_id": null,
+    "locked_by_tenant_id": null,
+    "locked_scope": null,
+    "locked_by_user_name": null
+  }
+}

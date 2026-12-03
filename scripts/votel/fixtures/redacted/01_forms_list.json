@@ -1,0 +1,272 @@
+{
+  "request": "GET /forms?limit=100",
+  "status": 200,
+  "body": {
+    "_total": 12,
+    "_sample": [
+      {
+        "id": "3b45cea2-5cf7-4335-975e-266440f8995f",
+        "name": "Parent Portal - Family Information Update Test",
+        "slug": "UcQS",
+        "url_slug": "UcQS",
+        "form_type": "premium",
+        "status": "published",
+        "closes_at": null,
+        "folder_id": null,
+        "nodes": {
+          "_total": 10,
+          "_sample": [
+            {
+              "id": "node_d8d60bfc",
+              "type": "first_name",
+              "label": "First Name",
+              "style": {
+                "width": "full"
+              },
+              "placeholder": "John",
+              "contactField": "first_name"
+            },
+            {
+              "id": "node_94fd44e1",
+              "type": "last_name",
+              "label": "Last Name",
+              "style": {
+                "width": "full"
+              },
+              "placeholder": "Doe",
+              "contactField": "last_name"
+            },
+            {
+              "id": "node_627c3cef",
+              "type": "email",
+              "label": "Email Address",
+              "style": {
+                "width": "full"
+              },
+              "placeholder": "<email>",
+              "contactField": "email"
+            }
+          ]
+        },
+        "settings": {
+          "fontColor": "#333333",
+          "formColor": "#ffffff",
+          "pageColor": "#ffffff",
+          "fontFamily": "Inter, sans-serif",
+          "shadowBlur": "4px",
+          "accentColor": "#e0f2fe",
+          "borderColor": "#e5e7eb",
+          "buttonColor": "#3b82f6",
+          "buttonStyle": "solid",
+          "designTheme": "modern-minimal",
+          "shadowColor": "rgba(0,0,0,0.08)",
+          "borderRadius": "0.375rem",
+          "labelPosition": "top",
+          "shadowOpacity": 0.08,
+          "secondaryColor": "#f3f4f6",
+          "successMessage": "Thank you! Your family information has been updated.",
+          "buttonTextColor": "#ffffff",
+          "inputBackground": "#ffffff",
+          "showProgressBar": false,
+          "submitButtonText": "Update Family Information",
+          "requiredIndicator": "asterisk"
+        },
+        "popup_settings": {},
+        "conversational_settings": {},
+        "version": 1.1,
+        "created_by": "<uuid>",
+        "created_at": "2026-12-03T01:22:49.391851+00:00",
+        "updated_at": "2026-12-03T01:23:19.950116+00:00",
+        "locked_at": null,
+        "locked_by_user_id": null,
+        "locked_by_tenant_id": null,
+        "locked_scope": null,
+        "locked_by_user_name": null
+      },
+      {
+        "id": "<uuid>",
+        "name": "Open House Registration",
+        "slug": "c4VV",
+        "url_slug": "c4VV",
+        "form_type": "premium",
+        "status": "draft",
+        "closes_at": null,
+        "folder_id": null,
+        "nodes": {
+          "_total": 9,
+          "_sample": [
+            {
+              "id": "node_7f0fd6ca",
+              "type": "first_name",
+              "label": "First Name",
+              "style": {
+                "width": "full"
+              },
+              "placeholder": "John",
+              "contactField": "first_name"
+            },
+            {
+              "id": "node_06ee9fdc",
+              "type": "last_name",
+              "label": "Last Name",
+              "style": {
+                "width": "full"
+              },
+              "placeholder": "Doe",
+              "contactField": "last_name"
+            },
+            {
+              "id": "node_baac152d",
+              "type": "email",
+              "label": "Email Address",
+              "style": {
+                "width": "full"
+              },
+              "placeholder": "<email>",
+              "contactField": "email"
+            }
+          ]
+        },
+        "settings": {
+          "fontColor": "#3d3436",
+          "formColor": "#ffffff",
+          "pageColor": "#fff9f5",
+          "fontFamily": "Montserrat, sans-serif",
+          "shadowBlur": "12px",
+          "accentColor": "#feb47b",
+          "borderColor": "#ffe0d6",
+          "buttonColor": "#2563eb",
+          "buttonStyle": "gradient",
+          "designTheme": "sunset-horizon",
+          "shadowColor": "rgba(0,0,0,0.09)",
+          "borderRadius": "0.625rem",
+          "labelPosition": "top",
+          "shadowOpacity": 0.09,
+          "secondaryColor": "#ffedea",
+          "successMessage": "You're registered! We'll email you a confirmation with parking and check-in details. See you soon.",
+          "buttonTextColor": "#ffffff",
+          "inputBackground": "#ffffff",
+          "showProgressBar": false,
+          "submitButtonText": "Register for Open House",
+          "requiredIndicator": "asterisk"
+        },
+        "popup_settings": {},
+        "conversational_settings": {
+          "screens": []
+        },
+        "version": 5,
+        "created_by": "<uuid>",
+        "created_at": "2026-11-10T20:44:43.819328+00:00",
+        "updated_at": "2026-11-27T14:37:39.779722+00:00",
+        "locked_at": null,
+        "locked_by_user_id": null,
+        "locked_by_tenant_id": null,
+        "locked_scope": null,
+        "locked_by_user_name": null
+      },
+      {
+        "id": "<uuid>",
+        "name": "Parent Portal - Emergency Contacts",
+        "slug": "fcV9",
+        "url_slug": "fcV9",
+        "form_type": "premium",
+        "status": "published",
+        "closes_at": null,
+        "folder_id": null,
+        "nodes": {
+          "_total": 13,
+          "_sample": [
+            {
+              "id": "node_e2170748",
+              "type": "text",
+              "label": "Contact 1 - name",
+              "style": {
+                "width": "full"
+              },
+              "callerId": "ec1_name",
+              "required": true,
+              "placeholder": "Text",
+              "contactField": "custom_contact_1_name"
+            },
+            {
+              "id": "node_b21105b0",
+              "type": "select",
+              "label": "Contact 1 - relationship",
+              "style": {
+                "width": "full"
+              },
+              "callerId": "ec1_relationship",
+              "required": true,
+              "contactField": "custom_contact_1_relationship",
+              "selectOptions": {
+                "options": {
+                  "_total": 7,
+                  "_sample": [
+                    {
+                      "label": "Mother",
+                      "value": "mother"
+                    },
+                    {
+                      "label": "Father",
+                      "value": "father"
+                    },
+                    {
+                      "label": "Grandparent",
+                      "value": "grandparent"
+                    }
+                  ]
+                }
+              }
+            },
+            {
+              "id": "node_8f3c49da",
+              "type": "phone",
+              "label": "Contact 1 - phone",
+              "style": {
+                "width": "full"
+              },
+              "callerId": "ec1_phone",
+              "required": true,
+              "placeholder": "(<phone>",
+              "contactField": "phone"
+            }
+          ]
+        },
+        "settings": {
+          "fontColor": "#333333",
+          "formColor": "#ffffff",
+          "pageColor": "#ffffff",
+          "fontFamily": "Inter, sans-serif",
+          "shadowBlur": "4px",
+          "accentColor": "#e0f2fe",
+          "borderColor": "#e5e7eb",
+          "buttonColor": "#3b82f6",
+          "buttonStyle": "solid",
+          "designTheme": "modern-minimal",
+          "shadowColor": "rgba(0,0,0,0.08)",
+          "borderRadius": "0.375rem",
+          "labelPosition": "top",
+          "shadowOpacity": 0.08,
+          "secondaryColor": "#f3f4f6",
+          "successMessage": "Thank you! Your submission has been received.",
+          "buttonTextColor": "#ffffff",
+          "inputBackground": "#ffffff",
+          "showProgressBar": false,
+          "submitButtonText": "Submit emergency contacts",
+          "requiredIndicator": "asterisk"
+        },
+        "popup_settings": {},
+        "conversational_settings": {},
+        "version": 1.1,
+        "created_by": "<uuid>",
+        "created_at": "2026-10-04T22:17:43.752359+00:00",
+        "updated_at": "2026-10-15T19:36:43.920715+00:00",
+        "locked_at": null,
+        "locked_by_user_id": null,
+        "locked_by_tenant_id": null,
+        "locked_scope": null,
+        "locked_by_user_name": null
+      }
+    ]
+  }
+}

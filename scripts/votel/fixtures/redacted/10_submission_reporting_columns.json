@@ -1,0 +1,126 @@
+{
+  "request": "GET /form-submission-reporting/columns",
+  "status": 200,
+  "body": [
+    {
+      "name": "id",
+      "type": "string",
+      "is_numeric": false,
+      "is_date": false
+    },
+    {
+      "name": "tenant_id",
+      "type": "string",
+      "is_numeric": false,
+      "is_date": false
+    },
+    {
+      "name": "form_id",
+      "type": "string",
+      "is_numeric": false,
+      "is_date": false
+    },
+    {
+      "name": "lead_id",
+      "type": "string",
+      "is_numeric": false,
+      "is_date": false
+    },
+    {
+      "name": "response_data",
+      "type": "json",
+      "is_numeric": false,
+      "is_date": false
+    },
+    {
+      "name": "metadata",
+      "type": "json",
+      "is_numeric": false,
+      "is_date": false
+    },
+    {
+      "name": "submitted_at",
+      "type": "datetime",
+      "is_numeric": false,
+      "is_date": true
+    },
+    {
+      "name": "ip_address",
+      "type": "string",
+      "is_numeric": false,
+      "is_date": false
+    },
+    {
+      "name": "user_agent",
+      "type": "string",
+      "is_numeric": false,
+      "is_date": false
+    },
+    {
+      "name": "lead_name",
+      "type": "string",
+      "is_numeric": false,
+      "is_date": false
+    },
+    {
+      "name": "lead_email",
+      "type": "string",
+      "is_numeric": false,
+      "is_date": false
+    },
+    {
+      "name": "lead_phone",
+      "type": "string",
+      "is_numeric": false,
+      "is_date": false
+    },
+    {
+      "name": "lead_visitor_id",
+      "type": "string",
+      "is_numeric": false,
+      "is_date": false
+    },
+    {
+      "name": "form_name",
+      "type": "string",
+      "is_numeric": false,
+      "is_date": false
+    },
+    {
+      "name": "form_type",
+      "type": "string",
+      "is_numeric": false,
+      "is_date": false
+    },
+    {
+      "name": "form_version",
+      "type": "string",
+      "is_numeric": false,
+      "is_date": false
+    },
+    {
+      "name": "submitted_from_page",
+      "type": "string",
+      "is_numeric": false,
+      "is_date": false
+    },
+    {
+      "name": "referrer_url",
+      "type": "string",
+      "is_numeric": false,
+      "is_date": false
+    },
+    {
+      "name": "is_embedded",
+      "type": "boolean",
+      "is_numeric": false,
+      "is_date": false
+    },
+    {
+      "name": "is_final",
+      "type": "boolean",
+      "is_numeric": false,
+      "is_date": false
+    }
+  ]
+}

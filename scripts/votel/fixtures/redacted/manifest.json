@@ -1,0 +1,72 @@
+{
+  "base": "https://app.votel.ai/api",
+  "keyHeaderSent": false,
+  "results": [
+    {
+      "file": "01_forms_list.json",
+      "method": "GET",
+      "path": "/forms?limit=100",
+      "status": 200
+    },
+    {
+      "file": "02_form_get.json",
+      "method": "GET",
+      "path": "/forms/3b45cea2-5cf7-4335-975e-266440f8995f",
+      "status": 200
+    },
+    {
+      "file": "03_form_field_configurations.json",
+      "method": "GET",
+      "path": "/forms/3b45cea2-5cf7-4335-975e-266440f8995f/field-configurations",
+      "status": 200
+    },
+    {
+      "file": "04_form_responses.json",
+      "method": "GET",
+      "path": "/forms/3b45cea2-5cf7-4335-975e-266440f8995f/responses?limit=5",
+      "status": 200
+    },
+    {
+      "file": "05_lead_sarah.json",
+      "method": "GET",
+      "path": "/leads/8369e2c4-4f66-41c4-8f0f-98684d69815f",
+      "status": 200
+    },
+    {
+      "file": "06_lead_michael.json",
+      "method": "GET",
+      "path": "/leads/60877106-693a-4e8e-873f-0f67d3a6db62",
+      "status": 200
+    },
+    {
+      "file": "07_lead_sarah_view.json",
+      "method": "GET",
+      "path": "/leads/8369e2c4-4f66-41c4-8f0f-98684d69815f/view",
+      "status": 200
+    },
+    {
+      "file": "08_submissions_by_lead_sarah.json",
+      "method": "GET",
+      "path": "/forms/submissions/by-lead/8369e2c4-4f66-41c4-8f0f-98684d69815f",
+      "status": 200
+    },
+    {
+      "file": "09_lead_fields_configurations.json",
+      "method": "GET",
+      "path": "/lead-fields/configurations",
+      "status": 200
+    },
+    {
+      "file": "10_submission_reporting_columns.json",
+      "method": "GET",
+      "path": "/form-submission-reporting/columns",
+      "status": 200
+    },
+    {
+      "file": "11_submission_reporting_query.json",
+      "method": "POST",
+      "path": "/form-submission-reporting/query",
+      "status": 200
+    }
+  ]
+}

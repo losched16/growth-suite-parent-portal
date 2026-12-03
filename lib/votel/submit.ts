@@ -1,0 +1,103 @@
+// Parent submission of a Votel-backed form.
+//
+// Order of operations (each step is a security or integrity boundary):
+//   1. idempotency key shape check
+//   2. authorizeVotelRequest   — identity/tenant/family/student, all server-derived
+//   3. strict answer parsing   — unknown keys REJECTED (a smuggled `contact_id`,
+//                                `account_id` or unmapped field is an error, not ignored)
+//   4. per-block validation    — server-side, by the approved import's block types
+//   5. patch computation       — only approved-writable custom_* fields, only in-scope
+//                                student slots, only non-empty answers, only the family contact
+//   6. idempotent persistence  — the submission lives in OUR database first; a Votel
+//                                outage can never lose a parent's answers
+//   7. sync (creator only)     — a duplicate retry returns the stored outcome and does
+//                                not touch Votel
+
+import { classifyContactField, validateAnswer } from './form-adapter.ts';
+import { authorizeVotelRequest, fieldInScope, type AuthorizedContext, type SessionClaims } from './authz.ts';
+import { syncSubmission, type SyncDeps } from './sync.ts';
+import type { SyncPatch } from './repo.ts';
+import type { SyncStatus } from './types.ts';
+
+export type SubmitErrorCode = 'bad_idempotency_key' | 'unknown_field' | 'validation';
+export class VotelSubmitError extends Error {
+  readonly code: SubmitErrorCode;
+  readonly details: Record<string, string>;
+  constructor(code: SubmitErrorCode, details: Record<string, string> = {}) {
+    super(`submit:${code}`); this.name = 'VotelSubmitError'; this.code = code; this.details = details;
+  }
+}
+
+export interface SubmitInput {
+  claims: SessionClaims;
+  assignmentId: string;
+  studentId?: string | null;
+  idempotencyKey: string;
+  /** Raw browser answers keyed by Votel node id. Untrusted. */
+  answers: Record<string, unknown>;
+}
+export interface SubmitResult { submissionId: string; created: boolean; syncStatus: SyncStatus; syncError: string | null }
+
+const IDEM_RE = /^[A-Za-z0-9_-]{16,64}$/;
+
+/** Pure: which contact fields would this submission write? Exported for tests. */
+export function computeWritableFields(ctx: AuthorizedContext, answers: Record<string, string>): Record<string, string> {
+  const writable = new Set(ctx.form.writableContactFields);
+  const out: Record<string, string> = {};
+  for (const [nodeId, value] of Object.entries(answers)) {
+    const cf = ctx.mappings[nodeId];
+    if (!cf) continue;                                    // unmapped node: submission-only
+    if (classifyContactField(cf).kind === 'standard') continue; // v1: standard fields are never written
+    if (!writable.has(cf)) continue;                      // not approved for writeback
+    if (!fieldInScope(ctx, cf)) continue;                 // sibling / out-of-scope slot
+    if (value.trim() === '') continue;                    // blank never clears a contact value
+    out[cf] = value;
+  }
+  return out;
+}
+
+export async function submitVotelForm(input: SubmitInput, deps: SyncDeps): Promise<SubmitResult> {
+  if (!IDEM_RE.test(input.idempotencyKey)) throw new VotelSubmitError('bad_idempotency_key');
+
+  const ctx = await authorizeVotelRequest(input.claims, { assignmentId: input.assignmentId, studentId: input.studentId }, deps.mapping);
+
+  const blockByKey = new Map<string, (typeof ctx.blocks)[number]>();
+  for (const b of ctx.blocks) if ('key' in b) blockByKey.set(b.key, b);
+
+  const unknown: Record<string, string> = {};
+  for (const k of Object.keys(input.answers)) if (!blockByKey.has(k)) unknown[k] = 'not a field on this form';
+  if (Object.keys(unknown).length) throw new VotelSubmitError('unknown_field', unknown);
+
+  const clean: Record<string, string> = {};
+  const errors: Record<string, string> = {};
+  for (const [key, block] of blockByKey) {
+    if (block.readOnly) { continue; }                   // locked prefill fields are not accepted back
+    const r = validateAnswer(block, input.answers[key]);
+    if (r.ok) { if (r.value !== '' || key in input.answers) clean[key] = r.value; } else errors[key] = r.error;
+  }
+  // A locked field the browser tried to set is also an error (tamper), not silently dropped.
+  for (const key of Object.keys(input.answers)) {
+    const b = blockByKey.get(key);
+    if (b?.readOnly) errors[key] = 'field is locked';
+  }
+  if (Object.keys(errors).length) throw new VotelSubmitError('validation', errors);
+
+  const fields = computeWritableFields(ctx, clean);
+  const patch: SyncPatch | null = Object.keys(fields).length ? { contactId: ctx.familyContactId, fields, before: {} } : null;
+
+  const { submission, created } = await deps.subs.insertIdempotent({
+    schoolId: ctx.schoolId, familyId: ctx.familyId, parentId: ctx.parentId,
+    studentId: ctx.student?.id ?? null, assignmentId: ctx.assignment.id,
+    votelFormId: ctx.form.votelFormId, formVersion: ctx.form.version,
+    idempotencyKey: input.idempotencyKey, answers: clean, patch,
+    syncStatus: patch ? 'pending' : 'no_changes',
+  });
+
+  if (!created) {
+    // Duplicate retry: report what is stored, perform no side effects.
+    return { submissionId: submission.id, created: false, syncStatus: submission.syncStatus, syncError: submission.lastError };
+  }
+  if (!patch) return { submissionId: submission.id, created: true, syncStatus: 'no_changes', syncError: null };
+  const outcome = await syncSubmission(submission.id, deps);
+  return { submissionId: submission.id, created: true, syncStatus: outcome.status, syncError: outcome.error };
+}

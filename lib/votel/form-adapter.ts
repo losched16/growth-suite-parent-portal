@@ -1,0 +1,267 @@
+// Native Votel form -> portal renderer schema adapter, plus the compatibility
+// check used by the versioned import.
+//
+// POLICY: reject, never silently drop. Every node either (a) maps to a portal
+// block, (b) is a recognised structural control that is explicitly recorded as
+// "consumed" in the report (only the submit button), or (c) produces an
+// error-severity issue and makes the whole import not-ok.
+//
+// Pure module (no I/O). Block keys are the Votel node ids, which are stable
+// across label edits, so historical submissions stay attributable.
+
+import { createHash } from 'node:crypto';
+import type { FormFieldBlock, PrefillSource } from '../forms/types.ts';
+import type { VotelForm, VotelNode } from './types.ts';
+
+export type AdaptedBlock = FormFieldBlock & {
+  /** Votel contact storage key this block prefills from / writes back to. Server-derived, never client-trusted. */
+  votel_contact_field?: string;
+  readOnly?: boolean;
+  prefill?: PrefillSource;
+};
+
+export interface CompatIssue {
+  nodeId: string | null;
+  severity: 'error' | 'warning' | 'info';
+  code: string;
+  message: string;
+}
+
+export interface CompatReport {
+  votelFormId: string;
+  version: string;
+  schemaHash: string;
+  status: string;
+  ok: boolean;
+  nodeCount: number;
+  mapped: number;
+  consumed: number;
+  rejected: number;
+  issues: CompatIssue[];
+}
+
+export interface AdaptResult {
+  blocks: AdaptedBlock[];
+  /** node id -> contact field, for every node that carries a mapping. */
+  mappings: Record<string, string>;
+  report: CompatReport;
+}
+
+/** Standard contact fields the portal understands (v1). Everything else standard is rejected. */
+export const STANDARD_FIELDS = ['first_name', 'last_name', 'email', 'phone'] as const;
+// v1 WRITEBACK POLICY: only custom_* fields on the family contact are ever written.
+// Standard fields (name/email/phone) are the contact's identity and the Votel write
+// shape for them is unverified, so they are prefill-only and rendered locked.
+export const CONTACT_FIELD_RE = /^(first_name|last_name|email|phone|custom_[a-z0-9_]{1,120})$/;
+
+const STUDENT_SLOT_RE = /^custom_student_(\d{1,2})_([a-z0-9_]+)$/;
+export type ContactFieldClass =
+  | { kind: 'standard'; field: string }
+  | { kind: 'student_slot'; slot: number; base: string }
+  | { kind: 'custom'; field: string }
+  | { kind: 'invalid' };
+
+export function classifyContactField(key: string): ContactFieldClass {
+  if (!CONTACT_FIELD_RE.test(key)) return { kind: 'invalid' };
+  if ((STANDARD_FIELDS as readonly string[]).includes(key)) return { kind: 'standard', field: key };
+  const m = STUDENT_SLOT_RE.exec(key);
+  if (m) return { kind: 'student_slot', slot: Number(m[1]), base: m[2] };
+  return { kind: 'custom', field: key };
+}
+
+/** Versions arrive as floats (5.0 -> 5). Normalise to a stable string. */
+export function normaliseVersion(v: number | string | null | undefined): string {
+  if (v === null || v === undefined || v === '') return '';
+  if (typeof v === 'number') return Number.isInteger(v) ? v.toFixed(1) : String(v);
+  return String(v).trim();
+}
+
+function canon(v: unknown): unknown {
+  if (Array.isArray(v)) return v.map(canon);
+  if (v && typeof v === 'object') {
+    return Object.fromEntries(Object.keys(v as object).sort().map((k) => [k, canon((v as Record<string, unknown>)[k])]));
+  }
+  return v;
+}
+
+/**
+ * Hash of the form's nodes only. Used to detect a schema change that was NOT
+ * accompanied by a version bump (whether Votel always bumps `version` on edit
+ * is UNVERIFIED), so a version match alone is never trusted.
+ */
+export function schemaHash(nodes: ReadonlyArray<VotelNode>): string {
+  return createHash('sha256').update(JSON.stringify(canon(nodes))).digest('hex');
+}
+
+const TEXT_TYPES: Record<string, 'text' | 'email' | 'tel'> = {
+  first_name: 'text', last_name: 'text', text: 'text', email: 'email', phone: 'tel',
+};
+
+export function adaptVotelForm(form: VotelForm): AdaptResult {
+  const issues: CompatIssue[] = [];
+  const blocks: AdaptedBlock[] = [];
+  const mappings: Record<string, string> = {};
+  let consumed = 0;
+  const seenIds = new Set<string>();
+  const seenFields = new Map<string, string>();
+  const push = (nodeId: string | null, severity: CompatIssue['severity'], code: string, message: string) =>
+    issues.push({ nodeId, severity, code, message });
+
+  if (!Array.isArray(form.nodes)) {
+    push(null, 'error', 'nodes_missing', 'form has no nodes array');
+  }
+  const nodes = Array.isArray(form.nodes) ? form.nodes : [];
+  if (form.status !== 'published') push(null, 'warning', 'not_published', `form status is "${form.status}", not published`);
+  if (!normaliseVersion(form.version)) push(null, 'error', 'version_missing', 'form has no version');
+  let submitButtons = 0;
+
+  for (const n of nodes) {
+    if (!n || typeof n.id !== 'string' || typeof n.type !== 'string') {
+      push(null, 'error', 'node_malformed', 'node without string id/type'); continue;
+    }
+    if (seenIds.has(n.id)) { push(n.id, 'error', 'duplicate_node_id', `duplicate node id ${n.id}`); continue; }
+    seenIds.add(n.id);
+    const label = (n.label ?? '').trim();
+    const cf = typeof n.contactField === 'string' && n.contactField ? n.contactField : null;
+    const width = n.style?.width === 'half' ? 'half' : n.style?.width === 'third' ? 'third' : 'full';
+    const base = { key: n.id, label: label || n.id, required: n.required === true, width } as const;
+
+    // ---- structural / display-only ----
+    if (n.type === 'button') {
+      if (n.buttonOptions?.action === 'submit') { consumed++; submitButtons++; }
+      else push(n.id, 'error', 'button_action_unsupported', `button action "${n.buttonOptions?.action ?? 'none'}" is not supported`);
+      if (cf) push(n.id, 'error', 'mapping_on_display_node', 'button carries a contact mapping');
+      continue;
+    }
+    if (n.type === 'section' || n.type === 'statement') {
+      if (cf) { push(n.id, 'error', 'mapping_on_display_node', `${n.type} carries a contact mapping`); continue; }
+      if (n.type === 'section') blocks.push({ type: 'section', label: n.sectionOptions?.title?.trim() || label || 'Section', description: n.description });
+      else blocks.push({ type: 'paragraph', text: (n.description ?? label) || '' });
+      continue;
+    }
+
+    // ---- unsupported in v1 (explicit, reported) ----
+    if (n.type === 'file_upload') { push(n.id, 'error', 'type_unsupported', 'file_upload: Votel upload API is not integrated (v1)'); continue; }
+    if (n.type === 'payment') { push(n.id, 'error', 'type_unsupported', 'payment: billing is out of scope'); continue; }
+    if (n.type === 'full_name') { push(n.id, 'error', 'type_unsupported', 'full_name splits into first+last; map two fields instead'); continue; }
+
+    // ---- contact mapping validation ----
+    if (cf) {
+      const cls = classifyContactField(cf);
+      if (cls.kind === 'invalid') { push(n.id, 'error', 'contact_field_unsupported', `contactField "${cf}" is not a supported standard or custom_* key`); continue; }
+      const prev = seenFields.get(cf);
+      if (prev) { push(n.id, 'error', 'contact_field_duplicate', `contactField "${cf}" is already mapped by ${prev}`); continue; }
+      seenFields.set(cf, n.id);
+    }
+
+    let block: AdaptedBlock | null = null;
+    if (n.type in TEXT_TYPES) {
+      block = { ...base, type: TEXT_TYPES[n.type], placeholder: n.placeholder };
+    } else if (n.type === 'textarea') {
+      block = { ...base, type: 'textarea', placeholder: n.placeholder };
+    } else if (n.type === 'dob') {
+      block = { ...base, type: 'date', help: n.description };
+    } else if (n.type === 'select') {
+      const options = n.selectOptions?.options ?? [];
+      if (options.length === 0) { push(n.id, 'error', 'select_no_options', 'select without options'); continue; }
+      block = { ...base, type: 'select', options: options.map((o) => ({ value: String(o.value), label: String(o.label) })) };
+    } else if (n.type === 'checkbox') {
+      const options = n.selectOptions?.options ?? [];
+      block = options.length
+        ? { ...base, type: 'multi_checkbox', options: options.map((o) => ({ value: String(o.value), label: String(o.label) })) }
+        : { ...base, type: 'checkbox' };
+    } else if (n.type === 'consent') {
+      if (cf) { push(n.id, 'error', 'mapping_on_consent', 'consent nodes cannot write to a contact field'); continue; }
+      block = { ...base, label: (n.consentText ?? label) || n.id, type: 'checkbox' };
+    } else if (n.type === 'signature') {
+      if (cf) { push(n.id, 'error', 'mapping_on_signature', 'signature nodes cannot write to a contact field'); continue; }
+      block = { ...base, type: 'signature_drawn' };
+    } else {
+      push(n.id, 'error', 'type_unsupported', `node type "${n.type}" is not supported`);
+      continue;
+    }
+
+    if (cf) {
+      block.votel_contact_field = cf;
+      block.prefill = `meta:${cf}`;                 // resolved from the live contact via the renderer's contactFields channel
+      mappings[n.id] = cf;
+      if (classifyContactField(cf).kind === 'standard') {
+        block.readOnly = true;
+        push(n.id, 'info', 'standard_field_prefill_only', `${cf} is prefill-only and locked (identity field; not written back in v1)`);
+      }
+    }
+    blocks.push(block);
+  }
+
+  if (submitButtons === 0) push(null, 'warning', 'no_submit_button', 'no submit button found; portal supplies its own');
+  if (submitButtons > 1) push(null, 'warning', 'multiple_submit_buttons', `${submitButtons} submit buttons`);
+  if (nodes.some((n) => n && n.required === undefined)) push(null, 'info', 'required_absent', '`required` is absent on some nodes (treated as false) — differs from the documented shape');
+  if (nodes.some((n) => n && (n as { position?: unknown }).position === undefined)) push(null, 'info', 'position_absent', '`position` is absent; array order is used');
+
+  const rejected = issues.filter((i) => i.severity === 'error' && i.nodeId !== null).length;
+  const report: CompatReport = {
+    votelFormId: form.id,
+    version: normaliseVersion(form.version),
+    schemaHash: schemaHash(nodes),
+    status: form.status,
+    ok: !issues.some((i) => i.severity === 'error'),
+    nodeCount: nodes.length,
+    mapped: Object.keys(mappings).length,
+    consumed,
+    rejected,
+    issues,
+  };
+  return { blocks, mappings, report };
+}
+
+// ---------------------------------------------------------------------------
+// Re-check an already-approved import against what Votel returns NOW.
+// ---------------------------------------------------------------------------
+export type DriftResult =
+  | { ok: true }
+  | { ok: false; reason: 'version_changed' | 'schema_changed' | 'not_published'; detail: string };
+
+export function checkDrift(approved: { version: string; schemaHash: string }, live: VotelForm): DriftResult {
+  if (live.status !== 'published') return { ok: false, reason: 'not_published', detail: `live status is ${live.status}` };
+  const v = normaliseVersion(live.version);
+  if (v !== approved.version) return { ok: false, reason: 'version_changed', detail: `approved ${approved.version}, live ${v}` };
+  if (schemaHash(live.nodes) !== approved.schemaHash) return { ok: false, reason: 'schema_changed', detail: 'nodes changed without a version bump' };
+  return { ok: true };
+}
+
+// ---------------------------------------------------------------------------
+// Answer validation (server-side; never trust the browser's own checks).
+// ---------------------------------------------------------------------------
+export type AnswerResult = { ok: true; value: string } | { ok: false; error: string };
+
+const EMAIL_RE = /^[^\s@]{1,64}@[^\s@]{1,255}\.[^\s@]{2,}$/;
+const PHONE_RE = /^[+()\-.\s\d]{7,25}$/;
+const DATE_RE = /^\d{4}-\d{2}-\d{2}$/;
+
+export function validateAnswer(block: AdaptedBlock, raw: unknown): AnswerResult {
+  if (!('key' in block)) return { ok: false, error: 'display block takes no answer' };
+  const required = 'required' in block && block.required === true;
+  const s = typeof raw === 'string' ? raw.trim() : raw === undefined || raw === null ? '' : String(raw).trim();
+  if (s === '') return required ? { ok: false, error: 'required' } : { ok: true, value: '' };
+  switch (block.type) {
+    case 'text': return s.length <= 500 ? { ok: true, value: s } : { ok: false, error: 'too long' };
+    case 'textarea': return s.length <= 4000 ? { ok: true, value: s } : { ok: false, error: 'too long' };
+    case 'email': return EMAIL_RE.test(s) ? { ok: true, value: s } : { ok: false, error: 'invalid email' };
+    case 'tel': return PHONE_RE.test(s) ? { ok: true, value: s } : { ok: false, error: 'invalid phone' };
+    case 'date': return DATE_RE.test(s) && !Number.isNaN(Date.parse(s)) ? { ok: true, value: s } : { ok: false, error: 'invalid date' };
+    case 'select': return block.options.some((o) => o.value === s) ? { ok: true, value: s } : { ok: false, error: 'not an allowed option' };
+    case 'multi_checkbox': {
+      const vals = s.split(',').map((x) => x.trim()).filter(Boolean);
+      return vals.every((v) => block.options.some((o) => o.value === v)) ? { ok: true, value: vals.join(',') } : { ok: false, error: 'not an allowed option' };
+    }
+    case 'checkbox': {
+      const yes = s === 'true' || s === 'on' || s === '1';
+      const no = s === 'false' || s === '0';
+      if (!yes && !no) return { ok: false, error: 'invalid checkbox' };
+      if (required && no) return { ok: false, error: 'required' };
+      return { ok: true, value: yes ? 'true' : 'false' };
+    }
+    case 'signature_drawn': return s.length <= 400_000 ? { ok: true, value: s } : { ok: false, error: 'too large' };
+    default: return { ok: false, error: `unsupported block type ${block.type}` };
+  }
+}

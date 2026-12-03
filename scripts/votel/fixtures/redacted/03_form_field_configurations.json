@@ -1,0 +1,465 @@
+{
+  "request": "GET /forms/3b45cea2-5cf7-4335-975e-266440f8995f/field-configurations",
+  "status": 200,
+  "body": [
+    {
+      "field": "submitted_at",
+      "label": "Submitted",
+      "data_type": "datetime",
+      "category": "system",
+      "is_filterable": true,
+      "is_sortable": true,
+      "is_groupable": true,
+      "is_searchable": false,
+      "is_visible": true,
+      "operators": [
+        "equals",
+        "not_equals",
+        "before",
+        "after",
+        "between",
+        "is_empty",
+        "is_not_empty"
+      ],
+      "dropdown_options": [],
+      "storage": {
+        "location": "column",
+        "path": "submitted_at"
+      }
+    },
+    {
+      "field": "lead_id",
+      "label": "Submitter",
+      "data_type": "user",
+      "category": "submitter",
+      "is_filterable": true,
+      "is_sortable": false,
+      "is_groupable": true,
+      "is_searchable": false,
+      "is_visible": false,
+      "operators": [
+        "equals",
+        "not_equals",
+        "in",
+        "not_in",
+        "is_empty",
+        "is_not_empty"
+      ],
+      "dropdown_options": [],
+      "storage": {
+        "location": "column",
+        "path": "lead_id"
+      }
+    },
+    {
+      "field": "lead_name",
+      "label": "Submitter name",
+      "data_type": "text",
+      "category": "submitter",
+      "is_filterable": true,
+      "is_sortable": true,
+      "is_groupable": false,
+      "is_searchable": true,
+      "is_visible": false,
+      "operators": [
+        "equals",
+        "not_equals",
+        "contains",
+        "not_contains",
+        "starts_with",
+        "ends_with",
+        "is_empty",
+        "is_not_empty"
+      ],
+      "dropdown_options": [],
+      "storage": {
+        "location": "column",
+        "path": "lead_name"
+      }
+    },
+    {
+      "field": "lead_email",
+      "label": "Submitter email",
+      "data_type": "email",
+      "category": "submitter",
+      "is_filterable": true,
+      "is_sortable": true,
+      "is_groupable": false,
+      "is_searchable": true,
+      "is_visible": false,
+      "operators": [
+        "equals",
+        "not_equals",
+        "contains",
+        "not_contains",
+        "starts_with",
+        "ends_with",
+        "is_empty",
+        "is_not_empty"
+      ],
+      "dropdown_options": [],
+      "storage": {
+        "location": "column",
+        "path": "lead_email"
+      }
+    },
+    {
+      "field": "lead_phone",
+      "label": "Submitter phone",
+      "data_type": "phone",
+      "category": "submitter",
+      "is_filterable": true,
+      "is_sortable": true,
+      "is_groupable": false,
+      "is_searchable": true,
+      "is_visible": false,
+      "operators": [
+        "equals",
+        "not_equals",
+        "contains",
+        "not_contains",
+        "starts_with",
+        "ends_with",
+        "is_empty",
+        "is_not_empty"
+      ],
+      "dropdown_options": [],
+      "storage": {
+        "location": "column",
+        "path": "lead_phone"
+      }
+    },
+    {
+      "field": "submitted_from_page",
+      "label": "Submitted from",
+      "data_type": "url",
+      "category": "system",
+      "is_filterable": true,
+      "is_sortable": false,
+      "is_groupable": false,
+      "is_searchable": true,
+      "is_visible": false,
+      "operators": [
+        "equals",
+        "not_equals",
+        "contains",
+        "not_contains",
+        "starts_with",
+        "ends_with",
+        "is_empty",
+        "is_not_empty"
+      ],
+      "dropdown_options": [],
+      "storage": {
+        "location": "column",
+        "path": "submitted_from_page"
+      }
+    },
+    {
+      "field": "form_version",
+      "label": "Form version",
+      "data_type": "text",
+      "category": "system",
+      "is_filterable": true,
+      "is_sortable": true,
+      "is_groupable": true,
+      "is_searchable": false,
+      "is_visible": true,
+      "operators": [
+        "equals",
+        "not_equals",
+        "contains",
+        "not_contains",
+        "starts_with",
+        "ends_with",
+        "is_empty",
+        "is_not_empty"
+      ],
+      "dropdown_options": [],
+      "storage": {
+        "location": "column",
+        "path": "form_version"
+      }
+    },
+    {
+      "field": "node_d8d60bfc",
+      "label": "First Name",
+      "data_type": "text",
+      "category": "form_field",
+      "is_filterable": true,
+      "is_sortable": true,
+      "is_groupable": true,
+      "is_searchable": true,
+      "is_visible": true,
+      "operators": [
+        "equals",
+        "not_equals",
+        "contains",
+        "not_contains",
+        "starts_with",
+        "ends_with",
+        "is_empty",
+        "is_not_empty"
+      ],
+      "dropdown_options": [],
+      "node_type": "first_name",
+      "contact_field": "first_name",
+      "position": 0,
+      "storage": {
+        "location": "jsonb",
+        "path": "response_data->>'node_d8d60bfc'"
+      }
+    },
+    {
+      "field": "node_94fd44e1",
+      "label": "Last Name",
+      "data_type": "text",
+      "category": "form_field",
+      "is_filterable": true,
+      "is_sortable": true,
+      "is_groupable": true,
+      "is_searchable": true,
+      "is_visible": true,
+      "operators": [
+        "equals",
+        "not_equals",
+        "contains",
+        "not_contains",
+        "starts_with",
+        "ends_with",
+        "is_empty",
+        "is_not_empty"
+      ],
+      "dropdown_options": [],
+      "node_type": "last_name",
+      "contact_field": "last_name",
+      "position": 1,
+      "storage": {
+        "location": "jsonb",
+        "path": "response_data->>'node_94fd44e1'"
+      }
+    },
+    {
+      "field": "node_627c3cef",
+      "label": "Email Address",
+      "data_type": "email",
+      "category": "form_field",
+      "is_filterable": true,
+      "is_sortable": true,
+      "is_groupable": true,
+      "is_searchable": true,
+      "is_visible": true,
+      "operators": [
+        "equals",
+        "not_equals",
+        "contains",
+        "not_contains",
+        "starts_with",
+        "ends_with",
+        "is_empty",
+        "is_not_empty"
+      ],
+      "dropdown_options": [],
+      "node_type": "email",
+      "contact_field": "email",
+      "position": 2,
+      "storage": {
+        "location": "jsonb",
+        "path": "response_data->>'node_627c3cef'"
+      }
+    },
+    {
+      "field": "node_eb15a2e4",
+      "label": "Phone Number",
+      "data_type": "phone",
+      "category": "form_field",
+      "is_filterable": true,
+      "is_sortable": true,
+      "is_groupable": true,
+      "is_searchable": true,
+      "is_visible": true,
+      "operators": [
+        "equals",
+        "not_equals",
+        "contains",
+        "not_contains",
+        "starts_with",
+        "ends_with",
+        "is_empty",
+        "is_not_empty"
+      ],
+      "dropdown_options": [],
+      "node_type": "phone",
+      "contact_field": "phone",
+      "position": 3,
+      "storage": {
+        "location": "jsonb",
+        "path": "response_data->>'node_eb15a2e4'"
+      }
+    },
+    {
+      "field": "node_f625b0f9",
+      "label": "Student 1 First Name",
+      "data_type": "text",
+      "category": "form_field",
+      "is_filterable": true,
+      "is_sortable": true,
+      "is_groupable": true,
+      "is_searchable": true,
+      "is_visible": true,
+      "operators": [
+        "equals",
+        "not_equals",
+        "contains",
+        "not_contains",
+        "starts_with",
+        "ends_with",
+        "is_empty",
+        "is_not_empty"
+      ],
+      "dropdown_options": [],
+      "node_type": "first_name",
+      "contact_field": "custom_student_1_first_name",
+      "position": 4,
+      "storage": {
+        "location": "jsonb",
+        "path": "response_data->>'node_f625b0f9'"
+      }
+    },
+    {
+      "field": "node_f7f11854",
+      "label": "Student 1 Last Name",
+      "data_type": "text",
+      "category": "form_field",
+      "is_filterable": true,
+      "is_sortable": true,
+      "is_groupable": true,
+      "is_searchable": true,
+      "is_visible": true,
+      "operators": [
+        "equals",
+        "not_equals",
+        "contains",
+        "not_contains",
+        "starts_with",
+        "ends_with",
+        "is_empty",
+        "is_not_empty"
+      ],
+      "dropdown_options": [],
+      "node_type": "last_name",
+      "contact_field": "custom_student_1_last_name",
+      "position": 5,
+      "storage": {
+        "location": "jsonb",
+        "path": "response_data->>'node_f7f11854'"
+      }
+    },
+    {
+      "field": "node_ff75d966",
+      "label": "Student 1 Allergies",
+      "data_type": "text",
+      "category": "form_field",
+      "is_filterable": true,
+      "is_sortable": false,
+      "is_groupable": false,
+      "is_searchable": true,
+      "is_visible": true,
+      "operators": [
+        "equals",
+        "not_equals",
+        "contains",
+        "not_contains",
+        "starts_with",
+        "ends_with",
+        "is_empty",
+        "is_not_empty"
+      ],
+      "dropdown_options": [],
+      "node_type": "textarea",
+      "contact_field": "custom_student_1_allergies",
+      "position": 6,
+      "storage": {
+        "location": "jsonb",
+        "path": "response_data->>'node_ff75d966'"
+      }
+    },
+    {
+      "field": "node_710fefd6",
+      "label": "Emergency Contact Name",
+      "data_type": "text",
+      "category": "form_field",
+      "is_filterable": true,
+      "is_sortable": true,
+      "is_groupable": true,
+      "is_searchable": true,
+      "is_visible": true,
+      "operators": [
+        "equals",
+        "not_equals",
+        "contains",
+        "not_contains",
+        "starts_with",
+        "ends_with",
+        "is_empty",
+        "is_not_empty"
+      ],
+      "dropdown_options": [],
+      "node_type": "text",
+      "contact_field": "custom_emergency_contact_name",
+      "position": 7,
+      "storage": {
+        "location": "jsonb",
+        "path": "response_data->>'node_710fefd6'"
+      }
+    },
+    {
+      "field": "node_5a081502",
+      "label": "Emergency Contact Phone",
+      "data_type": "phone",
+      "category": "form_field",
+      "is_filterable": true,
+      "is_sortable": true,
+      "is_groupable": true,
+      "is_searchable": true,
+      "is_visible": true,
+      "operators": [
+        "equals",
+        "not_equals",
+        "contains",
+        "not_contains",
+        "starts_with",
+        "ends_with",
+        "is_empty",
+        "is_not_empty"
+      ],
+      "dropdown_options": [],
+      "node_type": "phone",
+      "contact_field": "custom_emergency_contact_phone",
+      "position": 8,
+      "storage": {
+        "location": "jsonb",
+        "path": "response_data->>'node_5a081502'"
+      }
+    },
+    {
+      "field": "node_6ddec6b4",
+      "label": "Submit",
+      "data_type": "display_only",
+      "category": "form_field",
+      "is_filterable": false,
+      "is_sortable": false,
+      "is_groupable": false,
+      "is_searchable": false,
+      "is_visible": false,
+      "operators": [],
+      "dropdown_options": [],
+      "node_type": "button",
+      "position": 9,
+      "storage": {
+        "location": "jsonb",
+        "path": "response_data->>'node_6ddec6b4'"
+      }
+    }
+  ]
+}

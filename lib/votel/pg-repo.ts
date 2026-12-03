@@ -1,0 +1,149 @@
+// Postgres adapters for the Votel ports.
+//
+// STATUS: PROPOSED / UNTESTED AGAINST A DATABASE. It type-checks and lint-passes, but
+// no test here talks to Postgres, and the tables it queries exist only in
+// docs/votel/proposed-migrations/votel_001_foundation.sql (not applied anywhere).
+// The domain logic it plugs into is fully covered by in-memory tests.
+//
+// Kept out of the pure modules because it imports the app's db + family-scope layers.
+
+import { query } from '@/lib/db';
+import { parentMayAccessStudent as legacyParentMayAccessStudent } from '@/lib/family-scope';
+import type { MappingRepo, NewSubmission, SubmissionRepo, SubmissionRow } from './repo.ts';
+import type { FormAssignment, ImportedForm, ParentContactMap, StudentRef, SyncStatus } from './types.ts';
+
+const NIL = '00000000-0000-0000-0000-000000000000';
+
+export const pgMappingRepo: MappingRepo = {
+  async getSchoolAccount(schoolId) {
+    const { rows } = await query<{ school_id: string; votel_account_id: string }>(
+      `SELECT school_id, votel_account_id FROM votel_school_accounts WHERE school_id = $1`, [schoolId]);
+    return rows[0] ? { schoolId: rows[0].school_id, votelAccountId: rows[0].votel_account_id } : null;
+  },
+
+  async getParent(parentId) { return parentRow(`p.id = $1`, [parentId]); },
+  async getFamilyPrimary(familyId) { return parentRow(`p.family_id = $1 AND p.is_primary = true`, [familyId]); },
+
+  async getStudent(studentId) {
+    const { rows } = await query<{ id: string; family_id: string; school_id: string; slot: number | null }>(
+      `SELECT s.id, s.family_id, f.school_id, vs.slot
+         FROM students s
+         JOIN families f ON f.id = s.family_id
+         LEFT JOIN votel_student_slots vs ON vs.student_id = s.id
+        WHERE s.id = $1`, [studentId]);
+    return rows[0] ? toStudent(rows[0]) : null;
+  },
+
+  async listFamilyStudents(familyId) {
+    const { rows } = await query<{ id: string; family_id: string; school_id: string; slot: number | null }>(
+      `SELECT s.id, s.family_id, f.school_id, vs.slot
+         FROM students s
+         JOIN families f ON f.id = s.family_id
+         LEFT JOIN votel_student_slots vs ON vs.student_id = s.id
+        WHERE s.family_id = $1`, [familyId]);
+    return rows.map(toStudent);
+  },
+
+  // Delegates to the EXISTING rule (parent_student_assignments) so blended-family restrictions carry over unchanged.
+  parentMayAccessStudent: (parentId, studentId) => legacyParentMayAccessStudent(parentId, studentId),
+
+  async getAssignment(id) {
+    const { rows } = await query<{
+      id: string; school_id: string; votel_form_id: string; version: string; status: FormAssignment['status'];
+      family_id: string | null; student_id: string | null; academic_year: string; due_date: string | null;
+    }>(`SELECT id, school_id, votel_form_id, version, status, family_id, student_id, academic_year, due_date::text
+          FROM votel_form_assignments WHERE id = $1`, [id]);
+    const r = rows[0];
+    return r ? { id: r.id, schoolId: r.school_id, votelFormId: r.votel_form_id, version: r.version, status: r.status,
+      familyId: r.family_id, studentId: r.student_id, academicYear: r.academic_year, dueDate: r.due_date } : null;
+  },
+
+  async getApprovedImport(schoolId, votelFormId, version) {
+    const { rows } = await query<{
+      votel_form_id: string; version: string; schema_hash: string; status: ImportedForm['status'];
+      nodes: ImportedForm['nodes']; writable_contact_fields: string[];
+    }>(`SELECT votel_form_id, version, schema_hash, status, nodes, writable_contact_fields
+          FROM votel_form_imports
+         WHERE school_id = $1 AND votel_form_id = $2 AND version = $3 AND status = 'approved'
+         ORDER BY approved_at DESC NULLS LAST LIMIT 1`, [schoolId, votelFormId, version]);
+    const r = rows[0];
+    return r ? { votelFormId: r.votel_form_id, version: r.version, schemaHash: r.schema_hash, status: r.status,
+      nodes: r.nodes, writableContactFields: r.writable_contact_fields } : null;
+  },
+};
+
+async function parentRow(where: string, params: unknown[]): Promise<ParentContactMap | null> {
+  const { rows } = await query<{ id: string; family_id: string; school_id: string; is_primary: boolean; votel_contact_id: string | null }>(
+    `SELECT p.id, p.family_id, p.school_id, p.is_primary, p.votel_contact_id
+       FROM parents p WHERE ${where} AND p.status = 'active'
+       ORDER BY p.created_at ASC LIMIT 1`, params);
+  const r = rows[0];
+  return r ? { parentId: r.id, familyId: r.family_id, schoolId: r.school_id, isPrimary: r.is_primary, votelContactId: r.votel_contact_id } : null;
+}
+function toStudent(r: { id: string; family_id: string; school_id: string; slot: number | null }): StudentRef {
+  return { id: r.id, familyId: r.family_id, schoolId: r.school_id, slot: r.slot };
+}
+
+// ---------------------------------------------------------------------------
+type DbSub = {
+  id: string; school_id: string; family_id: string; parent_id: string; student_id: string | null; assignment_id: string;
+  votel_form_id: string; form_version: string; idempotency_key: string; answers: Record<string, string>;
+  patch: SubmissionRow['patch']; sync_status: SyncStatus; attempts: number; next_attempt_at: Date | null;
+  last_error: string | null; verified_at: Date | null; created_at: Date; updated_at: Date;
+};
+const COLS = `id, school_id, family_id, parent_id, student_id, assignment_id, votel_form_id, form_version, idempotency_key,
+  answers, patch, sync_status, attempts, next_attempt_at, last_error, verified_at, created_at, updated_at`;
+const toSub = (r: DbSub): SubmissionRow => ({
+  id: r.id, schoolId: r.school_id, familyId: r.family_id, parentId: r.parent_id, studentId: r.student_id, assignmentId: r.assignment_id,
+  votelFormId: r.votel_form_id, formVersion: r.form_version, idempotencyKey: r.idempotency_key, answers: r.answers, patch: r.patch,
+  syncStatus: r.sync_status, attempts: r.attempts, nextAttemptAt: r.next_attempt_at, lastError: r.last_error, verifiedAt: r.verified_at,
+  createdAt: r.created_at, updatedAt: r.updated_at,
+});
+
+export const pgSubmissionRepo: SubmissionRepo = {
+  async insertIdempotent(n: NewSubmission) {
+    const ins = await query<DbSub>(
+      `INSERT INTO votel_submissions
+         (school_id, family_id, parent_id, student_id, assignment_id, votel_form_id, form_version, idempotency_key, answers, patch, sync_status)
+       VALUES ($1,$2,$3,$4,$5,$6,$7,$8,$9::jsonb,$10::jsonb,$11)
+       ON CONFLICT (parent_id, assignment_id, (COALESCE(student_id, '${NIL}'::uuid)), idempotency_key) DO NOTHING
+       RETURNING ${COLS}`,
+      [n.schoolId, n.familyId, n.parentId, n.studentId, n.assignmentId, n.votelFormId, n.formVersion, n.idempotencyKey,
+        JSON.stringify(n.answers), n.patch ? JSON.stringify(n.patch) : null, n.syncStatus]);
+    if (ins.rows[0]) return { submission: toSub(ins.rows[0]), created: true };
+    const ex = await query<DbSub>(
+      `SELECT ${COLS} FROM votel_submissions
+        WHERE parent_id = $1 AND assignment_id = $2 AND COALESCE(student_id, '${NIL}'::uuid) = COALESCE($3::uuid, '${NIL}'::uuid) AND idempotency_key = $4`,
+      [n.parentId, n.assignmentId, n.studentId, n.idempotencyKey]);
+    return { submission: toSub(ex.rows[0]), created: false };
+  },
+
+  async get(id) {
+    const { rows } = await query<DbSub>(`SELECT ${COLS} FROM votel_submissions WHERE id = $1`, [id]);
+    return rows[0] ? toSub(rows[0]) : null;
+  },
+
+  async transition(id, from, to, update = {}) {
+    const sets: string[] = ['sync_status = $3', 'updated_at = now()'];
+    const params: unknown[] = [id, from, to];
+    const add = (col: string, v: unknown, cast = '') => { params.push(v); sets.push(`${col} = $${params.length}${cast}`); };
+    if (update.patch !== undefined) add('patch', update.patch ? JSON.stringify(update.patch) : null, '::jsonb');
+    if (update.attempts !== undefined) add('attempts', update.attempts);
+    if (update.nextAttemptAt !== undefined) add('next_attempt_at', update.nextAttemptAt);
+    if (update.lastError !== undefined) add('last_error', update.lastError);
+    if (update.verifiedAt !== undefined) add('verified_at', update.verifiedAt);
+    // Compare-and-set: only moves if the row is still in one of the expected states.
+    const r = await query(`UPDATE votel_submissions SET ${sets.join(', ')} WHERE id = $1 AND sync_status = ANY($2::text[])`, params);
+    return (r.rowCount ?? 0) === 1;
+  },
+
+  async listDue(now, staleBefore, limit) {
+    const { rows } = await query<DbSub>(
+      `SELECT ${COLS} FROM votel_submissions
+        WHERE (sync_status IN ('pending','failed') AND (next_attempt_at IS NULL OR next_attempt_at <= $1))
+           OR sync_status = 'unverified'
+           OR (sync_status = 'in_flight' AND updated_at < $2)
+        ORDER BY created_at ASC LIMIT $3`, [now, staleBefore, limit]);
+    return rows.map(toSub);
+  },
+};

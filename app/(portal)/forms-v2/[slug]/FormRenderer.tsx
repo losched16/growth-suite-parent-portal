@@ -127,6 +127,13 @@ interface Props {
   // showing an "Update my answers" button. DGM: admissions@ — the school
   // pushes an amendment rather than letting parents self-edit the enrollment.
   changeRequestEmail?: string | null;
+  // Votel proof-of-concept hooks. Both are optional and default to the existing
+  // behaviour, so every current caller is unaffected.
+  //   submitUrl    — POST target instead of /api/portal-forms/submit
+  //   extraFields  — server-meaningful selectors (assignment id, idempotency key);
+  //                  NEVER contact/account ids — the server derives those.
+  submitUrl?: string;
+  extraFields?: Record<string, string>;
 }
 
 export function FormRenderer({
@@ -143,6 +150,8 @@ export function FormRenderer({
   achEnabled,
   enrollmentFeePaidStudentIds,
   changeRequestEmail,
+  submitUrl,
+  extraFields,
 }: Props) {
   const router = useRouter();
   // If we have an operator invite that targets a specific student, the
@@ -417,7 +426,8 @@ export function FormRenderer({
       const timer = setTimeout(() => controller.abort(), 90_000);
       let r: Response;
       try {
-        r = await fetch('/api/portal-forms/submit', { method: 'POST', body: fd, signal: controller.signal });
+        if (extraFields) for (const [k, v] of Object.entries(extraFields)) fd.set(k, v);
+        r = await fetch(submitUrl ?? '/api/portal-forms/submit', { method: 'POST', body: fd, signal: controller.signal });
       } finally {
         clearTimeout(timer);
       }

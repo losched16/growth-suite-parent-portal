@@ -6,7 +6,8 @@
     "dev": "next dev",
     "build": "next build",
     "start": "next start",
-    "lint": "eslint"
+    "lint": "eslint",
+    "test:votel": "node --experimental-strip-types --disable-warning=ExperimentalWarning --test lib/votel/__tests__/*.test.ts"
   },
   "dependencies": {
     "@stripe/react-stripe-js": "^6.3.0",

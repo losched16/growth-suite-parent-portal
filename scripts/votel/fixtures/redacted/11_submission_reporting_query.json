@@ -1,0 +1,25 @@
+{
+  "request": "POST /form-submission-reporting/query",
+  "status": 200,
+  "body": {
+    "success": true,
+    "data": [],
+    "total": 0,
+    "total_rows": 0,
+    "summary": {
+      "total_submissions": 0,
+      "total_groups": null
+    },
+    "query": null,
+    "group_by": [],
+    "columns_requested": [
+      "lead_email",
+      "submitted_at",
+      "response_data",
+      "form_id",
+      "form_version",
+      "is_final"
+    ],
+    "columns_returned": []
+  }
+}

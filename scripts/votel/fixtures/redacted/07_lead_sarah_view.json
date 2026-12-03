@@ -1,0 +1,3939 @@
+{
+  "request": "GET /leads/8369e2c4-4f66-41c4-8f0f-98684d69815f/view",
+  "status": 200,
+  "body": {
+    "lead_id": "8369e2c4-4f66-41c4-8f0f-98684d69815f",
+    "ui_config": {
+      "tabs": [
+        {
+          "id": "overview",
+          "icon": "user",
+          "label": "Overview",
+          "aiSummaryPrompt": "Summarize where this family stands in admissions: grade, classroom, stage, documents, pending communication.",
+          "aiSummaryEnabled": true
+        },
+        {
+          "id": "details",
+          "icon": "database",
+          "label": "Details"
+        },
+        {
+          "id": "billing",
+          "icon": "dollar",
+          "label": "Billing"
+        }
+      ],
+      "header": {
+        "line1": [
+          "company",
+          "phone"
+        ],
+        "line2": []
+      },
+      "sections": {
+        "billing": [],
+        "details": {
+          "_total": 4,
+          "_sample": [
+            {
+              "id": "address",
+              "title": "Address",
+              "fields": {
+                "_total": 6,
+                "_sample": [
+                  "street",
+                  "street_line_2",
+                  "billing_city"
+                ]
+              },
+              "columns": 1,
+              "defaultOpen": true
+            },
+            {
+              "id": "utm",
+              "title": "UTM",
+              "fields": [],
+              "hidden": true,
+              "columns": 1,
+              "defaultOpen": false
+            },
+            {
+              "id": "stats_status",
+              "title": "Stats / Status",
+              "fields": {
+                "_total": 11,
+                "_sample": [
+                  "lead_source",
+                  "data_source",
+                  "call_opted_in"
+                ]
+              },
+              "columns": 1,
+              "defaultOpen": false
+            }
+          ]
+        },
+        "overview": {
+          "_total": 17,
+          "_sample": [
+            {
+              "id": "system_tasks",
+              "title": "tasks",
+              "fields": [],
+              "systemKey": "tasks"
+            },
+            {
+              "id": "insights",
+              "title": "Contact Insights",
+              "fields": {
+                "_total": 10,
+                "_sample": [
+                  "email",
+                  "last_email_date",
+                  "phone"
+                ]
+              },
+              "columns": 1,
+              "defaultOpen": true
+            },
+            {
+              "id": "student",
+              "title": "Student",
+              "fields": {
+                "_total": 11,
+                "_sample": [
+                  "custom_student_first_name",
+                  "custom_student_last_name",
+                  "custom_student_date_of_birth"
+                ]
+              },
+              "columns": 2,
+              "defaultOpen": true
+            }
+          ]
+        }
+      },
+      "customFields": []
+    },
+    "data": {
+      "_keys": {
+        "_total": 436,
+        "_sample": [
+          "last_risk_assessment_at",
+          "suppression_reason",
+          "custom_consent_4"
+        ]
+      },
+      "_custom_keys": 78
+    },
+    "field_specs": {
+      "last_risk_assessment_at": {
+        "type": "date",
+        "label": "Last Risk Assessment At",
+        "required": false,
+        "readonly": true,
+        "allow_future_dates": true
+      },
+      "suppression_reason": {
+        "type": "text",
+        "label": "Suppression Reason",
+        "required": false,
+        "readonly": true
+      },
+      "custom_consent_4": {
+        "type": "dropdown",
+        "label": "Consent",
+        "required": false,
+        "readonly": false,
+        "options": [
+          {
+            "value": "true",
+            "label": "Checked"
+          },
+          {
+            "value": "false",
+            "label": "Unchecked"
+          }
+        ]
+      },
+      "total_amount_spent_service_usage": {
+        "type": "number",
+        "label": "Total Spent on Service Usage",
+        "required": false,
+        "readonly": true
+      },
+      "utm_campaign": {
+        "type": "text",
+        "label": "UTM Campaign",
+        "required": false,
+        "readonly": false
+      },
+      "settings": {
+        "type": "text",
+        "label": "Settings",
+        "required": false,
+        "readonly": false
+      },
+      "credit_data_status": {
+        "type": "dropdown",
+        "label": "Credit Data Status",
+        "required": false,
+        "readonly": true,
+        "options": {
+          "_total": 4,
+          "_sample": [
+            {
+              "value": "matched",
+              "label": "Found"
+            },
+            {
+              "value": "no_match",
+              "label": "No credit file found"
+            },
+            {
+              "value": "frozen",
+              "label": "Credit file frozen"
+            }
+          ]
+        }
+      },
+      "website": {
+        "type": "url",
+        "label": "Website",
+        "required": false,
+        "readonly": false
+      },
+      "custom_consent_5": {
+        "type": "dropdown",
+        "label": "Consent",
+        "required": false,
+        "readonly": false,
+        "options": [
+          {
+            "value": "true",
+            "label": "Checked"
+          },
+          {
+            "value": "false",
+            "label": "Unchecked"
+          }
+        ]
+      },
+      "earliest_uncompleted_task_due_date": {
+        "type": "date",
+        "label": "Earliest Task Due",
+        "required": false,
+        "readonly": true,
+        "allow_future_dates": true
+      },
+      "credit_score": {
+        "type": "number",
+        "label": "Credit Score",
+        "required": false,
+        "readonly": true
+      },
+      "total_website_visits": {
+        "type": "number",
+        "label": "Website Visits",
+        "required": false,
+        "readonly": true
+      },
+      "assistant_email": {
+        "type": "email",
+        "label": "Assistant Email",
+        "required": false,
+        "readonly": false
+      },
+      "total_emails_opened": {
+        "type": "number",
+        "label": "Emails Opened",
+        "required": false,
+        "readonly": true
+      },
+      "call_highest_status": {
+        "type": "dropdown",
+        "label": "Highest Call Status",
+        "required": false,
+        "readonly": true,
+        "options": {
+          "_total": 8,
+          "_sample": [
+            {
+              "value": "answered",
+              "label": "Answered"
+            },
+            {
+              "value": "missed",
+              "label": "Missed"
+            },
+            {
+              "value": "voicemail",
+              "label": "Voicemail"
+            }
+          ]
+        }
+      },
+      "gdpr_consent_date": {
+        "type": "date",
+        "label": "GDPR Consent Date",
+        "required": false,
+        "readonly": false,
+        "allow_future_dates": true
+      },
+      "permissions": {
+        "type": "text",
+        "label": "Permissions",
+        "required": false,
+        "readonly": false
+      },
+      "personal_website": {
+        "type": "url",
+        "label": "Personal Website",
+        "required": false,
+        "readonly": false
+      },
+      "custom_insurance_id_number": {
+        "type": "text",
+        "label": "Insurance ID number",
+        "required": false,
+        "readonly": false
+      },
+      "shipping_street": {
+        "type": "text",
+        "label": "Shipping Street",
+        "required": false,
+        "readonly": false
+      },
+      "total_page_views": {
+        "type": "number",
+        "label": "Page Views",
+        "required": false,
+        "readonly": true
+      },
+      "gender": {
+        "type": "dropdown",
+        "label": "Gender",
+        "required": false,
+        "readonly": false,
+        "options": {
+          "_total": 4,
+          "_sample": [
+            {
+              "value": "male",
+              "label": "Male"
+            },
+            {
+              "value": "female",
+              "label": "Female"
+            },
+            {
+              "value": "other",
+              "label": "Other"
+            }
+          ]
+        }
+      },
+      "last_manual_message_date": {
+        "type": "date",
+        "label": "Last Manual Message Date",
+        "required": false,
+        "readonly": true,
+        "allow_future_dates": true
+      },
+      "owner_id": {
+        "type": "user",
+        "label": "Owner",
+        "required": false,
+        "readonly": false
+      },
+      "updated_at": {
+        "type": "date",
+        "label": "Updated At",
+        "required": false,
+        "readonly": true,
+        "allow_future_dates": true
+      },
+      "financing_estimate": {
+        "type": "number",
+        "label": "Financing Estimate",
+        "required": false,
+        "readonly": true
+      },
+      "linked_account_ids": {
+        "type": "tags",
+        "label": "Linked Account Ids",
+        "required": false,
+        "readonly": true
+      },
+      "date_of_birth": {
+        "type": "date",
+        "label": "Date of Birth",
+        "required": false,
+        "readonly": false,
+        "allow_future_dates": true
+      },
+      "is_vip": {
+        "type": "checkbox",
+        "label": "Is VIP",
+        "required": false,
+        "readonly": false
+      },
+      "metadata": {
+        "type": "text",
+        "label": "Metadata",
+        "required": false,
+        "readonly": false
+      },
+      "sales_consent": {
+        "type": "checkbox",
+        "label": "Sales Consent",
+        "required": false,
+        "readonly": false
+      },
+      "lead_source": {
+        "type": "dropdown",
+        "label": "Source",
+        "required": false,
+        "readonly": true,
+        "options": {
+          "_total": 24,
+          "_sample": [
+            {
+              "value": "Inbound Call",
+              "label": "Inbound Call"
+            },
+            {
+              "value": "Inbound SMS",
+              "label": "Inbound SMS"
+            },
+            {
+              "value": "Inbound Email",
+              "label": "Inbound Email"
+            }
+          ]
+        }
+      },
+      "custom_upload_the_completed_physical_form_pdf_or_scan": {
+        "type": "file",
+        "label": "Upload the completed physical form (PDF or scan)",
+        "required": false,
+        "readonly": false
+      },
+      "facebook_url": {
+        "type": "url",
+        "label": "Facebook",
+        "required": false,
+        "readonly": false
+      },
+      "last_visitor_id": {
+        "type": "text",
+        "label": "Last Visitor Id",
+        "required": false,
+        "readonly": true
+      },
+      "email_verified": {
+        "type": "checkbox",
+        "label": "Email Verified",
+        "required": false,
+        "readonly": false
+      },
+      "custom_questions_or_comments": {
+        "type": "textarea",
+        "label": "Questions or Comments",
+        "required": false,
+        "readonly": false
+      },
+      "credited_to": {
+        "type": "user",
+        "label": "Credited to",
+        "required": false,
+        "readonly": true
+      },
+      "custom_how_many_children_will_you_bring": {
+        "type": "dropdown",
+        "label": "How many children will you bring?",
+        "required": false,
+        "readonly": false,
+        "options": {
+          "_total": 4,
+          "_sample": [
+            {
+              "value": "1",
+              "label": "1"
+            },
+            {
+              "value": "2",
+              "label": "2"
+            },
+            {
+              "value": "3",
+              "label": "3"
+            }
+          ]
+        }
+      },
+      "is_snoozed": {
+        "type": "checkbox",
+        "label": "Snoozed",
+        "required": false,
+        "readonly": false
+      },
+      "buying_timeline": {
+        "type": "dropdown",
+        "label": "Buying Timeline",
+        "required": false,
+        "readonly": false,
+        "options": {
+          "_total": 6,
+          "_sample": [
+            {
+              "value": "immediate",
+              "label": "Immediate"
+            },
+            {
+              "value": "this_quarter",
+              "label": "This Quarter"
+            },
+            {
+              "value": "next_quarter",
+              "label": "Next Quarter"
+            }
+          ]
+        }
+      },
+      "annual_revenue": {
+        "type": "number",
+        "label": "Annual Revenue",
+        "required": false,
+        "readonly": false
+      },
+      "value": {
+        "type": "number",
+        "label": "Deal Value",
+        "required": false,
+        "readonly": false
+      },
+      "sub_industry": {
+        "type": "text",
+        "label": "Sub-Industry",
+        "required": false,
+        "readonly": false
+      },
+      "custom_student_1_first_name": {
+        "type": "text",
+        "label": "Student 1 First Name",
+        "required": false,
+        "readonly": false
+      },
+      "custom_student_2_last_name": {
+        "type": "text",
+        "label": "Student 2 Last Name",
+        "required": false,
+        "readonly": false
+      },
+      "invitation_accepted_at": {
+        "type": "date",
+        "label": "Invitation Accepted At",
+        "required": false,
+        "readonly": true,
+        "allow_future_dates": true
+      },
+      "total_amount_spent_products": {
+        "type": "number",
+        "label": "Total Spent on Products",
+        "required": false,
+        "readonly": true
+      },
+      "custom_consent_7": {
+        "type": "dropdown",
+        "label": "Consent",
+        "required": false,
+        "readonly": false,
+        "options": [
+          {
+            "value": "true",
+            "label": "Checked"
+          },
+          {
+            "value": "false",
+            "label": "Unchecked"
+          }
+        ]
+      },
+      "do_not_call": {
+        "type": "checkbox",
+        "label": "Do Not Call",
+        "required": false,
+        "readonly": false
+      },
+      "call_highest_disposition": {
+        "type": "dropdown",
+        "label": "Highest Disposition",
+        "required": false,
+        "readonly": true,
+        "options": {
+          "_total": 9,
+          "_sample": [
+            {
+              "value": "interested",
+              "label": "Interested"
+            },
+            {
+              "value": "callback",
+              "label": "Callback"
+            },
+            {
+              "value": "left_vm",
+              "label": "Left Voicemail"
+            }
+          ]
+        }
+      },
+      "column_id": {
+        "type": "dropdown",
+        "label": "Pipeline Stage",
+        "required": false,
+        "readonly": false,
+        "options": [
+          {
+            "label": "Admissions",
+            "options": {
+              "_total": 16,
+              "_sample": [
+                {
+                  "value": "c8cdc47a-5119-4b98-9d1d-0503c0254cb9:4943f87b-b4d8-48c4-85a6-368a577bfe77",
+                  "label": "Interest"
+                },
+                {
+                  "value": "c8cdc47a-5119-4b98-9d1d-0503c0254cb9:505184b6-0c82-4c2a-85dd-ed13e04f3e00",
+                  "label": "Tour Scheduled"
+                },
+                {
+                  "value": "c8cdc47a-5119-4b98-9d1d-0503c0254cb9:f3c8c0ff-010e-45eb-ae57-4ae5d998a182",
+                  "label": "Tour Show"
+                }
+              ]
+            }
+          },
+          {
+            "label": "Sales",
+            "options": {
+              "_total": 6,
+              "_sample": [
+                {
+                  "value": "219e5081-7fcf-4108-a3db-612211e07727:4cfceeda-5fb2-4589-a1de-0920525b8753",
+                  "label": "New"
+                },
+                {
+                  "value": "219e5081-7fcf-4108-a3db-612211e07727:e45618a5-961e-42e0-bd5d-5c23ad24ed88",
+                  "label": "Contacted"
+                },
+                {
+                  "value": "219e5081-7fcf-4108-a3db-612211e07727:986f33b1-5d01-49c7-835a-5f33197c6688",
+                  "label": "Qualified"
+                }
+              ]
+            }
+          }
+        ],
+        "grouped": true
+      },
+      "twitter_handle": {
+        "type": "text",
+        "label": "Twitter Handle",
+        "required": false,
+        "readonly": false
+      },
+      "landing_page_url": {
+        "type": "url",
+        "label": "Landing Page URL",
+        "required": false,
+        "readonly": false
+      },
+      "custom_referral_source": {
+        "type": "dropdown",
+        "label": "How did you hear about us?",
+        "required": false,
+        "readonly": false,
+        "options": {
+          "_total": 6,
+          "_sample": [
+            {
+              "value": "tiktok",
+              "label": "TikTok"
+            },
+            {
+              "value": "facebook",
+              "label": "Facebook"
+            },
+            {
+              "value": "instagram",
+              "label": "Instagram"
+            }
+          ]
+        }
+      },
+      "billing_country": {
+        "type": "text",
+        "label": "Billing Country",
+        "required": false,
+        "readonly": false
+      },
+      "invitation_status": {
+        "type": "text",
+        "label": "Invitation Status",
+        "required": false,
+        "readonly": true
+      },
+      "subscription_cancel_reason": {
+        "type": "text",
+        "label": "Cancel reason",
+        "required": false,
+        "readonly": true
+      },
+      "custom_physician_practice": {
+        "type": "text",
+        "label": "Physician / practice",
+        "required": false,
+        "readonly": false
+      },
+      "last_payment_date": {
+        "type": "date",
+        "label": "Last Payment Date",
+        "required": false,
+        "readonly": true,
+        "allow_future_dates": true
+      },
+      "financing_prequalified": {
+        "type": "checkbox",
+        "label": "Prequalified for Financing",
+        "required": false,
+        "readonly": true
+      },
+      "custom_upload_documents": {
+        "type": "file",
+        "label": "Upload documents",
+        "required": false,
+        "readonly": false
+      },
+      "pipeline_entered_at": {
+        "type": "date",
+        "label": "Entered Pipeline Date",
+        "required": false,
+        "readonly": true,
+        "allow_future_dates": true
+      },
+      "became_sql_date": {
+        "type": "date",
+        "label": "Became SQL Date",
+        "required": false,
+        "readonly": false,
+        "allow_future_dates": true
+      },
+      "custom_anything_the_finance_office_should_know": {
+        "type": "textarea",
+        "label": "Anything the finance office should know",
+        "required": false,
+        "readonly": false
+      },
+      "notes": {
+        "type": "textarea",
+        "label": "Notes",
+        "required": false,
+        "readonly": false
+      },
+      "timezone": {
+        "type": "dropdown",
+        "label": "Timezone",
+        "required": false,
+        "readonly": false,
+        "options": {
+          "_total": 48,
+          "_sample": [
+            {
+              "value": "America/New_York",
+              "label": "Americas - New York (ET)"
+            },
+            {
+              "value": "America/Chicago",
+              "label": "Americas - Chicago (CT)"
+            },
+            {
+              "value": "America/Denver",
+              "label": "Americas - Denver (MT)"
+            }
+          ]
+        }
+      },
+      "first_name": {
+        "type": "text",
+        "label": "First Name",
+        "required": false,
+        "readonly": false
+      },
+      "custom_student_1_date_of_birth": {
+        "type": "date",
+        "label": "Student 1 Date of Birth",
+        "required": false,
+        "readonly": false,
+        "allow_future_dates": true
+      },
+      "custom_contact_1_name": {
+        "type": "text",
+        "label": "Contact 1 - name",
+        "required": false,
+        "readonly": false
+      },
+      "department": {
+        "type": "tags",
+        "label": "Department",
+        "required": false,
+        "readonly": false
+      },
+      "github_username": {
+        "type": "text",
+        "label": "GitHub",
+        "required": false,
+        "readonly": false
+      },
+      "phone_carrier": {
+        "type": "dropdown",
+        "label": "Phone Carrier",
+        "required": false,
+        "readonly": true,
+        "options": {
+          "_total": 10,
+          "_sample": [
+            {
+              "value": "AT&T",
+              "label": "AT&T"
+            },
+            {
+              "value": "T-Mobile",
+              "label": "T-Mobile"
+            },
+            {
+              "value": "Verizon",
+              "label": "Verizon"
+            }
+          ]
+        }
+      },
+      "preferred_contact_method": {
+        "type": "dropdown",
+        "label": "Preferred Contact Method",
+        "required": false,
+        "readonly": false,
+        "options": {
+          "_total": 5,
+          "_sample": [
+            {
+              "value": "email",
+              "label": "Email"
+            },
+            {
+              "value": "phone",
+              "label": "Phone"
+            },
+            {
+              "value": "sms",
+              "label": "SMS"
+            }
+          ]
+        }
+      },
+      "subscription_cancelled_on": {
+        "type": "date",
+        "label": "Cancelled on",
+        "required": false,
+        "readonly": true,
+        "allow_future_dates": true
+      },
+      "pipeline_id": {
+        "type": "dropdown",
+        "label": "Pipeline",
+        "required": false,
+        "readonly": true
+      },
+      "first_contact_call_at": {
+        "type": "date",
+        "label": "First Contact (Call)",
+        "required": false,
+        "readonly": true,
+        "allow_future_dates": true
+      },
+      "total_meetings": {
+        "type": "number",
+        "label": "Total Meetings",
+        "required": false,
+        "readonly": true
+      },
+      "custom_conditions_we_should_know_about": {
+        "type": "textarea",
+        "label": "Conditions we should know about",
+        "required": false,
+        "readonly": false
+      },
+      "influence_level": {
+        "type": "text",
+        "label": "Influence Level",
+        "required": false,
+        "readonly": false
+      },
+      "custom_program_of_interest": {
+        "type": "dropdown",
+        "label": "Program of interest",
+        "required": false,
+        "readonly": false,
+        "options": {
+          "_total": 5,
+          "_sample": [
+            {
+              "value": "toddler",
+              "label": "Toddler"
+            },
+            {
+              "value": "primary",
+              "label": "Primary"
+            },
+            {
+              "value": "lower_elementary",
+              "label": "Lower Elementary"
+            }
+          ]
+        }
+      },
+      "secondary_phone": {
+        "type": "phone",
+        "label": "Secondary Phone",
+        "required": false,
+        "readonly": false
+      },
+      "do_not_email": {
+        "type": "checkbox",
+        "label": "Do Not Email",
+        "required": false,
+        "readonly": false
+      },
+      "nationality": {
+        "type": "text",
+        "label": "Nationality",
+        "required": false,
+        "readonly": false
+      },
+      "last_channel_type": {
+        "type": "dropdown",
+        "label": "Last Channel Type",
+        "required": false,
+        "readonly": true,
+        "options": {
+          "_total": 9,
+          "_sample": [
+            {
+              "value": "email",
+              "label": "Email"
+            },
+            {
+              "value": "sms",
+              "label": "SMS"
+            },
+            {
+              "value": "phone",
+              "label": "Phone"
+            }
+          ]
+        }
+      },
+      "billing_street": {
+        "type": "text",
+        "label": "Billing Street",
+        "required": false,
+        "readonly": false
+      },
+      "custom_contact_3_name": {
+        "type": "text",
+        "label": "Contact 3 - name",
+        "required": false,
+        "readonly": false
+      },
+      "became_mql_date": {
+        "type": "date",
+        "label": "Became MQL Date",
+        "required": false,
+        "readonly": false,
+        "allow_future_dates": true
+      },
+      "relationship_status": {
+        "type": "text",
+        "label": "Relationship Status",
+        "required": false,
+        "readonly": false
+      },
+      "phone_is_voip": {
+        "type": "checkbox",
+        "label": "Phone Is VoIP",
+        "required": false,
+        "readonly": true
+      },
+      "custom_prior_school_and_records": {
+        "type": "textarea",
+        "label": "Prior school and records",
+        "required": false,
+        "readonly": false
+      },
+      "custom_consent_6": {
+        "type": "dropdown",
+        "label": "Consent",
+        "required": false,
+        "readonly": false,
+        "options": [
+          {
+            "value": "true",
+            "label": "Checked"
+          },
+          {
+            "value": "false",
+            "label": "Unchecked"
+          }
+        ]
+      },
+      "linkedin_url": {
+        "type": "url",
+        "label": "LinkedIn",
+        "required": false,
+        "readonly": false
+      },
+      "custom_siblings": {
+        "type": "text",
+        "label": "Siblings",
+        "required": false,
+        "readonly": false,
+        "placeholder": "Other students in the same family"
+      },
+      "is_influencer": {
+        "type": "checkbox",
+        "label": "Is Influencer",
+        "required": false,
+        "readonly": false
+      },
+      "email_is_disposable": {
+        "type": "checkbox",
+        "label": "Email Is Disposable",
+        "required": false,
+        "readonly": true
+      },
+      "data_source": {
+        "type": "dropdown",
+        "label": "Data Source",
+        "required": false,
+        "readonly": false,
+        "options": {
+          "_total": 8,
+          "_sample": [
+            {
+              "value": "CRM",
+              "label": "CRM"
+            },
+            {
+              "value": "Import",
+              "label": "Import"
+            },
+            {
+              "value": "API",
+              "label": "API"
+            }
+          ]
+        }
+      },
+      "custom_student_2_first_name": {
+        "type": "text",
+        "label": "Student 2 First Name",
+        "required": false,
+        "readonly": false
+      },
+      "suffix": {
+        "type": "dropdown",
+        "label": "Suffix",
+        "required": false,
+        "readonly": false,
+        "options": {
+          "_total": 5,
+          "_sample": [
+            {
+              "value": "Jr.",
+              "label": "Jr."
+            },
+            {
+              "value": "Sr.",
+              "label": "Sr."
+            },
+            {
+              "value": "II",
+              "label": "II"
+            }
+          ]
+        }
+      },
+      "lead_term": {
+        "type": "text",
+        "label": "Lead Term",
+        "required": false,
+        "readonly": false
+      },
+      "income_range": {
+        "type": "text",
+        "label": "Income Range",
+        "required": false,
+        "readonly": false
+      },
+      "is_vendor": {
+        "type": "checkbox",
+        "label": "Is Vendor",
+        "required": false,
+        "readonly": false
+      },
+      "phone_validated_at": {
+        "type": "date",
+        "label": "Phone Validated At",
+        "required": false,
+        "readonly": true,
+        "allow_future_dates": true
+      },
+      "open_task_assignee": {
+        "type": "user",
+        "label": "Open task assigned to",
+        "required": false,
+        "readonly": true
+      },
+      "custom_school_year": {
+        "type": "dropdown",
+        "label": "School year",
+        "required": false,
+        "readonly": false,
+        "options": [
+          {
+            "value": "2026_27",
+            "label": "2026-27"
+          },
+          {
+            "value": "2027_28",
+            "label": "2027-28"
+          },
+          {
+            "value": "2028_29",
+            "label": "2028-29"
+          }
+        ]
+      },
+      "priority": {
+        "type": "priority",
+        "label": "Priority",
+        "required": false,
+        "readonly": false
+      },
+      "last_inbound_call_date": {
+        "type": "date",
+        "label": "Last Inbound Call Date",
+        "required": false,
+        "readonly": true,
+        "allow_future_dates": true
+      },
+      "lifetime_value": {
+        "type": "number",
+        "label": "Lifetime Value",
+        "required": false,
+        "readonly": false
+      },
+      "last_preview_text": {
+        "type": "text",
+        "label": "Last Preview Text",
+        "required": false,
+        "readonly": true
+      },
+      "call_opted_in": {
+        "type": "checkbox",
+        "label": "Call Opt-In",
+        "required": false,
+        "readonly": false
+      },
+      "custom_application_year": {
+        "type": "dropdown",
+        "label": "Application Year",
+        "required": false,
+        "readonly": false,
+        "options": [
+          {
+            "value": "2026_27",
+            "label": "2026-27"
+          },
+          {
+            "value": "2027_28",
+            "label": "2027-28"
+          },
+          {
+            "value": "2028_29",
+            "label": "2028-29"
+          }
+        ]
+      },
+      "shipping_street_line_2": {
+        "type": "text",
+        "label": "Shipping Street Line 2",
+        "required": false,
+        "readonly": false
+      },
+      "status": {
+        "type": "dropdown",
+        "label": "Status",
+        "required": false,
+        "readonly": false,
+        "options": [
+          {
+            "value": "active",
+            "label": "Active"
+          },
+          {
+            "value": "inactive",
+            "label": "Inactive"
+          }
+        ]
+      },
+      "job_function": {
+        "type": "text",
+        "label": "Job Function",
+        "required": false,
+        "readonly": false
+      },
+      "last_name": {
+        "type": "text",
+        "label": "Last Name",
+        "required": false,
+        "readonly": false
+      },
+      "login_count": {
+        "type": "number",
+        "label": "Login Count",
+        "required": false,
+        "readonly": true
+      },
+      "preferences": {
+        "type": "text",
+        "label": "Preferences",
+        "required": false,
+        "readonly": false
+      },
+      "shipping_country": {
+        "type": "text",
+        "label": "Shipping Country",
+        "required": false,
+        "readonly": false
+      },
+      "is_duplicate": {
+        "type": "checkbox",
+        "label": "Is Duplicate",
+        "required": false,
+        "readonly": true
+      },
+      "subscription_status": {
+        "type": "dropdown",
+        "label": "Subscription Status",
+        "required": false,
+        "readonly": true,
+        "options": {
+          "_total": 12,
+          "_sample": [
+            {
+              "value": "active",
+              "label": "Active"
+            },
+            {
+              "value": "trialing",
+              "label": "Trialing"
+            },
+            {
+              "value": "past_due",
+              "label": "Past due"
+            }
+          ]
+        }
+      },
+      "last_note_date": {
+        "type": "date",
+        "label": "Last Note Date",
+        "required": false,
+        "readonly": true,
+        "allow_future_dates": true
+      },
+      "last_bounce_at": {
+        "type": "date",
+        "label": "Last Bounce At",
+        "required": false,
+        "readonly": true,
+        "allow_future_dates": true
+      },
+      "custom_use_case": {
+        "type": "dropdown",
+        "label": "Use Case",
+        "required": false,
+        "readonly": false,
+        "options": [
+          {
+            "value": "own_business",
+            "label": "For my own business only"
+          },
+          {
+            "value": "resell",
+            "label": "To resell to my clients"
+          }
+        ]
+      },
+      "last_sms_received_date": {
+        "type": "date",
+        "label": "Last SMS Reply",
+        "required": false,
+        "readonly": true,
+        "allow_future_dates": true
+      },
+      "is_starred": {
+        "type": "favorite",
+        "label": "Is Starred",
+        "required": false,
+        "readonly": false
+      },
+      "role": {
+        "type": "dropdown",
+        "label": "System Role",
+        "required": false,
+        "readonly": true,
+        "options": {
+          "_total": 4,
+          "_sample": [
+            {
+              "value": "viewer",
+              "label": "Viewer"
+            },
+            {
+              "value": "admin",
+              "label": "Admin"
+            },
+            {
+              "value": "super_admin",
+              "label": "Super Admin"
+            }
+          ]
+        }
+      },
+      "communication_style": {
+        "type": "text",
+        "label": "Communication Style",
+        "required": false,
+        "readonly": false
+      },
+      "phone_is_valid": {
+        "type": "checkbox",
+        "label": "Phone Is Valid",
+        "required": false,
+        "readonly": true
+      },
+      "custom_last_4_digits_of_the_auto_pay_method": {
+        "type": "text",
+        "label": "Last 4 digits of the auto-pay method",
+        "required": false,
+        "readonly": false
+      },
+      "custom_i_agree_to_the_privacy_policy_and_event_terms": {
+        "type": "dropdown",
+        "label": "I agree to the privacy policy and event terms",
+        "required": false,
+        "readonly": false,
+        "options": [
+          {
+            "value": "true",
+            "label": "Checked"
+          },
+          {
+            "value": "false",
+            "label": "Unchecked"
+          }
+        ]
+      },
+      "password_changed_at": {
+        "type": "date",
+        "label": "Password Changed At",
+        "required": false,
+        "readonly": true,
+        "allow_future_dates": true
+      },
+      "card_updated_date": {
+        "type": "date",
+        "label": "Card Updated Date",
+        "required": false,
+        "readonly": true,
+        "allow_future_dates": true
+      },
+      "support_tier": {
+        "type": "text",
+        "label": "Support Tier",
+        "required": false,
+        "readonly": false
+      },
+      "categories": {
+        "type": "multiselect",
+        "label": "Categories",
+        "required": false,
+        "readonly": false,
+        "options": {
+          "_total": 10,
+          "_sample": [
+            {
+              "value": "vip",
+              "label": "VIP"
+            },
+            {
+              "value": "hot_lead",
+              "label": "Hot Lead"
+            },
+            {
+              "value": "warm_lead",
+              "label": "Warm Lead"
+            }
+          ]
+        }
+      },
+      "custom_preferred_arrival_time": {
+        "type": "time",
+        "label": "Preferred Arrival Time",
+        "required": false,
+        "readonly": false
+      },
+      "updated_by": {
+        "type": "user",
+        "label": "Updated By",
+        "required": false,
+        "readonly": true
+      },
+      "custom_student_last_name": {
+        "type": "text",
+        "label": "Student Last Name",
+        "required": false,
+        "readonly": false
+      },
+      "blog_url": {
+        "type": "url",
+        "label": "Blog URL",
+        "required": false,
+        "readonly": false
+      },
+      "became_evangelist_date": {
+        "type": "date",
+        "label": "Became Evangelist Date",
+        "required": false,
+        "readonly": false,
+        "allow_future_dates": true
+      },
+      "custom_how_will_you_pay": {
+        "type": "dropdown",
+        "label": "How will you pay",
+        "required": false,
+        "readonly": false,
+        "options": {
+          "_total": 4,
+          "_sample": [
+            {
+              "value": "card_auto_pay",
+              "label": "Card (auto-pay)"
+            },
+            {
+              "value": "ach_bank_draft_auto_pay",
+              "label": "ACH bank draft (auto-pay)"
+            },
+            {
+              "value": "check",
+              "label": "Check"
+            }
+          ]
+        }
+      },
+      "last_outbound_call_response_date": {
+        "type": "date",
+        "label": "Last Outbound Call Response Date",
+        "required": false,
+        "readonly": true,
+        "allow_future_dates": true
+      },
+      "custom_tuition_plan": {
+        "type": "dropdown",
+        "label": "Tuition plan",
+        "required": false,
+        "readonly": false,
+        "options": {
+          "_total": 4,
+          "_sample": [
+            {
+              "value": "annual_1_payment",
+              "label": "Annual (1 payment)"
+            },
+            {
+              "value": "semester_2_payments",
+              "label": "Semester (2 payments)"
+            },
+            {
+              "value": "quarterly_4_payments",
+              "label": "Quarterly (4 payments)"
+            }
+          ]
+        }
+      },
+      "custom_which_documents_are_you_uploading_today": {
+        "type": "multiselect",
+        "label": "Which documents are you uploading today?",
+        "required": false,
+        "readonly": false,
+        "options": {
+          "_total": 4,
+          "_sample": [
+            {
+              "value": "birth_certificate",
+              "label": "Birth certificate"
+            },
+            {
+              "value": "immunization_records",
+              "label": "Immunization records"
+            },
+            {
+              "value": "prior_school_records",
+              "label": "Prior school records"
+            }
+          ]
+        }
+      },
+      "is_sub_account": {
+        "type": "checkbox",
+        "label": "Is Sub Account",
+        "required": false,
+        "readonly": true
+      },
+      "custom_contact_3_phone": {
+        "type": "phone",
+        "label": "Contact 3 - phone",
+        "required": false,
+        "readonly": false
+      },
+      "mobile_phone": {
+        "type": "phone",
+        "label": "Mobile Phone",
+        "required": false,
+        "readonly": false
+      },
+      "assistant_name": {
+        "type": "text",
+        "label": "Assistant Name",
+        "required": false,
+        "readonly": false
+      },
+      "latitude": {
+        "type": "number",
+        "label": "Latitude",
+        "required": false,
+        "readonly": false
+      },
+      "custom_i_allow_the_school_to_use_my_child_s_work_and": {
+        "type": "dropdown",
+        "label": "I allow the school to use my child's work and photos for the website and social media.",
+        "required": false,
+        "readonly": false,
+        "options": [
+          {
+            "value": "true",
+            "label": "Checked"
+          },
+          {
+            "value": "false",
+            "label": "Unchecked"
+          }
+        ]
+      },
+      "hard_bounce_count": {
+        "type": "number",
+        "label": "Hard Bounce Count",
+        "required": false,
+        "readonly": true
+      },
+      "total_sms_sent": {
+        "type": "number",
+        "label": "Total SMS",
+        "required": false,
+        "readonly": true
+      },
+      "reports_to_id": {
+        "type": "user",
+        "label": "Reports To",
+        "required": false,
+        "readonly": false
+      },
+      "youtube_channel": {
+        "type": "url",
+        "label": "YouTube Channel",
+        "required": false,
+        "readonly": false
+      },
+      "first_payment_date": {
+        "type": "date",
+        "label": "First Payment Date",
+        "required": false,
+        "readonly": true,
+        "allow_future_dates": true
+      },
+      "custom_i_allow_the_school_to_seek_emergency_medical": {
+        "type": "dropdown",
+        "label": "I allow the school to seek emergency medical care for my child.",
+        "required": false,
+        "readonly": false,
+        "options": [
+          {
+            "value": "true",
+            "label": "Checked"
+          },
+          {
+            "value": "false",
+            "label": "Unchecked"
+          }
+        ]
+      },
+      "custom_how_they_found_us": {
+        "type": "dropdown",
+        "label": "How They Found Us",
+        "required": false,
+        "readonly": false,
+        "options": {
+          "_total": 6,
+          "_sample": [
+            {
+              "value": "referral",
+              "label": "Referral"
+            },
+            {
+              "value": "google_search",
+              "label": "Google Search"
+            },
+            {
+              "value": "facebook",
+              "label": "Facebook"
+            }
+          ]
+        }
+      },
+      "payment_terms": {
+        "type": "text",
+        "label": "Payment Terms",
+        "required": false,
+        "readonly": false
+      },
+      "last_email_clicked_date": {
+        "type": "date",
+        "label": "Last Email Clicked",
+        "required": false,
+        "readonly": true,
+        "allow_future_dates": true
+      },
+      "invitation_expires_at": {
+        "type": "date",
+        "label": "Invitation Expires At",
+        "required": false,
+        "readonly": true,
+        "allow_future_dates": true
+      },
+      "lead_score": {
+        "type": "number",
+        "label": "Lead Score",
+        "required": false,
+        "readonly": false
+      },
+      "custom_grade": {
+        "type": "dropdown",
+        "label": "Grade",
+        "required": false,
+        "readonly": false,
+        "options": {
+          "_total": 27,
+          "_sample": [
+            {
+              "value": "kindergarten",
+              "label": "Kindergarten"
+            },
+            {
+              "value": "1st_grade",
+              "label": "1st Grade"
+            },
+            {
+              "value": "2nd_grade",
+              "label": "2nd Grade"
+            }
+          ]
+        }
+      },
+      "country": {
+        "type": "text",
+        "label": "Mailing Country",
+        "required": false,
+        "readonly": false
+      },
+      "shipping_city": {
+        "type": "text",
+        "label": "Shipping City",
+        "required": false,
+        "readonly": false
+      },
+      "card_added_date": {
+        "type": "date",
+        "label": "Card Added Date",
+        "required": false,
+        "readonly": true,
+        "allow_future_dates": true
+      },
+      "custom_medications_given_at_school": {
+        "type": "textarea",
+        "label": "Medications given at school",
+        "required": false,
+        "readonly": false
+      },
+      "custom_i_allow_the_school_to_photograph_my_child_for": {
+        "type": "dropdown",
+        "label": "I allow the school to photograph my child for school publications.",
+        "required": false,
+        "readonly": false,
+        "options": [
+          {
+            "value": "true",
+            "label": "Checked"
+          },
+          {
+            "value": "false",
+            "label": "Unchecked"
+          }
+        ]
+      },
+      "lifecycle_stage": {
+        "type": "dropdown",
+        "label": "Lifecycle Stage",
+        "required": false,
+        "readonly": false,
+        "options": {
+          "_total": 7,
+          "_sample": [
+            {
+              "value": "subscriber",
+              "label": "Subscriber"
+            },
+            {
+              "value": "mql",
+              "label": "Marketing Qualified Lead"
+            },
+            {
+              "value": "sql",
+              "label": "Sales Qualified Lead"
+            }
+          ]
+        }
+      },
+      "assistant_phone": {
+        "type": "phone",
+        "label": "Assistant Phone",
+        "required": false,
+        "readonly": false
+      },
+      "territory": {
+        "type": "text",
+        "label": "Territory",
+        "required": false,
+        "readonly": false
+      },
+      "billing_city": {
+        "type": "text",
+        "label": "Billing City",
+        "required": false,
+        "readonly": false
+      },
+      "utm_term": {
+        "type": "text",
+        "label": "UTM Term",
+        "required": false,
+        "readonly": false
+      },
+      "custom_consent_2": {
+        "type": "dropdown",
+        "label": "Consent",
+        "required": false,
+        "readonly": false,
+        "options": [
+          {
+            "value": "true",
+            "label": "Checked"
+          },
+          {
+            "value": "false",
+            "label": "Unchecked"
+          }
+        ]
+      },
+      "custom_auto_pay_details": {
+        "type": "dropdown",
+        "label": "Auto-pay details",
+        "required": false,
+        "readonly": false,
+        "options": [
+          {
+            "value": "card_ending_last_4",
+            "label": "Card ending (last 4)"
+          },
+          {
+            "value": "bank_routing_last_4",
+            "label": "Bank routing (last 4)"
+          }
+        ]
+      },
+      "total_emails_clicked": {
+        "type": "number",
+        "label": "Emails Clicked",
+        "required": false,
+        "readonly": true
+      },
+      "next_action": {
+        "type": "text",
+        "label": "Next Action",
+        "required": false,
+        "readonly": false
+      },
+      "qualified_by": {
+        "type": "user",
+        "label": "Qualified By",
+        "required": false,
+        "readonly": false
+      },
+      "total_emails": {
+        "type": "number",
+        "label": "Total Emails",
+        "required": false,
+        "readonly": true
+      },
+      "custom_children": {
+        "type": "text",
+        "label": "Children",
+        "required": false,
+        "readonly": false,
+        "placeholder": "e.g. Jordan Morley (Middle Years/High School/D1, Suite 100)"
+      },
+      "ban_reason": {
+        "type": "text",
+        "label": "Ban Reason",
+        "required": false,
+        "readonly": true
+      },
+      "snooze_until_reply": {
+        "type": "checkbox",
+        "label": "Snoozed Until Next Reply",
+        "required": false,
+        "readonly": false
+      },
+      "rating": {
+        "type": "dropdown",
+        "label": "Rating",
+        "required": false,
+        "readonly": false,
+        "options": [
+          {
+            "value": "hot",
+            "label": "Hot"
+          },
+          {
+            "value": "warm",
+            "label": "Warm"
+          },
+          {
+            "value": "cold",
+            "label": "Cold"
+          }
+        ]
+      },
+      "estimated_annual_income": {
+        "type": "number",
+        "label": "Estimated Annual Income",
+        "required": false,
+        "readonly": true
+      },
+      "email_opted_in": {
+        "type": "number",
+        "label": "Email Opt-In",
+        "required": false,
+        "readonly": false
+      },
+      "custom_student_2_allergies": {
+        "type": "textarea",
+        "label": "Student 2 Allergies",
+        "required": false,
+        "readonly": false
+      },
+      "last_task_created_date": {
+        "type": "date",
+        "label": "Last Task Created Date",
+        "required": false,
+        "readonly": true,
+        "allow_future_dates": true
+      },
+      "subscription_plan_name": {
+        "type": "text",
+        "label": "Subscription Plan",
+        "required": false,
+        "readonly": true
+      },
+      "utm_source": {
+        "type": "text",
+        "label": "UTM Source",
+        "required": false,
+        "readonly": false
+      },
+      "homeowner": {
+        "type": "checkbox",
+        "label": "Homeowner",
+        "required": false,
+        "readonly": false
+      },
+      "snoozed_until": {
+        "type": "datetime",
+        "label": "Snoozed Until",
+        "required": false,
+        "readonly": false,
+        "allow_future_dates": true
+      },
+      "multi_accounting_detected": {
+        "type": "checkbox",
+        "label": "Multi Accounting Detected",
+        "required": false,
+        "readonly": true
+      },
+      "custom_consent": {
+        "type": "dropdown",
+        "label": "Consent",
+        "required": false,
+        "readonly": false,
+        "options": [
+          {
+            "value": "true",
+            "label": "Checked"
+          },
+          {
+            "value": "false",
+            "label": "Unchecked"
+          }
+        ]
+      },
+      "lead_medium": {
+        "type": "text",
+        "label": "Lead Medium",
+        "required": false,
+        "readonly": false
+      },
+      "uncompleted_task_count": {
+        "type": "number",
+        "label": "Open Tasks",
+        "required": false,
+        "readonly": true
+      },
+      "last_bounce_type": {
+        "type": "text",
+        "label": "Last Bounce Type",
+        "required": false,
+        "readonly": true
+      },
+      "total_support_tickets": {
+        "type": "number",
+        "label": "Total Support Tickets",
+        "required": false,
+        "readonly": true
+      },
+      "first_touch_date": {
+        "type": "date",
+        "label": "First Touch Date",
+        "required": false,
+        "readonly": true,
+        "allow_future_dates": true
+      },
+      "email_is_role_based": {
+        "type": "checkbox",
+        "label": "Email Is Role-Based",
+        "required": false,
+        "readonly": true
+      },
+      "budget_range_min": {
+        "type": "number",
+        "label": "Budget Min",
+        "required": false,
+        "readonly": false
+      },
+      "converted_date": {
+        "type": "date",
+        "label": "Converted Date",
+        "required": false,
+        "readonly": false,
+        "allow_future_dates": true
+      },
+      "country_code": {
+        "type": "text",
+        "label": "Mailing Country Code",
+        "required": false,
+        "readonly": false
+      },
+      "last_outbound_call_date": {
+        "type": "date",
+        "label": "Last Outbound Call Date",
+        "required": false,
+        "readonly": true,
+        "allow_future_dates": true
+      },
+      "sms_opted_in": {
+        "type": "checkbox",
+        "label": "SMS Opt-In",
+        "required": false,
+        "readonly": false
+      },
+      "utm_content": {
+        "type": "text",
+        "label": "UTM Content",
+        "required": false,
+        "readonly": false
+      },
+      "credit_utilization_ratio": {
+        "type": "number",
+        "label": "Credit Utilization",
+        "required": false,
+        "readonly": true
+      },
+      "subscription_cancelled_plan": {
+        "type": "text",
+        "label": "Cancelled plan",
+        "required": false,
+        "readonly": true
+      },
+      "workflow_opted_in": {
+        "type": "checkbox",
+        "label": "Workflow Opt-In",
+        "required": false,
+        "readonly": false
+      },
+      "invited_role": {
+        "type": "text",
+        "label": "Invited Role",
+        "required": false,
+        "readonly": true
+      },
+      "email_opt_out_reason": {
+        "type": "text",
+        "label": "Email Opt-Out Reason",
+        "required": false,
+        "readonly": false
+      },
+      "last_activity_type": {
+        "type": "dropdown",
+        "label": "Activity Type",
+        "required": false,
+        "readonly": true
+      },
+      "facebook_user_id": {
+        "type": "text",
+        "label": "Facebook User ID",
+        "required": false,
+        "readonly": false
+      },
+      "shipping_country_code": {
+        "type": "text",
+        "label": "Shipping Country Code",
+        "required": false,
+        "readonly": false
+      },
+      "retention_expires_at": {
+        "type": "date",
+        "label": "Retention Expires",
+        "required": false,
+        "readonly": false,
+        "allow_future_dates": true
+      },
+      "next_meeting_date_scheduled": {
+        "type": "date",
+        "label": "Next Meeting Date (Scheduled)",
+        "required": false,
+        "readonly": true,
+        "allow_future_dates": true
+      },
+      "last_login_at": {
+        "type": "date",
+        "label": "Last Login At",
+        "required": false,
+        "readonly": true,
+        "allow_future_dates": true
+      },
+      "email_opt_out_date": {
+        "type": "date",
+        "label": "Email Opt-Out Date",
+        "required": false,
+        "readonly": false,
+        "allow_future_dates": true
+      },
+      "email_risk_score": {
+        "type": "number",
+        "label": "Email Risk Score",
+        "required": false,
+        "readonly": true
+      },
+      "created_at": {
+        "type": "date",
+        "label": "Created At",
+        "required": false,
+        "readonly": true,
+        "allow_future_dates": true
+      },
+      "home_phone": {
+        "type": "phone",
+        "label": "Home Phone",
+        "required": false,
+        "readonly": false
+      },
+      "behavior_score": {
+        "type": "number",
+        "label": "Behavior Score",
+        "required": false,
+        "readonly": false
+      },
+      "personality_type": {
+        "type": "dropdown",
+        "label": "Personality Type",
+        "required": false,
+        "readonly": false,
+        "options": {
+          "_total": 4,
+          "_sample": [
+            {
+              "value": "D",
+              "label": "D - Dominance"
+            },
+            {
+              "value": "I",
+              "label": "I - Influence"
+            },
+            {
+              "value": "S",
+              "label": "S - Steadiness"
+            }
+          ]
+        }
+      },
+      "city": {
+        "type": "text",
+        "label": "Mailing City",
+        "required": false,
+        "readonly": false
+      },
+      "failed_login_attempts": {
+        "type": "number",
+        "label": "Failed Login Attempts",
+        "required": false,
+        "readonly": true
+      },
+      "utm_medium": {
+        "type": "text",
+        "label": "UTM Medium",
+        "required": false,
+        "readonly": false
+      },
+      "legal_basis": {
+        "type": "text",
+        "label": "Legal Basis",
+        "required": false,
+        "readonly": true
+      },
+      "custom_insurance_provider": {
+        "type": "text",
+        "label": "Insurance provider",
+        "required": false,
+        "readonly": false
+      },
+      "custom_student_first_name": {
+        "type": "text",
+        "label": "Student First Name",
+        "required": false,
+        "readonly": false
+      },
+      "qualified_date": {
+        "type": "date",
+        "label": "Qualified Date",
+        "required": false,
+        "readonly": false,
+        "allow_future_dates": true
+      },
+      "is_blocker": {
+        "type": "checkbox",
+        "label": "Is Blocker",
+        "required": false,
+        "readonly": false
+      },
+      "is_active": {
+        "type": "checkbox",
+        "label": "Is Active",
+        "required": false,
+        "readonly": false
+      },
+      "last_email_date": {
+        "type": "date",
+        "label": "Last Email Date",
+        "required": false,
+        "readonly": true,
+        "allow_future_dates": true
+      },
+      "total_debt_balance": {
+        "type": "number",
+        "label": "Total Debt",
+        "required": false,
+        "readonly": true
+      },
+      "last_message_status": {
+        "type": "text",
+        "label": "Last Message Status",
+        "required": false,
+        "readonly": true
+      },
+      "last_bill_date": {
+        "type": "date",
+        "label": "Last Bill Date",
+        "required": false,
+        "readonly": true,
+        "allow_future_dates": true
+      },
+      "gdpr_consent": {
+        "type": "checkbox",
+        "label": "GDPR Consent",
+        "required": false,
+        "readonly": false
+      },
+      "last_meeting_date_attended": {
+        "type": "date",
+        "label": "Last Meeting Date (Attended)",
+        "required": false,
+        "readonly": true,
+        "allow_future_dates": true
+      },
+      "job_title": {
+        "type": "tags",
+        "label": "Job Title",
+        "required": false,
+        "readonly": false
+      },
+      "phone_risk_level": {
+        "type": "text",
+        "label": "Phone Risk Level",
+        "required": false,
+        "readonly": true
+      },
+      "phone_type": {
+        "type": "dropdown",
+        "label": "Phone Type",
+        "required": false,
+        "readonly": false,
+        "options": {
+          "_total": 5,
+          "_sample": [
+            {
+              "value": "mobile",
+              "label": "Mobile"
+            },
+            {
+              "value": "work",
+              "label": "Work"
+            },
+            {
+              "value": "home",
+              "label": "Home"
+            }
+          ]
+        }
+      },
+      "custom_contact_3_relationship": {
+        "type": "dropdown",
+        "label": "Contact 3 - relationship",
+        "required": false,
+        "readonly": false,
+        "options": {
+          "_total": 7,
+          "_sample": [
+            {
+              "value": "mother",
+              "label": "Mother"
+            },
+            {
+              "value": "father",
+              "label": "Father"
+            },
+            {
+              "value": "grandparent",
+              "label": "Grandparent"
+            }
+          ]
+        }
+      },
+      "buyer_role": {
+        "type": "dropdown",
+        "label": "Buyer Role",
+        "required": false,
+        "readonly": false,
+        "options": {
+          "_total": 6,
+          "_sample": [
+            {
+              "value": "decision_maker",
+              "label": "Decision Maker"
+            },
+            {
+              "value": "influencer",
+              "label": "Influencer"
+            },
+            {
+              "value": "champion",
+              "label": "Champion"
+            }
+          ]
+        }
+      },
+      "number_of_employees": {
+        "type": "number",
+        "label": "Number of Employees",
+        "required": false,
+        "readonly": false
+      },
+      "custom_open_house_date": {
+        "type": "date",
+        "label": "Open House Date",
+        "required": false,
+        "readonly": false,
+        "allow_future_dates": true
+      },
+      "is_trusted_device": {
+        "type": "checkbox",
+        "label": "Is Trusted Device",
+        "required": false,
+        "readonly": true
+      },
+      "disqualified_date": {
+        "type": "date",
+        "label": "Disqualified Date",
+        "required": false,
+        "readonly": false,
+        "allow_future_dates": true
+      },
+      "is_competitor": {
+        "type": "checkbox",
+        "label": "Is Competitor",
+        "required": false,
+        "readonly": false
+      },
+      "is_verified": {
+        "type": "checkbox",
+        "label": "Is Verified",
+        "required": false,
+        "readonly": true
+      },
+      "two_factor_enabled": {
+        "type": "checkbox",
+        "label": "2FA Enabled",
+        "required": false,
+        "readonly": true
+      },
+      "shipping_state": {
+        "type": "text",
+        "label": "Shipping State/Province",
+        "required": false,
+        "readonly": false
+      },
+      "created_by": {
+        "type": "user",
+        "label": "Created By",
+        "required": false,
+        "readonly": true
+      },
+      "email_is_catch_all": {
+        "type": "checkbox",
+        "label": "Email Is Catch-All",
+        "required": false,
+        "readonly": true
+      },
+      "custom_student_s_grade_level": {
+        "type": "dropdown",
+        "label": "Student's grade level",
+        "required": false,
+        "readonly": false,
+        "options": {
+          "_total": 9,
+          "_sample": [
+            {
+              "value": "kindergarten",
+              "label": "Kindergarten"
+            },
+            {
+              "value": "1st_grade",
+              "label": "1st Grade"
+            },
+            {
+              "value": "2nd_grade",
+              "label": "2nd Grade"
+            }
+          ]
+        }
+      },
+      "custom_contact_2_name": {
+        "type": "text",
+        "label": "Contact 2 - name",
+        "required": false,
+        "readonly": false
+      },
+      "became_lead_date": {
+        "type": "date",
+        "label": "Became Lead Date",
+        "required": false,
+        "readonly": true,
+        "allow_future_dates": true
+      },
+      "became_subscriber_date": {
+        "type": "date",
+        "label": "Became Subscriber Date",
+        "required": false,
+        "readonly": false,
+        "allow_future_dates": true
+      },
+      "support_consent": {
+        "type": "checkbox",
+        "label": "Support Consent",
+        "required": false,
+        "readonly": false
+      },
+      "email_did_you_mean": {
+        "type": "email",
+        "label": "Email Did You Mean",
+        "required": false,
+        "readonly": true
+      },
+      "ccpa_consent_date": {
+        "type": "date",
+        "label": "CCPA Consent Date",
+        "required": false,
+        "readonly": false,
+        "allow_future_dates": true
+      },
+      "sla_level": {
+        "type": "text",
+        "label": "SLA Level",
+        "required": false,
+        "readonly": false
+      },
+      "last_channel_id": {
+        "type": "dropdown",
+        "label": "Last Channel",
+        "required": false,
+        "readonly": true
+      },
+      "billing_state": {
+        "type": "text",
+        "label": "Billing State/Province",
+        "required": false,
+        "readonly": false
+      },
+      "tags": {
+        "type": "tags",
+        "label": "Tags",
+        "required": false,
+        "readonly": false
+      },
+      "permitted_tenant_id": {
+        "type": "text",
+        "label": "Permitted Tenant Id",
+        "required": false,
+        "readonly": true
+      },
+      "is_online": {
+        "type": "checkbox",
+        "label": "Online",
+        "required": false,
+        "readonly": true
+      },
+      "has_pending_case_reply": {
+        "type": "checkbox",
+        "label": "AI draft awaiting approval",
+        "required": false,
+        "readonly": true
+      },
+      "last_to_display": {
+        "type": "text",
+        "label": "Last To Display",
+        "required": false,
+        "readonly": true
+      },
+      "last_ip_reputation": {
+        "type": "text",
+        "label": "Last IP Reputation",
+        "required": false,
+        "readonly": true
+      },
+      "instagram_handle": {
+        "type": "text",
+        "label": "Instagram",
+        "required": false,
+        "readonly": false
+      },
+      "available_credit": {
+        "type": "number",
+        "label": "Available Credit",
+        "required": false,
+        "readonly": true
+      },
+      "last_merged_at": {
+        "type": "date",
+        "label": "Last Merged At",
+        "required": false,
+        "readonly": true,
+        "allow_future_dates": true
+      },
+      "debt_to_income_ratio": {
+        "type": "number",
+        "label": "Debt-to-Income Ratio",
+        "required": false,
+        "readonly": true
+      },
+      "twitter_url": {
+        "type": "url",
+        "label": "Twitter URL",
+        "required": false,
+        "readonly": false
+      },
+      "last_inbound_call_response_date": {
+        "type": "date",
+        "label": "Last Inbound Call Response Date",
+        "required": false,
+        "readonly": true,
+        "allow_future_dates": true
+      },
+      "longitude": {
+        "type": "number",
+        "label": "Longitude",
+        "required": false,
+        "readonly": false
+      },
+      "languages_spoken": {
+        "type": "multiselect",
+        "label": "Languages",
+        "required": false,
+        "readonly": false,
+        "options": {
+          "_total": 57,
+          "_sample": [
+            {
+              "value": "en",
+              "label": "English"
+            },
+            {
+              "value": "es",
+              "label": "Spanish"
+            },
+            {
+              "value": "zh",
+              "label": "Chinese (Mandarin)"
+            }
+          ]
+        }
+      },
+      "work_phone": {
+        "type": "phone",
+        "label": "Work Phone",
+        "required": false,
+        "readonly": false
+      },
+      "total_tasks": {
+        "type": "number",
+        "label": "Total Tasks",
+        "required": false,
+        "readonly": true
+      },
+      "lead_source_detail": {
+        "type": "text",
+        "label": "Source Detail",
+        "required": false,
+        "readonly": true
+      },
+      "position": {
+        "type": "number",
+        "label": "Position",
+        "required": false,
+        "readonly": false
+      },
+      "phone_is_prepaid": {
+        "type": "checkbox",
+        "label": "Phone Is Prepaid",
+        "required": false,
+        "readonly": true
+      },
+      "total_email_replies": {
+        "type": "number",
+        "label": "Total Email Replies",
+        "required": false,
+        "readonly": true
+      },
+      "custom_student_date_of_birth": {
+        "type": "date",
+        "label": "Student Date of Birth",
+        "required": false,
+        "readonly": false,
+        "allow_future_dates": true
+      },
+      "fax": {
+        "type": "phone",
+        "label": "Fax",
+        "required": false,
+        "readonly": false
+      },
+      "engagement_score": {
+        "type": "number",
+        "label": "Engagement Score",
+        "required": false,
+        "readonly": false
+      },
+      "marital_status": {
+        "type": "dropdown",
+        "label": "Marital Status",
+        "required": false,
+        "readonly": false,
+        "options": {
+          "_total": 5,
+          "_sample": [
+            {
+              "value": "single",
+              "label": "Single"
+            },
+            {
+              "value": "married",
+              "label": "Married"
+            },
+            {
+              "value": "divorced",
+              "label": "Divorced"
+            }
+          ]
+        }
+      },
+      "duplicate_of_id": {
+        "type": "text",
+        "label": "Duplicate Of",
+        "required": false,
+        "readonly": true
+      },
+      "first_contact_sms_at": {
+        "type": "date",
+        "label": "First Contact (SMS)",
+        "required": false,
+        "readonly": true,
+        "allow_future_dates": true
+      },
+      "is_test": {
+        "type": "checkbox",
+        "label": "Is Test",
+        "required": false,
+        "readonly": false
+      },
+      "first_contact_widget_chat_at": {
+        "type": "date",
+        "label": "First Contact (Widget Chat)",
+        "required": false,
+        "readonly": true,
+        "allow_future_dates": true
+      },
+      "phone_risk_score": {
+        "type": "number",
+        "label": "Phone Risk Score",
+        "required": false,
+        "readonly": true
+      },
+      "credit_data_checked_at": {
+        "type": "date",
+        "label": "Credit Data Last Checked",
+        "required": false,
+        "readonly": true,
+        "allow_future_dates": true
+      },
+      "custom_i_allow_my_child_to_attend_field_trips_with_the": {
+        "type": "dropdown",
+        "label": "I allow my child to attend field trips with the school.",
+        "required": false,
+        "readonly": false,
+        "options": [
+          {
+            "value": "true",
+            "label": "Checked"
+          },
+          {
+            "value": "false",
+            "label": "Unchecked"
+          }
+        ]
+      },
+      "state": {
+        "type": "text",
+        "label": "Mailing State/Province",
+        "required": false,
+        "readonly": false
+      },
+      "additional_emails": {
+        "type": "text",
+        "label": "Additional Emails",
+        "required": false,
+        "readonly": false
+      },
+      "custom_student_1_last_name": {
+        "type": "text",
+        "label": "Student 1 Last Name",
+        "required": false,
+        "readonly": false
+      },
+      "lead_grade": {
+        "type": "dropdown",
+        "label": "Lead Grade",
+        "required": false,
+        "readonly": false,
+        "options": {
+          "_total": 5,
+          "_sample": [
+            {
+              "value": "A",
+              "label": "A"
+            },
+            {
+              "value": "B",
+              "label": "B"
+            },
+            {
+              "value": "C",
+              "label": "C"
+            }
+          ]
+        }
+      },
+      "married": {
+        "type": "checkbox",
+        "label": "Married",
+        "required": false,
+        "readonly": false
+      },
+      "custom_emergency_contact_phone": {
+        "type": "phone",
+        "label": "Emergency Contact Phone",
+        "required": false,
+        "readonly": false
+      },
+      "last_sms_date": {
+        "type": "date",
+        "label": "Last SMS Date",
+        "required": false,
+        "readonly": true,
+        "allow_future_dates": true
+      },
+      "custom_i_have_read_and_agree_to_the_family_handbook": {
+        "type": "dropdown",
+        "label": "I have read and agree to the family handbook.",
+        "required": false,
+        "readonly": false,
+        "options": [
+          {
+            "value": "true",
+            "label": "Checked"
+          },
+          {
+            "value": "false",
+            "label": "Unchecked"
+          }
+        ]
+      },
+      "custom_fields": {
+        "type": "text",
+        "label": "Custom Fields",
+        "required": false,
+        "readonly": true
+      },
+      "won_or_lose": {
+        "type": "dropdown",
+        "label": "Won or Lost",
+        "required": false,
+        "readonly": false,
+        "options": [
+          {
+            "value": "Won",
+            "label": "Won"
+          },
+          {
+            "value": "Lost",
+            "label": "Lost"
+          },
+          {
+            "value": "Deleted",
+            "label": "Deleted"
+          }
+        ]
+      },
+      "is_partner": {
+        "type": "checkbox",
+        "label": "Is Partner",
+        "required": false,
+        "readonly": false
+      },
+      "custom_family_id": {
+        "type": "text",
+        "label": "Family ID",
+        "required": false,
+        "readonly": false,
+        "placeholder": "e.g. F070"
+      },
+      "id": {
+        "type": "text",
+        "label": "ID",
+        "required": false,
+        "readonly": true
+      },
+      "industry": {
+        "type": "text",
+        "label": "Industry",
+        "required": false,
+        "readonly": false
+      },
+      "nickname": {
+        "type": "text",
+        "label": "Nickname",
+        "required": false,
+        "readonly": false
+      },
+      "credit_rating": {
+        "type": "text",
+        "label": "Credit Rating",
+        "required": false,
+        "readonly": false
+      },
+      "subscription_pricing_plan_name": {
+        "type": "text",
+        "label": "Subscription Pricing Plan",
+        "required": false,
+        "readonly": true
+      },
+      "custom_contact_2_relationship": {
+        "type": "dropdown",
+        "label": "Contact 2 - relationship",
+        "required": false,
+        "readonly": false,
+        "options": {
+          "_total": 7,
+          "_sample": [
+            {
+              "value": "mother",
+              "label": "Mother"
+            },
+            {
+              "value": "father",
+              "label": "Father"
+            },
+            {
+              "value": "grandparent",
+              "label": "Grandparent"
+            }
+          ]
+        }
+      },
+      "last_workflow_ran_date": {
+        "type": "date",
+        "label": "Last Workflow Ran Date",
+        "required": false,
+        "readonly": true,
+        "allow_future_dates": true
+      },
+      "street_line_2": {
+        "type": "text",
+        "label": "Street Line 2",
+        "required": false,
+        "readonly": false
+      },
+      "language": {
+        "type": "dropdown",
+        "label": "Language",
+        "required": false,
+        "readonly": false,
+        "options": {
+          "_total": 6,
+          "_sample": [
+            {
+              "value": "en",
+              "label": "English"
+            },
+            {
+              "value": "es",
+              "label": "Spanish"
+            },
+            {
+              "value": "fr",
+              "label": "French"
+            }
+          ]
+        }
+      },
+      "referrer_url": {
+        "type": "url",
+        "label": "Referrer URL",
+        "required": false,
+        "readonly": false
+      },
+      "last_meeting_disposition": {
+        "type": "dropdown",
+        "label": "Last Meeting Disposition",
+        "required": false,
+        "readonly": true,
+        "options": {
+          "_total": 5,
+          "_sample": [
+            {
+              "value": "scheduled",
+              "label": "Scheduled"
+            },
+            {
+              "value": "completed",
+              "label": "Completed"
+            },
+            {
+              "value": "no_show",
+              "label": "No-show"
+            }
+          ]
+        }
+      },
+      "merged_count": {
+        "type": "number",
+        "label": "Merge Count",
+        "required": false,
+        "readonly": true
+      },
+      "lead_content": {
+        "type": "text",
+        "label": "Lead Content",
+        "required": false,
+        "readonly": false
+      },
+      "do_not_text": {
+        "type": "checkbox",
+        "label": "Do Not Text",
+        "required": false,
+        "readonly": false
+      },
+      "employee_count": {
+        "type": "number",
+        "label": "Employee Count",
+        "required": false,
+        "readonly": true
+      },
+      "engagement_tier": {
+        "type": "dropdown",
+        "label": "Engagement Tier",
+        "required": false,
+        "readonly": true
+      },
+      "last_meeting_result": {
+        "type": "dropdown",
+        "label": "Last Meeting Result",
+        "required": false,
+        "readonly": true,
+        "options": {
+          "_total": 6,
+          "_sample": [
+            {
+              "value": "qualified",
+              "label": "Qualified"
+            },
+            {
+              "value": "not_qualified",
+              "label": "Not qualified"
+            },
+            {
+              "value": "follow_up_needed",
+              "label": "Follow-up needed"
+            }
+          ]
+        }
+      },
+      "email_risk_level": {
+        "type": "text",
+        "label": "Email Risk Level",
+        "required": false,
+        "readonly": true
+      },
+      "net_worth_range": {
+        "type": "text",
+        "label": "Net Worth Range",
+        "required": false,
+        "readonly": false
+      },
+      "company_size": {
+        "type": "dropdown",
+        "label": "Company Size",
+        "required": false,
+        "readonly": false,
+        "options": {
+          "_total": 7,
+          "_sample": [
+            {
+              "value": "1-10",
+              "label": "1-10 employees"
+            },
+            {
+              "value": "11-50",
+              "label": "11-50 employees"
+            },
+            {
+              "value": "51-200",
+              "label": "51-200 employees"
+            }
+          ]
+        }
+      },
+      "email_result": {
+        "type": "text",
+        "label": "Email Result",
+        "required": false,
+        "readonly": true
+      },
+      "invitation_sent_by": {
+        "type": "text",
+        "label": "Invitation Sent By",
+        "required": false,
+        "readonly": true
+      },
+      "lead_campaign": {
+        "type": "text",
+        "label": "Campaign",
+        "required": false,
+        "readonly": false
+      },
+      "salutation": {
+        "type": "dropdown",
+        "label": "Salutation",
+        "required": false,
+        "readonly": false,
+        "options": {
+          "_total": 5,
+          "_sample": [
+            {
+              "value": "Mr.",
+              "label": "Mr."
+            },
+            {
+              "value": "Ms.",
+              "label": "Ms."
+            },
+            {
+              "value": "Mrs.",
+              "label": "Mrs."
+            }
+          ]
+        }
+      },
+      "custom_what_are_you_most_interested_in": {
+        "type": "dropdown",
+        "label": "What are you most interested in?",
+        "required": false,
+        "readonly": false,
+        "options": {
+          "_total": 5,
+          "_sample": [
+            {
+              "value": "touring_the_property",
+              "label": "Touring the property"
+            },
+            {
+              "value": "meeting_the_host",
+              "label": "Meeting the host"
+            },
+            {
+              "value": "neighborhood_information",
+              "label": "Neighborhood information"
+            }
+          ]
+        }
+      },
+      "billing_postal_code": {
+        "type": "text",
+        "label": "Billing Postal Code",
+        "required": false,
+        "readonly": false
+      },
+      "last_message_direction": {
+        "type": "text",
+        "label": "Last Message Direction",
+        "required": false,
+        "readonly": true
+      },
+      "lead_sub_status": {
+        "type": "text",
+        "label": "Lead Sub-Status",
+        "required": false,
+        "readonly": false
+      },
+      "shipping_postal_code": {
+        "type": "text",
+        "label": "Shipping Postal Code",
+        "required": false,
+        "readonly": false
+      },
+      "budget_confirmed": {
+        "type": "checkbox",
+        "label": "Budget Confirmed",
+        "required": false,
+        "readonly": false
+      },
+      "next_action_date": {
+        "type": "date",
+        "label": "Next Action Date",
+        "required": false,
+        "readonly": false,
+        "allow_future_dates": true
+      },
+      "total_sms_replies": {
+        "type": "number",
+        "label": "Total SMS Replies",
+        "required": false,
+        "readonly": true
+      },
+      "satisfaction_score": {
+        "type": "number",
+        "label": "Satisfaction Score",
+        "required": false,
+        "readonly": false
+      },
+      "avatar_url": {
+        "type": "url",
+        "label": "Avatar URL",
+        "required": false,
+        "readonly": false
+      },
+      "last_website_visit_date": {
+        "type": "date",
+        "label": "Last Website Visit",
+        "required": false,
+        "readonly": true,
+        "allow_future_dates": true
+      },
+      "assignee": {
+        "type": "user",
+        "label": "Assignee",
+        "required": false,
+        "readonly": false
+      },
+      "last_ip_country": {
+        "type": "text",
+        "label": "Last IP Country",
+        "required": false,
+        "readonly": true
+      },
+      "invitation_tier_id": {
+        "type": "text",
+        "label": "Invitation Tier",
+        "required": false,
+        "readonly": true
+      },
+      "custom_choose_your_tuition_plan": {
+        "type": "dropdown",
+        "label": "Choose your tuition plan",
+        "required": false,
+        "readonly": false,
+        "options": [
+          {
+            "value": "pay_in_full",
+            "label": "Pay in full"
+          },
+          {
+            "value": "monthly",
+            "label": "Monthly payments"
+          }
+        ]
+      },
+      "locked_until": {
+        "type": "date",
+        "label": "Locked Until",
+        "required": false,
+        "readonly": true,
+        "allow_future_dates": true
+      },
+      "has_open_case": {
+        "type": "checkbox",
+        "label": "Handled by AI cases",
+        "required": false,
+        "readonly": true
+      },
+      "email": {
+        "type": "email",
+        "label": "Email",
+        "required": true,
+        "readonly": false
+      },
+      "purchase_authority": {
+        "type": "checkbox",
+        "label": "Purchase Authority",
+        "required": false,
+        "readonly": false
+      },
+      "last_call_date": {
+        "type": "date",
+        "label": "Last Call Date",
+        "required": false,
+        "readonly": true,
+        "allow_future_dates": true
+      },
+      "custom_student_status": {
+        "type": "dropdown",
+        "label": "Student status",
+        "required": false,
+        "readonly": false,
+        "options": [
+          {
+            "value": "enrolled",
+            "label": "Enrolled"
+          },
+          {
+            "value": "withdrawn",
+            "label": "Withdrawn"
+          },
+          {
+            "value": "applicant",
+            "label": "Applicant"
+          }
+        ]
+      },
+      "converted_by": {
+        "type": "user",
+        "label": "Converted By",
+        "required": false,
+        "readonly": true
+      },
+      "persona": {
+        "type": "text",
+        "label": "Persona",
+        "required": false,
+        "readonly": false
+      },
+      "email_bounced": {
+        "type": "checkbox",
+        "label": "Email Bounced",
+        "required": false,
+        "readonly": false
+      },
+      "became_customer_date": {
+        "type": "date",
+        "label": "Became Customer Date",
+        "required": false,
+        "readonly": true,
+        "allow_future_dates": true
+      },
+      "last_automation_message_date": {
+        "type": "date",
+        "label": "Last Automation Message Date",
+        "required": false,
+        "readonly": true,
+        "allow_future_dates": true
+      },
+      "custom_who_is_allowed_to_pick_up_your_child": {
+        "type": "textarea",
+        "label": "Who is allowed to pick up your child",
+        "required": false,
+        "readonly": false
+      },
+      "preferred_contact_time": {
+        "type": "time",
+        "label": "Preferred Contact Time",
+        "required": false,
+        "readonly": false
+      },
+      "email_validated_at": {
+        "type": "date",
+        "label": "Email Validated At",
+        "required": false,
+        "readonly": true,
+        "allow_future_dates": true
+      },
+      "custom_allergies": {
+        "type": "textarea",
+        "label": "Allergies",
+        "required": false,
+        "readonly": false
+      },
+      "last_sms_clicked_date": {
+        "type": "date",
+        "label": "Last SMS Click",
+        "required": false,
+        "readonly": true,
+        "allow_future_dates": true
+      },
+      "billing_country_code": {
+        "type": "text",
+        "label": "Billing Country Code",
+        "required": false,
+        "readonly": false
+      },
+      "phone_extension": {
+        "type": "text",
+        "label": "Phone Extension",
+        "required": false,
+        "readonly": false
+      },
+      "custom_i_allow_my_child_to_use_school_technology_and": {
+        "type": "dropdown",
+        "label": "I allow my child to use school technology and the internet.",
+        "required": false,
+        "readonly": false,
+        "options": [
+          {
+            "value": "true",
+            "label": "Checked"
+          },
+          {
+            "value": "false",
+            "label": "Unchecked"
+          }
+        ]
+      },
+      "custom_emergency_contact_name": {
+        "type": "text",
+        "label": "Emergency Contact Name",
+        "required": false,
+        "readonly": false
+      },
+      "custom_student_1_allergies": {
+        "type": "textarea",
+        "label": "Student 1 Allergies",
+        "required": false,
+        "readonly": false
+      },
+      "custom_consent_3": {
+        "type": "dropdown",
+        "label": "Consent",
+        "required": false,
+        "readonly": false,
+        "options": [
+          {
+            "value": "true",
+            "label": "Checked"
+          },
+          {
+            "value": "false",
+            "label": "Unchecked"
+          }
+        ]
+      },
+      "billing_street_line_2": {
+        "type": "text",
+        "label": "Billing Street Line 2",
+        "required": false,
+        "readonly": false
+      },
+      "became_opportunity_date": {
+        "type": "date",
+        "label": "Became Opportunity Date",
+        "required": false,
+        "readonly": false,
+        "allow_future_dates": true
+      },
+      "custom_number_of_guests": {
+        "type": "number",
+        "label": "Number of Guests",
+        "required": false,
+        "readonly": false
+      },
+      "followup_date": {
+        "type": "date",
+        "label": "Follow-up Date",
+        "required": false,
+        "readonly": false,
+        "allow_future_dates": true
+      },
+      "source_icon": {
+        "type": "text",
+        "label": "Source Icon",
+        "required": false,
+        "readonly": true
+      },
+      "do_not_marketing_email": {
+        "type": "checkbox",
+        "label": "Do Not Marketing Email",
+        "required": false,
+        "readonly": false
+      },
+      "phone": {
+        "type": "phone",
+        "label": "Phone",
+        "required": false,
+        "readonly": false
+      },
+      "middle_name": {
+        "type": "text",
+        "label": "Middle Name",
+        "required": false,
+        "readonly": false
+      },
+      "budget_range_max": {
+        "type": "number",
+        "label": "Budget Max",
+        "required": false,
+        "readonly": false
+      },
+      "secondary_email": {
+        "type": "email",
+        "label": "Secondary Email",
+        "required": false,
+        "readonly": false
+      },
+      "contact_type": {
+        "type": "dropdown",
+        "label": "Contact Type",
+        "required": false,
+        "readonly": true,
+        "options": [
+          {
+            "value": "user",
+            "label": "User"
+          },
+          {
+            "value": "contact",
+            "label": "Contact"
+          }
+        ]
+      },
+      "suppressed_at": {
+        "type": "date",
+        "label": "Suppressed At",
+        "required": false,
+        "readonly": true,
+        "allow_future_dates": true
+      },
+      "column_entered_at": {
+        "type": "date",
+        "label": "Entered Stage Date",
+        "required": false,
+        "readonly": true,
+        "allow_future_dates": true
+      },
+      "last_meeting_date_scheduled": {
+        "type": "date",
+        "label": "Last Meeting Date (Scheduled)",
+        "required": false,
+        "readonly": true,
+        "allow_future_dates": true
+      },
+      "total_calls": {
+        "type": "number",
+        "label": "Total Calls",
+        "required": false,
+        "readonly": true
+      },
+      "custom_classroom": {
+        "type": "dropdown",
+        "label": "Classroom",
+        "required": false,
+        "readonly": false,
+        "options": {
+          "_total": 13,
+          "_sample": [
+            {
+              "value": "classroom_1",
+              "label": "Classroom 1"
+            },
+            {
+              "value": "classroom_2",
+              "label": "Classroom 2"
+            },
+            {
+              "value": "classroom_3",
+              "label": "Classroom 3"
+            }
+          ]
+        }
+      },
+      "total_revenue": {
+        "type": "number",
+        "label": "Total Paid",
+        "required": false,
+        "readonly": true
+      },
+      "is_decision_maker": {
+        "type": "checkbox",
+        "label": "Is Decision Maker",
+        "required": false,
+        "readonly": false
+      },
+      "is_champion": {
+        "type": "checkbox",
+        "label": "Is Champion",
+        "required": false,
+        "readonly": false
+      },
+      "last_replied_to_sms_date": {
+        "type": "date",
+        "label": "Last Replied to SMS Date",
+        "required": false,
+        "readonly": true,
+        "allow_future_dates": true
+      },
+      "custom_i_agree_to_receive_event_updates_and_follow_up": {
+        "type": "multiselect",
+        "label": "I agree to receive event updates and follow-up communication",
+        "required": false,
+        "readonly": false
+      },
+      "call_max_duration": {
+        "type": "number",
+        "label": "Longest Call (seconds)",
+        "required": false,
+        "readonly": true
+      },
+      "is_suppressed": {
+        "type": "checkbox",
+        "label": "Is Suppressed",
+        "required": false,
+        "readonly": true
+      },
+      "first_touch_source": {
+        "type": "text",
+        "label": "First Touch Source",
+        "required": false,
+        "readonly": true
+      },
+      "data_retention_reason": {
+        "type": "text",
+        "label": "Retention Reason",
+        "required": false,
+        "readonly": true
+      },
+      "email_is_free_provider": {
+        "type": "checkbox",
+        "label": "Email Is Free Provider",
+        "required": false,
+        "readonly": true
+      },
+      "status_custom": {
+        "type": "text",
+        "label": "Custom Status",
+        "required": false,
+        "readonly": false
+      },
+      "total_emails_sent": {
+        "type": "number",
+        "label": "Emails Sent",
+        "required": false,
+        "readonly": true
+      },
+      "record_type": {
+        "type": "dropdown",
+        "label": "Record Type",
+        "required": false,
+        "readonly": false,
+        "options": [
+          {
+            "value": "lead",
+            "label": "Lead"
+          },
+          {
+            "value": "prospect",
+            "label": "Prospect"
+          }
+        ]
+      },
+      "instagram_user_id": {
+        "type": "text",
+        "label": "Instagram User ID",
+        "required": false,
+        "readonly": false
+      },
+      "disqualified_reason": {
+        "type": "text",
+        "label": "Disqualified Reason",
+        "required": false,
+        "readonly": false
+      },
+      "last_widget_interaction_date": {
+        "type": "date",
+        "label": "Last Widget Interaction Date",
+        "required": false,
+        "readonly": true,
+        "allow_future_dates": true
+      },
+      "first_contact_email_at": {
+        "type": "date",
+        "label": "First Contact (Email)",
+        "required": false,
+        "readonly": true,
+        "allow_future_dates": true
+      },
+      "last_email_opened_date": {
+        "type": "date",
+        "label": "Last Email Opened",
+        "required": false,
+        "readonly": true,
+        "allow_future_dates": true
+      },
+      "education_level": {
+        "type": "dropdown",
+        "label": "Education Level",
+        "required": false,
+        "readonly": false,
+        "options": {
+          "_total": 4,
+          "_sample": [
+            {
+              "value": "high_school",
+              "label": "High School"
+            },
+            {
+              "value": "associate",
+              "label": "Associate Degree"
+            },
+            {
+              "value": "doctorate",
+              "label": "Doctorate"
+            }
+          ]
+        }
+      },
+      "is_team_user": {
+        "type": "checkbox",
+        "label": "Is Team User",
+        "required": false,
+        "readonly": true
+      },
+      "last_ip_address": {
+        "type": "text",
+        "label": "IP Address",
+        "required": false,
+        "readonly": true
+      },
+      "nps_score": {
+        "type": "number",
+        "label": "NPS Score",
+        "required": false,
+        "readonly": false
+      },
+      "sales_region": {
+        "type": "text",
+        "label": "Sales Region",
+        "required": false,
+        "readonly": false
+      },
+      "custom_migration_source": {
+        "type": "dropdown",
+        "label": "Migration Source",
+        "required": false,
+        "readonly": false,
+        "options": {
+          "_total": 7,
+          "_sample": [
+            {
+              "value": "gohighlevel",
+              "label": "GoHighLevel (GHL)"
+            },
+            {
+              "value": "activecampaign",
+              "label": "ActiveCampaign"
+            },
+            {
+              "value": "hubspot",
+              "label": "HubSpot"
+            }
+          ]
+        }
+      },
+      "customer_value_score": {
+        "type": "number",
+        "label": "Customer Value Score",
+        "required": false,
+        "readonly": false
+      },
+      "last_meeting_disposition_at": {
+        "type": "date",
+        "label": "Last Meeting Disposition Date",
+        "required": false,
+        "readonly": true,
+        "allow_future_dates": true
+      },
+      "custom_contact_2_phone": {
+        "type": "phone",
+        "label": "Contact 2 - phone",
+        "required": false,
+        "readonly": false
+      },
+      "custom_interested_features": {
+        "type": "multiselect",
+        "label": "Interested Features",
+        "required": false,
+        "readonly": false,
+        "options": {
+          "_total": 9,
+          "_sample": [
+            {
+              "value": "automations",
+              "label": "Automations"
+            },
+            {
+              "value": "ring_all_transfers",
+              "label": "Ring All Transfers"
+            },
+            {
+              "value": "email_marketing",
+              "label": "Email Marketing"
+            }
+          ]
+        }
+      },
+      "email_opt_in_date": {
+        "type": "date",
+        "label": "Email Opt-In Date",
+        "required": false,
+        "readonly": false,
+        "allow_future_dates": true
+      },
+      "google_linked_at": {
+        "type": "date",
+        "label": "Google Linked At",
+        "required": false,
+        "readonly": true,
+        "allow_future_dates": true
+      },
+      "company": {
+        "type": "text",
+        "label": "Company",
+        "required": false,
+        "readonly": false
+      },
+      "street": {
+        "type": "text",
+        "label": "Mailing Street",
+        "required": false,
+        "readonly": false
+      },
+      "relationship_strength": {
+        "type": "number",
+        "label": "Relationship Strength",
+        "required": false,
+        "readonly": false
+      },
+      "custom_parents": {
+        "type": "text",
+        "label": "Parents",
+        "required": false,
+        "readonly": false
+      },
+      "is_locked": {
+        "type": "checkbox",
+        "label": "Is Locked",
+        "required": false,
+        "readonly": false
+      },
+      "last_activity_date": {
+        "type": "date",
+        "label": "Last Activity",
+        "required": false,
+        "readonly": true,
+        "allow_future_dates": true
+      },
+      "is_unread": {
+        "type": "checkbox",
+        "label": "Is Unread",
+        "required": false,
+        "readonly": true
+      },
+      "invitation_sent_at": {
+        "type": "date",
+        "label": "Invitation Sent At",
+        "required": false,
+        "readonly": true,
+        "allow_future_dates": true
+      },
+      "custom_contact_1_relationship": {
+        "type": "dropdown",
+        "label": "Contact 1 - relationship",
+        "required": false,
+        "readonly": false,
+        "options": {
+          "_total": 7,
+          "_sample": [
+            {
+              "value": "mother",
+              "label": "Mother"
+            },
+            {
+              "value": "father",
+              "label": "Father"
+            },
+            {
+              "value": "grandparent",
+              "label": "Grandparent"
+            }
+          ]
+        }
+      },
+      "custom_who_is_not_allowed_to_pick_up_your_child_if_any": {
+        "type": "textarea",
+        "label": "Who is NOT allowed to pick up your child (if any)",
+        "required": false,
+        "readonly": false
+      },
+      "external_id": {
+        "type": "text",
+        "label": "External ID",
+        "required": false,
+        "readonly": false
+      },
+      "job_level": {
+        "type": "dropdown",
+        "label": "Job Level",
+        "required": false,
+        "readonly": false,
+        "options": {
+          "_total": 6,
+          "_sample": [
+            {
+              "value": "c_level",
+              "label": "C-Level"
+            },
+            {
+              "value": "vp",
+              "label": "VP"
+            },
+            {
+              "value": "director",
+              "label": "Director"
+            }
+          ]
+        }
+      },
+      "postal_code": {
+        "type": "text",
+        "label": "Mailing Postal Code",
+        "required": false,
+        "readonly": false
+      },
+      "twitter_user_id": {
+        "type": "text",
+        "label": "Twitter User ID",
+        "required": false,
+        "readonly": false
+      },
+      "last_from_display": {
+        "type": "text",
+        "label": "Last From Display",
+        "required": false,
+        "readonly": true
+      },
+      "phone_line_type": {
+        "type": "text",
+        "label": "Phone Line Type",
+        "required": false,
+        "readonly": true
+      },
+      "total_sms_clicks": {
+        "type": "number",
+        "label": "Total SMS Clicks",
+        "required": false,
+        "readonly": true
+      },
+      "last_order_date": {
+        "type": "date",
+        "label": "Last Order Date",
+        "required": false,
+        "readonly": true,
+        "allow_future_dates": true
+      },
+      "buyer_tier": {
+        "type": "number",
+        "label": "Buyer Tier",
+        "required": false,
+        "readonly": true
+      },
+      "total_form_submissions": {
+        "type": "number",
+        "label": "Total Form Submissions",
+        "required": false,
+        "readonly": true
+      },
+      "custom_i_allow_my_child_to_ride_the_school_bus": {
+        "type": "dropdown",
+        "label": "I allow my child to ride the school bus.",
+        "required": false,
+        "readonly": false,
+        "options": [
+          {
+            "value": "true",
+            "label": "Checked"
+          },
+          {
+            "value": "false",
+            "label": "Unchecked"
+          }
+        ]
+      },
+      "marketing_consent": {
+        "type": "checkbox",
+        "label": "Marketing Consent",
+        "required": false,
+        "readonly": false
+      },
+      "custom_how_did_you_hear_about_us": {
+        "type": "dropdown",
+        "label": "How did you hear about us?",
+        "required": false,
+        "readonly": false,
+        "options": {
+          "_total": 6,
+          "_sample": [
+            {
+              "value": "referral",
+              "label": "Referral"
+            },
+            {
+              "value": "google_search",
+              "label": "Google Search"
+            },
+            {
+              "value": "facebook",
+              "label": "Facebook"
+            }
+          ]
+        }
+      },
+      "subscription_cancel_details": {
+        "type": "text",
+        "label": "Cancel details",
+        "required": false,
+        "readonly": true
+      },
+      "soft_bounce_count": {
+        "type": "number",
+        "label": "Soft Bounce Count",
+        "required": false,
+        "readonly": true
+      },
+      "ccpa_consent": {
+        "type": "checkbox",
+        "label": "CCPA Consent",
+        "required": false,
+        "readonly": false
+      },
+      "invitation_product_id": {
+        "type": "text",
+        "label": "Invitation Product",
+        "required": false,
+        "readonly": true
+      }
+    }
+  }
+}

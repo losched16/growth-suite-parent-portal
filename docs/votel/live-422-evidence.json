@@ -1,0 +1,67 @@
+{
+  "run_at": "2026-12-03T07:08:13.784Z",
+  "account_id": "30e29ef3-ec18-4f86-a520-1658744681bb",
+  "contact_id": "8369e2c4-4f66-41c4-8f0f-98684d69815f",
+  "field": "custom_student_1_allergies",
+  "requests": [
+    {
+      "method": "PATCH",
+      "endpoint": "/api/leads/{sarah}/view",
+      "request_body_redacted": {
+        "custom_fields": {
+          "custom_student_1_allergies": "<original:7ch>"
+        }
+      },
+      "note": "value is the CURRENT value (no-op even if accepted)",
+      "http_status": 422,
+      "response_body_sanitized": {
+        "detail": [
+          {
+            "type": "missing",
+            "loc": [
+              "body",
+              "updates"
+            ],
+            "msg": "Field required",
+            "input": {
+              "custom_fields": {
+                "custom_student_1_allergies": "<original:7ch>"
+              }
+            }
+          }
+        ]
+      }
+    }
+  ],
+  "checks": {
+    "after_repro": {
+      "sarah_unchanged": true,
+      "differing_keys": [],
+      "michael_unchanged": true,
+      "total_leads": 624,
+      "total_leads_before": 624
+    }
+  },
+  "preflight": {
+    "tag_sandbox_test": true,
+    "contact_id_exact": true,
+    "account_id_via_workflow_trigger_tenant": "30e29ef3-ec18-4f86-a520-1658744681bb",
+    "enabled_triggers": [
+      "form",
+      "form"
+    ],
+    "disabled_triggers": [
+      "pipeline"
+    ],
+    "workflow_runs_for_contact_before": 0,
+    "total_leads_before": 624,
+    "original_length": 7,
+    "snapshot_saved": "outside repo, mode 600",
+    "view_field_spec_for_target": {
+      "type": "textarea",
+      "label": "Student 1 Allergies",
+      "required": false,
+      "readonly": false
+    }
+  }
+}

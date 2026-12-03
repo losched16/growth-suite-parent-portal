@@ -72,6 +72,50 @@ test('writes are disabled by default, allowlist-gated, and never retried', async
   assert.equal(flaky.calls.length, 1, 'a write is attempted exactly once');
 });
 
-test('write request shape is isolated in one function (UNVERIFIED shape, pinned here)', () => {
-  assert.deepEqual(buildLeadWrite(CID, { custom_a: 'b' }), { method: 'PATCH', path: `/leads/${CID}/view`, body: { custom_fields: { custom_a: 'b' } } });
+test('write request shape follows Votel\'s published LeadViewUpdateRequest: { updates: {...} }', () => {
+  assert.deepEqual(buildLeadWrite(CID, { custom_a: 'b' }), { method: 'PATCH', path: `/leads/${CID}/view`, body: { updates: { custom_a: 'b' } } });
+});
+
+// Wire-level emulation of Votel's REAL validation, captured live 2026-12-03 (sandbox): body must contain `updates`.
+const VOTEL_422_MISSING_UPDATES = (input: unknown) => ({ detail: [{ type: 'missing', loc: ['body', 'updates'], msg: 'Field required', input }] });
+function votelWire(store: Record<string, string>) {
+  const seen: unknown[] = [];
+  const fetchImpl = (async (_u: string, init: RequestInit) => {
+    const body = init.body ? JSON.parse(String(init.body)) : undefined; seen.push(body);
+    if (init.method === 'PATCH') {
+      if (!body || typeof body.updates !== 'object' || body.updates === null) return res(422, VOTEL_422_MISSING_UPDATES(body));
+      Object.assign(store, body.updates); return res(200, { success: true, updated_fields: Object.keys(body.updates), validation_errors: [] });
+    }
+    return res(200, { id: CID, custom_fields: store });
+  }) as unknown as typeof fetch;
+  return { fetchImpl, seen };
+}
+
+test('REGRESSION: the original {custom_fields:{...}} body gets the real 422; the client now sends {updates:{...}} and it applies', async () => {
+  const store: Record<string, string> = { custom_student_1_allergies: 'Peanuts' };
+  const w = votelWire(store);
+  const old = await w.fetchImpl('x', { method: 'PATCH', body: JSON.stringify({ custom_fields: { custom_student_1_allergies: 'X' } }) });
+  assert.equal(old.status, 422);
+  assert.deepEqual((await old.json() as { detail: Array<{ loc: string[]; msg: string; type: string }> }).detail.map((d) => [d.type, d.loc.join('.'), d.msg]), [['missing', 'body.updates', 'Field required']]);
+  assert.equal(store.custom_student_1_allergies, 'Peanuts', '422 must not change anything');
+  const c = new VotelClient({ apiKey: 'k', fetchImpl: w.fetchImpl, writesEnabled: true, writeAllowlist: new Set([CID]) });
+  assert.equal(await c.writeLeadCustomFields(CID, { custom_student_1_allergies: 'Peanuts and tree nuts' }), 200);
+  assert.equal(store.custom_student_1_allergies, 'Peanuts and tree nuts');
+  assert.deepEqual(w.seen.at(-1), { updates: { custom_student_1_allergies: 'Peanuts and tree nuts' } }, 'exact wire body');
+});
+
+test('client refuses to send anything except custom_* string fields (identity/standard fields never leave)', async () => {
+  const w = votelWire({});
+  const c = new VotelClient({ apiKey: 'k', fetchImpl: w.fetchImpl, writesEnabled: true, writeAllowlist: new Set([CID]) });
+  for (const bad of [{ email: 'a@b.c' }, { first_name: 'X' }, { custom_ok: '1', phone: '5' }, { 'custom_a.b': '1' }, { custom_a: 5 as unknown as string }, { tags: 'x' }] as Array<Record<string, string>>) {
+    await assert.rejects(() => c.writeLeadCustomFields(CID, bad), /not an allowed|must be strings/);
+  }
+  assert.equal(w.seen.length, 0, 'nothing reached the wire');
+});
+
+test('a 200 with success:false or validation_errors is a rejection, not success', async () => {
+  for (const reply of [{ success: false, updated_fields: [], validation_errors: [] }, { success: true, updated_fields: [], validation_errors: [{ field: 'custom_a', msg: 'bad' }] }]) {
+    const c = new VotelClient({ apiKey: 'k', fetchImpl: (async () => res(200, reply)) as unknown as typeof fetch, writesEnabled: true });
+    await assert.rejects(() => c.writeLeadCustomFields(CID, { custom_a: 'x' }), (e: VotelApiError) => e.status === 422 && e.retryable === false);
+  }
 });

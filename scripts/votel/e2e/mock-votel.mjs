@@ -1,8 +1,8 @@
 #!/usr/bin/env node
 // LOCAL MOCK of the Votel API for browser tests. NOT Votel. SYNTHETIC data only.
 // Serves the schemas of the 12 sandbox forms (from the fixture) and two fictional contacts.
-// The update contract implemented here (PATCH /api/leads/:id/view {custom_fields}) is the repo's ASSUMED shape:
-// the real contract is UNVERIFIED (the one live attempt returned 422). Do not read this file as evidence of it.
+// Update contract implemented here: PATCH /api/leads/:id/view {updates:{...}} — Votel's published LeadViewUpdateRequest,
+// verified against the sandbox by a live update+restore test (see docs/votel/live-write-evidence.json). The 422 body is the real one.
 //
 // Control API (test-only):  POST /__control {mode}  |  POST /__control/edit {id,field,value}  |  GET /__control/state  |  POST /__control/reset
 import http from 'node:http';
@@ -34,8 +34,8 @@ http.createServer(async (req, res) => {
     const lead = leads[parts[1]]; if (!lead) return json(res, 404, { detail: 'not found' });
     if (m === 'GET' && parts.length === 2) { reads++; return json(res, 200, structuredClone(lead)); }
     if (m === 'PATCH' && parts[2] === 'view') {
-      const b = await body(req); const cf = b?.custom_fields;
-      if (!cf || typeof cf !== 'object') return json(res, 422, { detail: [{ type: 'missing', loc: ['body', 'custom_fields'], msg: 'Field required' }] });
+      const b = await body(req); const cf = b?.updates;
+      if (!cf || typeof cf !== 'object') return json(res, 422, { detail: [{ type: 'missing', loc: ['body', 'updates'], msg: 'Field required', input: b }] });
       writes.push({ id: parts[1], fields: cf, at: new Date().toISOString() });
       if (mode === 'write500_not_applied') return json(res, 500, { detail: 'boom' });
       if (mode === 'write500_applied') { Object.assign(lead.custom_fields, cf); return json(res, 500, { detail: 'boom after apply' }); }

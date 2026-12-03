@@ -28,6 +28,8 @@ const FIELD = 'custom_student_1_allergies';
 const BASE = (process.env.VOTEL_API_BASE || 'https://app.votel.ai/api').replace(/\/+$/, '');
 const KEY = process.env.VOTEL_API_KEY || 'proxy-injected'; // placeholder is replaced by the sandbox proxy
 const execute = process.argv.includes('--execute');
+// --repro422: send the ORIGINAL (documented-incorrectly) body ONCE, with a NO-OP value (the current value), purely to capture the full 422 body. Never the update/restore path.
+const repro422 = process.argv.includes('--repro422');
 const approved = process.env.VOTEL_LIVE_WRITE_APPROVED === SARAH;
 const SNAP = process.env.VOTEL_SNAPSHOT_PATH || '/tmp/votel-live-write-snapshot.json';
 const EVID = process.env.VOTEL_EVIDENCE_PATH || 'docs/votel/live-write-evidence.json';
@@ -55,7 +57,7 @@ const recordingFetch = async (url, init) => {
     const redact = (v) => typeof v === 'string' && original && v === original ? `<original:${v.length}ch>` : v;
     evidence.requests.push({
       method: init.method, endpoint: new URL(url).pathname.replace(SARAH, '{sarah}'),
-      request_body_redacted: reqBody && { custom_fields: Object.fromEntries(Object.entries(reqBody.custom_fields || {}).map(([k, v]) => [k, redact(v)])) },
+      request_body_redacted: reqBody && { updates: Object.fromEntries(Object.entries(reqBody.updates || {}).map(([k, v]) => [k, redact(v)])) },
       http_status: res.status, response_schema: body && schemaOf(body), response_top_level_keys: body && Object.keys(body),
     });
   }
@@ -87,10 +89,26 @@ evidence.preflight = {
 };
 console.log(JSON.stringify(evidence.preflight, null, 2));
 
+const view0 = await rawGet(`/leads/${SARAH}/view`);
+evidence.preflight.view_field_spec_for_target = (view0.field_specs ?? []).filter?.((f) => JSON.stringify(f).includes(FIELD)).slice(0, 2) ?? (view0.field_specs?.[FIELD] ?? null);
+console.log('field spec:', JSON.stringify(evidence.preflight.view_field_spec_for_target));
 const probe = `LIVE-TEST ${evidence.run_at}`;
 stage('plan');
-console.log(JSON.stringify({ method: 'PATCH', path: `/leads/${SARAH}/view`, body: { custom_fields: { [FIELD]: probe } }, restore: { [FIELD]: `<original:${original.length}ch>` } }));
+console.log(JSON.stringify({ method: 'PATCH', path: `/leads/${SARAH}/view`, body: { updates: { [FIELD]: probe } }, restore: { [FIELD]: `<original:${original.length}ch>` } }));
 if (!execute || !approved) { console.log('\nDRY RUN — nothing was written.'); process.exit(0); }
+
+
+if (repro422) {
+  stage('repro422 (no-op value; expected to be rejected)');
+  const sanitize = (v) => JSON.parse(JSON.stringify(v, (k, x) => (typeof x === 'string' && x === original ? `<original:${x.length}ch>` : x)));
+  const r = await fetch(`${BASE}/leads/${SARAH}/view`, { method: 'PATCH', headers: { 'X-API-Key': KEY, 'Content-Type': 'application/json', Accept: 'application/json' }, body: JSON.stringify({ custom_fields: { [FIELD]: original } }) });
+  const text = await r.text(); let parsed = null; try { parsed = JSON.parse(text); } catch { /* keep text */ }
+  evidence.requests.push({ method: 'PATCH', endpoint: '/api/leads/{sarah}/view', request_body_redacted: { custom_fields: { [FIELD]: `<original:${original.length}ch>` } }, note: 'value is the CURRENT value (no-op even if accepted)', http_status: r.status, response_body_sanitized: parsed ? sanitize(parsed) : text.slice(0, 500) });
+  const sarah1 = await rawGet(`/leads/${SARAH}`); const michael1 = await rawGet(`/leads/${MICHAEL}`);
+  evidence.checks.after_repro = { sarah_unchanged: same(sarah0, sarah1), differing_keys: diffKeys(sarah0, sarah1), michael_unchanged: same(michael0, michael1), total_leads: (await rawGet('/leads?limit=1')).pagination.total, total_leads_before: total0 };
+  console.log(JSON.stringify(evidence.requests.at(-1), null, 2)); console.log(JSON.stringify(evidence.checks.after_repro));
+  fs.writeFileSync(EVID, JSON.stringify(evidence, null, 2)); process.exit(0);
+}
 
 // ---- write ----
 stage('write');

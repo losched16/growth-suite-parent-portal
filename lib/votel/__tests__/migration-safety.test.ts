@@ -53,3 +53,13 @@ test('R7 existing production submit path and renderer default are unchanged', ()
   const r = readFileSync(join(root, 'app/(portal)/forms-v2/[slug]/FormRenderer.tsx'), 'utf8');
   assert.match(r, /props\.submitUrl \?\? '\/api\/portal-forms\/submit'|submitUrl \?\? '\/api\/portal-forms\/submit'/);
 });
+
+test('votel_002 (GHL sync backstop) is read-only CHECK triggers: no data writes, no ALTER, reversible', () => {
+  const f = readFileSync(join(root, 'docs/votel/proposed-migrations/votel_002_ghl_sync_backstop.sql'), 'utf8');
+  const code = f.split('\n').filter((l) => !l.trim().startsWith('--')).join('\n');
+  assert.ok(!/\b(INSERT\s+INTO|UPDATE\s+\w+\s+SET|DELETE\s+FROM|TRUNCATE|ALTER\s+TABLE|DROP\s+TABLE|DROP\s+COLUMN)\b/i.test(code), 'no data/table modification');
+  assert.equal((code.match(/CREATE TRIGGER/gi) ?? []).length, 2);
+  const rb = readFileSync(join(root, 'docs/votel/proposed-migrations/votel_002_rollback.sql'), 'utf8');
+  assert.equal((rb.match(/DROP TRIGGER IF EXISTS/gi) ?? []).length, 2);
+  assert.equal((rb.match(/DROP FUNCTION IF EXISTS/gi) ?? []).length, 2);
+});

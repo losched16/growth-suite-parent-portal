@@ -12,7 +12,7 @@ Base `https://app.votel.ai/api`, `X-API-Key`. Status = observed. Fixtures in `sc
 | Submissions by contact | GET /forms/submissions/by-lead/{id} | VERIFIED 200 | empty in sandbox |
 | Custom field defs | GET /lead-fields/configurations | VERIFIED 200 | |
 | Reporting | GET …/columns, POST /form-submission-reporting/query | VERIFIED 200 | top-level `form_id` ignored; use `filters:[{field:'form_id'}]`; needs start/end date |
-| Update contact | PATCH /leads/{id}/view | UNVERIFIED | documented, no schema published; write forbidden in Phase 1 |
+| Update contact | PATCH /leads/{id}/view body `{"updates":{"<field_key>":"value"}}` | **VERIFIED live 2026-12-03** | published schema LeadViewUpdateRequest (updates required); 200 `{success,updated_fields[],validation_errors[]}`; independent GET readback + restore passed; see WRITEBACK-CONTRACT-REPORT.md |
 | Public form submit | (public endpoint) | NOT USED | matches leads by email/phone/name → unsafe for authenticated parent submissions |
 | Rate limits | — | UNVERIFIED | 429 + Retry-After documented; client honours it |
 | Auth in prod | — | UNVERIFIED | sandbox used proxy-injected credentials; key scope/permissions unknown |

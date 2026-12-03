@@ -2,7 +2,7 @@
 -- repo's migrations). Column names/types follow what the apps actually query; it is NOT a dump of
 -- production. Used only against a disposable database.
 CREATE EXTENSION IF NOT EXISTS pgcrypto;
-CREATE TABLE schools (id uuid PRIMARY KEY DEFAULT gen_random_uuid(), name text NOT NULL, slug text, ghl_location_id text);
+CREATE TABLE schools (id uuid PRIMARY KEY DEFAULT gen_random_uuid(), name text NOT NULL, slug text, ghl_location_id text, sync_mode text NOT NULL DEFAULT 'snapshot' CHECK (sync_mode IN ('snapshot','attributes_only','off')));
 CREATE TABLE families (id uuid PRIMARY KEY DEFAULT gen_random_uuid(), school_id uuid NOT NULL REFERENCES schools(id) ON DELETE CASCADE, name text);
 CREATE TABLE parents (
   id uuid PRIMARY KEY DEFAULT gen_random_uuid(),

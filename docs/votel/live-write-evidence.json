@@ -1,5 +1,5 @@
 {
-  "run_at": "2026-12-03T02:55:25.354Z",
+  "run_at": "2026-12-03T07:08:53.686Z",
   "account_id": "30e29ef3-ec18-4f86-a520-1658744681bb",
   "contact_id": "8369e2c4-4f66-41c4-8f0f-98684d69815f",
   "field": "custom_student_1_allergies",
@@ -8,66 +8,58 @@
       "method": "PATCH",
       "endpoint": "/api/leads/{sarah}/view",
       "request_body_redacted": {
-        "custom_fields": {
-          "custom_student_1_allergies": "LIVE-TEST 2026-12-03T02:55:25.354Z"
+        "updates": {
+          "custom_student_1_allergies": "LIVE-TEST 2026-12-03T07:08:53.686Z"
         }
       },
-      "http_status": 422,
+      "http_status": 200,
       "response_schema": {
-        "detail": [
-          {
-            "type": "string",
-            "loc": [
-              "string"
-            ],
-            "msg": "string",
-            "input": {
-              "custom_fields": {
-                "custom_student_1_allergies": "string"
-              }
-            }
-          }
+        "success": "boolean",
+        "updated_fields": [
+          "string"
+        ],
+        "validation_errors": [
+          "empty"
         ]
       },
       "response_top_level_keys": [
-        "detail"
+        "success",
+        "updated_fields",
+        "validation_errors"
       ]
     },
     {
       "method": "PATCH",
       "endpoint": "/api/leads/{sarah}/view",
       "request_body_redacted": {
-        "custom_fields": {
+        "updates": {
           "custom_student_1_allergies": "<original:7ch>"
         }
       },
-      "http_status": 422,
+      "http_status": 200,
       "response_schema": {
-        "detail": [
-          {
-            "type": "string",
-            "loc": [
-              "string"
-            ],
-            "msg": "string",
-            "input": {
-              "custom_fields": {
-                "custom_student_1_allergies": "string"
-              }
-            }
-          }
+        "success": "boolean",
+        "updated_fields": [
+          "string"
+        ],
+        "validation_errors": [
+          "empty"
         ]
       },
       "response_top_level_keys": [
-        "detail"
+        "success",
+        "updated_fields",
+        "validation_errors"
       ]
     }
   ],
   "checks": {
     "after_write": {
-      "field_updated": false,
-      "changed_keys": [],
-      "only_target_changed": false,
+      "field_updated": true,
+      "changed_keys": [
+        "custom_fields.custom_student_1_allergies"
+      ],
+      "only_target_changed": true,
       "contact_id_unchanged": true,
       "student2_fields_unchanged": true,
       "michael_unchanged": true,
@@ -97,6 +89,12 @@
     "workflow_runs_for_contact_before": 0,
     "total_leads_before": 624,
     "original_length": 7,
-    "snapshot_saved": "outside repo, mode 600"
+    "snapshot_saved": "outside repo, mode 600",
+    "view_field_spec_for_target": {
+      "type": "textarea",
+      "label": "Student 1 Allergies",
+      "required": false,
+      "readonly": false
+    }
   }
 }

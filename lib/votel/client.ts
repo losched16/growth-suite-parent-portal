@@ -15,9 +15,8 @@
 //  - Error messages contain method + path + status only — never response bodies
 //    (which can carry contact PII).
 //
-// UNVERIFIED: the write request shape (see buildLeadWrite). The Votel docs
-// publish no request schema and Phase 1 forbade writes, so it is a documented
-// best guess and the live test is gated behind explicit approval.
+// VERIFIED (2026-12-03, sandbox): the write request shape (see buildLeadWrite) is {updates:{<field_key>:value}} per Votel's
+// published LeadViewUpdateRequest schema, confirmed by a live update + independent readback + restore on a fictional contact.
 
 import type { VotelForm, VotelLead } from './types.ts';
 
@@ -65,14 +64,16 @@ export function assertUuid(v: string, what: string): void {
 export interface LeadWriteRequest { method: 'PATCH'; path: string; body: unknown }
 
 /**
- * UNVERIFIED request shape. Documented endpoint: "PATCH /api/leads/:lead_id/view —
- * Update lead fields from the contact details view; validates updates against
- * field specifications and handles both standard and custom fields."
- * Body shape is a best guess; confirm against a sandbox write before any use.
+ * Request shape for PATCH /api/leads/{lead_id}/view.
+ * Source: Votel's published OpenAPI schema for this operation (docs.votel.ai, "Update Lead View"):
+ *   body = LeadViewUpdateRequest { updates: object }   (updates REQUIRED; additionalProperties allowed)
+ *   keys of `updates` are field keys as listed in GET /leads/{id}/view -> field_specs (flat, e.g. "custom_student_1_allergies").
+ * Confirmed by a live 422 on the previous wrong body: {"detail":[{"type":"missing","loc":["body","updates"],"msg":"Field required"}]}.
+ * Regression: sending {custom_fields:{...}} is rejected by Votel with exactly that 422 (see lib/votel/__tests__/client.test.ts).
  */
-export function buildLeadWrite(contactId: string, customFields: Record<string, string>): LeadWriteRequest {
+export function buildLeadWrite(contactId: string, fields: Record<string, string>): LeadWriteRequest {
   assertUuid(contactId, 'contactId');
-  return { method: 'PATCH', path: `/leads/${contactId}/view`, body: { custom_fields: customFields } };
+  return { method: 'PATCH', path: `/leads/${contactId}/view`, body: { updates: fields } };
 }
 
 export class VotelClient {
@@ -163,9 +164,21 @@ export class VotelClient {
     if (!this.writesEnabled) throw new VotelWriteBlockedError('writes are disabled');
     if (this.writeAllowlist && !this.writeAllowlist.has(contactId)) throw new VotelWriteBlockedError('contact not on the write allowlist');
     if (Object.keys(customFields).length === 0) throw new VotelWriteBlockedError('empty patch');
+    // Only custom_* keys may ever be sent: standard/identity fields and anything unexpected are refused at the wire boundary.
+    for (const [k, v] of Object.entries(customFields)) {
+      if (!/^custom_[a-z0-9_]+$/.test(k)) throw new VotelWriteBlockedError(`field "${k.slice(0, 40)}" is not an allowed custom_* key`);
+      if (typeof v !== 'string') throw new VotelWriteBlockedError('field values must be strings');
+    }
     const req = buildLeadWrite(contactId, customFields);
     const res = await this.raw(req.method, req.path, req.body);
     if (!res.ok) throw new VotelApiError(req.method, req.path, res.status);
+    // Observed live 2026-12-03: 200 {success:boolean, updated_fields:string[], validation_errors:[]}.
+    // A 200 with success:false or any validation error is a REJECTION (not retryable). Read-after-write still decides "synced".
+    let body = null as { success?: unknown; validation_errors?: unknown } | null;
+    try { body = (await res.json()) as { success?: unknown; validation_errors?: unknown }; } catch { /* non-JSON 200: leave to read-after-write */ }
+    if (body && (body.success === false || (Array.isArray(body.validation_errors) && body.validation_errors.length > 0))) {
+      throw new VotelApiError(req.method, req.path, 422, 'rejected by field validation');
+    }
     return res.status;
   }
 }

@@ -11,4 +11,8 @@ for f in types client form-adapter; do
   { printf "$HDR"; sed "s#'../forms/types.ts'#'./portal-form-types.ts'#" "$SRC/lib/votel/$f.ts"; } > "$DEST/lib/votel/$f.ts"
 done
 { printf "$HDR"; cat "$SRC/lib/forms/types.ts"; } > "$DEST/lib/votel/portal-form-types.ts"
+# DB-test infrastructure (baseline schema, alias loader, the migrations under test)
+T="$DEST/lib/votel/__tests__/db"; mkdir -p "$T/generated"
+for f in baseline-schema.sql alias-hooks.mjs register-alias.mjs; do cp "$SRC/lib/votel/__tests__/db/$f" "$T/generated/$f"; done
+cp "$SRC"/docs/votel/proposed-migrations/*.sql "$T/generated/"
 echo "synced -> $DEST/lib/votel"

@@ -74,8 +74,9 @@ export const pgMappingRepo: MappingRepo = {
 
 async function parentRow(where: string, params: unknown[]): Promise<ParentContactMap | null> {
   const { rows } = await query<{ id: string; family_id: string; school_id: string; is_primary: boolean; votel_contact_id: string | null }>(
-    `SELECT p.id, p.family_id, p.school_id, p.is_primary, p.votel_contact_id
-       FROM parents p WHERE ${where} AND p.status = 'active'
+    `SELECT p.id, p.family_id, p.school_id, p.is_primary, vpc.votel_contact_id
+       FROM parents p LEFT JOIN votel_parent_contacts vpc ON vpc.parent_id = p.id
+      WHERE ${where} AND p.status = 'active'
        ORDER BY p.created_at ASC LIMIT 1`, params);
   const r = rows[0];
   return r ? { parentId: r.id, familyId: r.family_id, schoolId: r.school_id, isPrimary: r.is_primary, votelContactId: r.votel_contact_id } : null;

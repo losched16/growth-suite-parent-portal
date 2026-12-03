@@ -7,7 +7,8 @@
     "build": "next build",
     "start": "next start",
     "lint": "eslint",
-    "test:votel": "node --experimental-strip-types --disable-warning=ExperimentalWarning --test lib/votel/__tests__/*.test.ts"
+    "test:votel": "node --experimental-strip-types --disable-warning=ExperimentalWarning --test lib/votel/__tests__/*.test.ts",
+    "test:votel:db": "node --experimental-strip-types --disable-warning=ExperimentalWarning --import ./lib/votel/__tests__/db/register-alias.mjs --test lib/votel/__tests__/db/db.test.ts"
   },
   "dependencies": {
     "@stripe/react-stripe-js": "^6.3.0",

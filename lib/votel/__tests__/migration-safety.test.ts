@@ -12,7 +12,7 @@ const stmts = sql.split('\n').filter((l) => !l.trim().startsWith('--')).join('\n
 test('R7 migration is purely additive', () => {
   assert.ok(stmts.length > 5);
   for (const s of stmts) {
-    const ok = /^CREATE TABLE IF NOT EXISTS /i.test(s) || /^CREATE (UNIQUE )?INDEX IF NOT EXISTS /i.test(s) || /^ALTER TABLE parents ADD COLUMN IF NOT EXISTS votel_contact_id uuid$/i.test(s);
+    const ok = /^CREATE TABLE IF NOT EXISTS /i.test(s) || /^CREATE (UNIQUE )?INDEX IF NOT EXISTS /i.test(s);
     assert.ok(ok, `non-additive statement: ${s.slice(0, 80)}`);
   }
   // (`ON DELETE CASCADE` on new tables' foreign keys is fine; destructive STATEMENTS are not.)
@@ -24,9 +24,13 @@ test('R7 migration touches no credential, session or historical-form structures'
   for (const forbidden of ['password', 'parent_sessions', 'parent_magic_link', 'portal_form_submissions', 'portal_form_definitions', 'school_forms', 'ghl_']) {
     assert.ok(!body.toLowerCase().includes(forbidden), `must not reference ${forbidden}`);
   }
-  // The only existing table altered is parents, and only by adding one nullable column.
-  const alters = stmts.filter((s) => /^ALTER TABLE/i.test(s));
-  assert.equal(alters.length, 1);
+  // No existing table is altered at all (the parent->contact link lives in its own table).
+  assert.equal(stmts.filter((s) => /^ALTER TABLE/i.test(s)).length, 0);
+  // Every FK into the rebuilt family-graph tables must survive the GHL sync's delete+reinsert.
+  const fks = [...body.matchAll(/REFERENCES (families|parents|students)\(id\)([^,\n]*)/gi)];
+  assert.ok(fks.length >= 6);
+  for (const m of fks) assert.match(m[2], /DEFERRABLE INITIALLY DEFERRED/, `FK to ${m[1]} must be deferrable (rebuild-safe)`);
+  assert.ok(!/REFERENCES (families|parents|students)\(id\)[^,\n]*ON DELETE/i.test(body), 'no cascade/set-null into rebuilt tables');
 });
 
 test('R7 the idempotency unique index exists', () => {

@@ -1,0 +1,102 @@
+{
+  "run_at": "2026-12-03T02:55:25.354Z",
+  "account_id": "30e29ef3-ec18-4f86-a520-1658744681bb",
+  "contact_id": "8369e2c4-4f66-41c4-8f0f-98684d69815f",
+  "field": "custom_student_1_allergies",
+  "requests": [
+    {
+      "method": "PATCH",
+      "endpoint": "/api/leads/{sarah}/view",
+      "request_body_redacted": {
+        "custom_fields": {
+          "custom_student_1_allergies": "LIVE-TEST 2026-12-03T02:55:25.354Z"
+        }
+      },
+      "http_status": 422,
+      "response_schema": {
+        "detail": [
+          {
+            "type": "string",
+            "loc": [
+              "string"
+            ],
+            "msg": "string",
+            "input": {
+              "custom_fields": {
+                "custom_student_1_allergies": "string"
+              }
+            }
+          }
+        ]
+      },
+      "response_top_level_keys": [
+        "detail"
+      ]
+    },
+    {
+      "method": "PATCH",
+      "endpoint": "/api/leads/{sarah}/view",
+      "request_body_redacted": {
+        "custom_fields": {
+          "custom_student_1_allergies": "<original:7ch>"
+        }
+      },
+      "http_status": 422,
+      "response_schema": {
+        "detail": [
+          {
+            "type": "string",
+            "loc": [
+              "string"
+            ],
+            "msg": "string",
+            "input": {
+              "custom_fields": {
+                "custom_student_1_allergies": "string"
+              }
+            }
+          }
+        ]
+      },
+      "response_top_level_keys": [
+        "detail"
+      ]
+    }
+  ],
+  "checks": {
+    "after_write": {
+      "field_updated": false,
+      "changed_keys": [],
+      "only_target_changed": false,
+      "contact_id_unchanged": true,
+      "student2_fields_unchanged": true,
+      "michael_unchanged": true,
+      "total_leads": 624,
+      "workflow_runs_for_contact": 0
+    },
+    "after_restore": {
+      "field_restored": true,
+      "whole_contact_equals_before_except_updated_at": true,
+      "differing_keys": [],
+      "michael_unchanged": true,
+      "total_leads": 624,
+      "total_leads_before": 624
+    }
+  },
+  "preflight": {
+    "tag_sandbox_test": true,
+    "contact_id_exact": true,
+    "account_id_via_workflow_trigger_tenant": "30e29ef3-ec18-4f86-a520-1658744681bb",
+    "enabled_triggers": [
+      "form",
+      "form"
+    ],
+    "disabled_triggers": [
+      "pipeline"
+    ],
+    "workflow_runs_for_contact_before": 0,
+    "total_leads_before": 624,
+    "original_length": 7,
+    "snapshot_saved": "outside repo, mode 600"
+  }
+}

@@ -1,6 +1,16 @@
 -- PROPOSED — NOT APPLIED to any database, including staging.
--- Purely additive: only CREATE TABLE/INDEX IF NOT EXISTS and ADD COLUMN IF NOT EXISTS.
+-- Purely additive: only CREATE TABLE/INDEX IF NOT EXISTS. NO existing table is altered.
 -- No existing column is altered, dropped, renamed or updated; no existing row is touched.
+--
+-- REBUILD SAFETY (found by the real-DB test): the GHL sync (dashboards lib/sync/run-ghl-sync.ts)
+-- deletes and re-inserts a school's families/parents/students under their OLD ids inside one
+-- transaction. Therefore:
+--   * the parent->contact mapping is its own table, not a parents column (a column would be NULLed
+--     when the parents row is re-inserted);
+--   * every FK to families/parents/students is DEFERRABLE INITIALLY DEFERRED + NO ACTION (the
+--     migration-110 "keep in place" pattern), so the rebuild neither cascades into nor loses these rows.
+--   * a family that genuinely LEAVES the CRM would make the deferred FK fail at COMMIT; the sync must
+--     run votel_001_rebuild_cleanup.sql-style cleanup first (documented + tested; NOT wired into the sync).
 -- Existing UUIDs, parents.password_hash, parent_sessions, portal_form_* history are NOT modified.
 -- A static test (lib/votel/__tests__/migration-safety.test.ts) enforces these rules.
 --
@@ -17,14 +27,19 @@ CREATE TABLE IF NOT EXISTS votel_school_accounts (
   updated_at       timestamptz NOT NULL DEFAULT now()
 );
 
--- 2. Parent -> Votel contact. Nullable: GHL columns keep working untouched.
-ALTER TABLE parents ADD COLUMN IF NOT EXISTS votel_contact_id uuid;
--- Deliberately NOT unique: co-parents may legitimately share the family contact.
-CREATE INDEX IF NOT EXISTS idx_parents_votel_contact ON parents (votel_contact_id) WHERE votel_contact_id IS NOT NULL;
+-- 2. Parent -> Votel contact. Separate table so parents is untouched and the mapping survives a rebuild.
+-- Deliberately NOT unique on votel_contact_id: co-parents may legitimately share the family contact.
+CREATE TABLE IF NOT EXISTS votel_parent_contacts (
+  parent_id        uuid PRIMARY KEY REFERENCES parents(id) DEFERRABLE INITIALLY DEFERRED,
+  votel_contact_id uuid NOT NULL,
+  created_at       timestamptz NOT NULL DEFAULT now(),
+  updated_at       timestamptz NOT NULL DEFAULT now()
+);
+CREATE INDEX IF NOT EXISTS idx_votel_parent_contacts_contact ON votel_parent_contacts (votel_contact_id);
 
 -- 3. Student -> custom_student_<slot>_* slot on the family contact.
 CREATE TABLE IF NOT EXISTS votel_student_slots (
-  student_id uuid PRIMARY KEY REFERENCES students(id) ON DELETE CASCADE,
+  student_id uuid PRIMARY KEY REFERENCES students(id) DEFERRABLE INITIALLY DEFERRED,
   slot       smallint NOT NULL CHECK (slot BETWEEN 1 AND 12),
   created_at timestamptz NOT NULL DEFAULT now()
 );
@@ -70,8 +85,8 @@ CREATE TABLE IF NOT EXISTS votel_form_assignments (
   votel_form_id uuid NOT NULL,
   version       text NOT NULL,
   status        text NOT NULL DEFAULT 'draft' CHECK (status IN ('draft','published','unpublished','closed')),
-  family_id     uuid REFERENCES families(id) ON DELETE CASCADE,   -- null = all eligible families
-  student_id    uuid REFERENCES students(id) ON DELETE CASCADE,   -- null = family-level
+  family_id     uuid REFERENCES families(id) DEFERRABLE INITIALLY DEFERRED,   -- null = all eligible families
+  student_id    uuid REFERENCES students(id) DEFERRABLE INITIALLY DEFERRED,   -- null = family-level
   academic_year text NOT NULL,
   due_date      date,
   eligibility   jsonb NOT NULL DEFAULT '{}'::jsonb,
@@ -85,9 +100,9 @@ CREATE INDEX IF NOT EXISTS idx_votel_assign_family ON votel_form_assignments (fa
 CREATE TABLE IF NOT EXISTS votel_submissions (
   id              uuid PRIMARY KEY DEFAULT gen_random_uuid(),
   school_id       uuid NOT NULL REFERENCES schools(id) ON DELETE CASCADE,
-  family_id       uuid NOT NULL REFERENCES families(id) ON DELETE CASCADE,
-  parent_id       uuid NOT NULL REFERENCES parents(id),
-  student_id      uuid REFERENCES students(id),
+  family_id       uuid NOT NULL REFERENCES families(id) DEFERRABLE INITIALLY DEFERRED,
+  parent_id       uuid NOT NULL REFERENCES parents(id) DEFERRABLE INITIALLY DEFERRED,
+  student_id      uuid REFERENCES students(id) DEFERRABLE INITIALLY DEFERRED,
   assignment_id   uuid NOT NULL REFERENCES votel_form_assignments(id),
   votel_form_id   uuid NOT NULL,
   form_version    text NOT NULL,

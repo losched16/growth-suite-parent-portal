@@ -376,7 +376,9 @@ export default async function FormsV2ListPage({ searchParams }: { searchParams: 
           <h1 className="text-2xl font-semibold text-gray-900">Forms</h1>
           <p className="mt-1 text-sm text-gray-600">
             {total === 0
-              ? 'No forms configured by your school yet.'
+              ? (visibleDefs.length === 0
+                  ? 'No forms configured by your school yet.'
+                  : 'Forms your school has sent you are listed below.')
               : `${complete} of ${total} complete (${pct}%) for the ${CURRENT_YEAR} year.`}
           </p>
         </div>
@@ -424,7 +426,7 @@ export default async function FormsV2ListPage({ searchParams }: { searchParams: 
         </div>
       ) : null}
 
-      {total === 0 ? (
+      {visibleDefs.length === 0 && lockedDefs.length === 0 ? (
         <div className="rounded-lg border border-dashed border-gray-300 bg-white p-8 text-center">
           <FileText className="mx-auto mb-3 h-10 w-10 text-gray-300" />
           <h2 className="text-base font-semibold text-gray-900">No forms yet</h2>

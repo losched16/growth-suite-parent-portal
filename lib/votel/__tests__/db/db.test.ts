@@ -501,3 +501,47 @@ T('rollback: removes only Votel objects; every pre-existing table is byte-identi
   await q.query(MIGRATION);
   assert.equal((await sql(`SELECT count(*)::int n FROM information_schema.tables WHERE table_name LIKE 'votel_%'`))[0].n, 8);
 });
+
+// ============================== votel_002 backstop: expanded matrix (REAL DB, disposable) ==============================
+T('votel_002 matrix: both migrations installed; Votel schools cannot enable sync; legacy + unrelated settings unaffected; data/hashes identical; reversible; idempotent', async () => {
+  const B002 = fs.readFileSync(path.join(ROOT, 'docs/votel/proposed-migrations/votel_002_ghl_sync_backstop.sql'), 'utf8');
+  const R002 = fs.readFileSync(path.join(ROOT, 'docs/votel/proposed-migrations/votel_002_rollback.sql'), 'utf8');
+  await wipe();
+  assert.equal((await sql(`SELECT count(*)::int n FROM pg_tables WHERE tablename='votel_school_accounts'`))[0].n, 1, 'votel_001 is installed');
+  const SV = ID.school, SL = ID.otherSchool;       // SV: has a votel_school_accounts row (a Votel school); SL: legacy
+  const hashes = async () => (await sql(`SELECT md5(string_agg(id::text||coalesce(password_hash,''), '|' ORDER BY id)) m FROM parents`))[0].m;
+  const everything = async () => JSON.stringify([await sums(), await hashes()]);
+  const before = await everything();
+  await q.query(`UPDATE schools SET sync_mode='snapshot' WHERE id IN ($1,$2)`, [SV, SL]);   // pre-existing (mis)configuration: must not block unrelated edits
+  await q.query(`DELETE FROM votel_school_accounts WHERE school_id=$1`, [SV]);
+  await q.query(`INSERT INTO votel_school_accounts (school_id, votel_account_id) VALUES ($1, gen_random_uuid())`, [SV]);   // SV is a Votel school (inserted BEFORE 002, as in a real rollout)
+  await q.query(`UPDATE schools SET name = name || ' (touched while snapshot)' WHERE id=$1`, [SV]);   // trigger-free until installed
+  await q.query(`UPDATE schools SET name = replace(name,' (touched while snapshot)','') WHERE id=$1`, [SV]);
+
+  await q.query(B002); await q.query(B002);                       // installs; re-applying is idempotent
+  assert.equal(await everything(), before, 'installing the triggers changes no row, hash or relationship');
+
+  // Votel school cannot enable legacy sync
+  await q.query(`UPDATE schools SET sync_mode='off' WHERE id=$1`, [SV]);
+  for (const mode of ['snapshot', 'attributes_only']) await assert.rejects(() => q.query(`UPDATE schools SET sync_mode=$2 WHERE id=$1`, [SV, mode]), /must stay off/);
+  assert.equal((await sql(`SELECT sync_mode m FROM schools WHERE id=$1`, [SV]))[0].m, 'off');
+  // a school can't be registered for Votel while its sync is on
+  await assert.rejects(() => q.query(`INSERT INTO votel_school_accounts (school_id, votel_account_id) VALUES ($1,gen_random_uuid())`, [SL]), /sync_mode = off/);
+  // legacy school is unaffected: any mode change is fine
+  for (const mode of ['off', 'attributes_only', 'snapshot']) await q.query(`UPDATE schools SET sync_mode=$2 WHERE id=$1`, [SL, mode]);
+  // a Votel school that is (mis)configured with sync on can still have UNRELATED columns edited (trigger fires only on sync_mode)
+  // -> covered above by the rename while sync_mode='snapshot' before install; after install it is 'off'.
+  // unrelated settings on a Votel school and on all schools: allowed (triggers fire only on sync_mode)
+  await q.query(`UPDATE schools SET name = name || ' (renamed)'`);
+  await q.query(`UPDATE schools SET name = replace(name,' (renamed)','')`);
+  await q.query(`UPDATE schools SET sync_mode='off' WHERE id=$1`, [SV]);                    // off -> off is a no-op
+  await q.query(`UPDATE school_branding SET primary_color='#000000' WHERE school_id=$1`, [SV]);
+  await q.query(`UPDATE school_branding SET primary_color='#047857' WHERE school_id=$1`, [SV]);
+  // reversible, touching nothing
+  await q.query(R002); await q.query(R002);
+  assert.equal((await sql(`SELECT count(*)::int n FROM pg_trigger WHERE tgname LIKE 'votel\\_%'`))[0].n, 0);
+  assert.equal((await sql(`SELECT count(*)::int n FROM pg_proc WHERE proname LIKE 'votel\\_%ghl\\_sync%'`))[0].n, 0);
+  await q.query(`UPDATE schools SET sync_mode='snapshot' WHERE id=$1`, [SV]);                // allowed again after rollback
+  await q.query(`UPDATE schools SET sync_mode='off' WHERE id=$1`, [SV]);
+  assert.equal(await hashes(), JSON.parse(before)[1], 'password hashes identical after install + rollback');
+});

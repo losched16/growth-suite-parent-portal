@@ -9,6 +9,7 @@ import { CheckCircle2, Circle, FileText, History, Clock, Lock } from 'lucide-rea
 import { requireParent } from '@/lib/identity';
 import { loadSchoolSettings } from '@/lib/school-settings';
 import { loadStudentsForFamily } from '@/lib/family-data';
+import { formSlugsAllowedBeforeEnrolled } from '@/lib/enrollment-gate';
 import { query } from '@/lib/db';
 import { loadApplicantStudentConfig } from '@/lib/forms/applicant-student';
 import { loadApplicantStepsState } from '@/lib/forms/applicant-next-steps';
@@ -252,8 +253,12 @@ export default async function FormsV2ListPage({ searchParams }: { searchParams: 
   // Filter out forms that apply to nobody (e.g. K-only form in a
   // family with only Primary kids). A pushed form (open invite) always
   // stays visible.
+  // Pre-enrolled families (no Enrolled child yet) see only the school's allowed
+  // forms (e.g. the enrollment agreement) until a child is moved to Enrolled.
+  const preEnrolledAllow = await formSlugsAllowedBeforeEnrolled(id.parent.school_id, id.parent.family_id);
   const visibleDefs = defs.filter((d) => {
     if (invitesByForm.has(d.id)) return true;
+    if (preEnrolledAllow && !preEnrolledAllow.has(d.slug)) return false;
     if (familyExcluded(d)) return false;
     if (!d.per_student) return true;
     if (!d.applies_to) return true;

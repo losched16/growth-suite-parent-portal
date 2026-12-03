@@ -286,6 +286,24 @@ T('stale in_flight rows (worker died) are picked up by listDue', async () => {
   const out = await reconcileDue(mk({ votel: v })); assert.equal(out[0]?.status, 'synced');
 });
 
+T('REAL DB: stale parent submission becomes `conflict`, is not auto-retried, no write; clear is persisted + verified', async () => {
+  await wipe(); const v = world(); const deps = mk({ votel: v });
+  v.leads.get(ID.contactA)!.custom_fields.custom_student_1_allergies = 'Office update: Latex';
+  const r = await submitVotelForm({ claims: cA, assignmentId: ID.assignStu1, studentId: ID.stuA1, idempotencyKey: idem(), answers: { n_s1a: 'Shellfish' }, base: { n_s1a: 'Peanuts' } }, deps);
+  assert.equal(r.syncStatus, 'conflict');
+  const [row] = await sql(`SELECT sync_status s, last_error e, patch FROM votel_submissions`);
+  assert.equal(row.s, 'conflict'); assert.match(row.e, /^conflict_changed_since_submit:/);
+  assert.deepEqual(row.patch.before, { custom_student_1_allergies: 'Peanuts' }, 'baseline = what the parent saw');
+  assert.equal(v.writes.length, 0);
+  const out = await reconcileDue(mk({ votel: v, now: () => new Date(Date.now() + 30 * 86_400_000) }));
+  assert.equal(out.length, 0, 'reconciler never touches conflict rows'); assert.equal(v.writes.length, 0);
+  // intentional clear, persisted and verified by read-back
+  await wipe(); const v2 = world();
+  const r2 = await submitVotelForm({ claims: cA, assignmentId: ID.assignStu1, studentId: ID.stuA1, idempotencyKey: idem(), answers: { n_s1a: '' }, base: { n_s1a: 'Peanuts' } }, mk({ votel: v2 }));
+  assert.equal(r2.syncStatus, 'synced'); assert.equal(v2.leads.get(ID.contactA)!.custom_fields.custom_student_1_allergies, '');
+  assert.deepEqual((await sql(`SELECT patch->'fields' f FROM votel_submissions`))[0].f, { custom_student_1_allergies: '' });
+});
+
 // ============================== isolation ==============================
 T('cross-family: parent B cannot use family A\'s assignment, student, or contact; nothing persisted or written', async () => {
   await wipe(); const v = world(); const deps = mk({ votel: v });

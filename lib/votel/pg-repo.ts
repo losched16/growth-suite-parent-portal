@@ -180,3 +180,37 @@ export const pgFileRepo: FileRepo = {
     return { originalFilename: r.original_filename, mimeType: r.mime_type, bytes: new Uint8Array(r.contents) };
   },
 };
+
+// ---------------------------------------------------------------------------
+// Parent-facing list of published Votel assignments for THIS family (plus the family's latest outcome per assignment).
+export type ParentFormStatus = 'todo' | 'completed' | 'processing' | 'needs_attention';
+export interface ParentAssignmentRow {
+  assignmentId: string; formName: string; academicYear: string; dueDate: string | null;
+  studentId: string | null; studentName: string | null; status: ParentFormStatus; lastSubmittedAt: Date | null;
+}
+export function parentStatus(last: SyncStatus | null): ParentFormStatus {
+  if (last === null) return 'todo';
+  if (last === 'synced' || last === 'no_changes') return 'completed';
+  if (last === 'failed_permanent') return 'needs_attention';
+  return 'processing';   // pending / in_flight / failed (will retry) / unverified: received, the school's copy is catching up
+}
+export async function listParentAssignments(claims: { parent_id: string; school_id: string; family_id: string }): Promise<ParentAssignmentRow[]> {
+  const { rows } = await query<{ id: string; name: string; academic_year: string; due_date: string | null; student_id: string | null; student_name: string | null; last_status: SyncStatus | null; last_at: Date | null }>(
+    `SELECT a.id, COALESCE(f.name, 'Form') AS name, a.academic_year, a.due_date::text AS due_date, a.student_id, st.first_name AS student_name,
+            (SELECT s.sync_status FROM votel_submissions s WHERE s.assignment_id = a.id AND s.family_id = $2
+               AND COALESCE(s.student_id, '${NIL}'::uuid) = COALESCE(a.student_id, '${NIL}'::uuid) ORDER BY s.created_at DESC LIMIT 1) AS last_status,
+            (SELECT s.created_at FROM votel_submissions s WHERE s.assignment_id = a.id AND s.family_id = $2
+               AND COALESCE(s.student_id, '${NIL}'::uuid) = COALESCE(a.student_id, '${NIL}'::uuid) ORDER BY s.created_at DESC LIMIT 1) AS last_at
+       FROM votel_form_assignments a
+       LEFT JOIN votel_forms f ON f.school_id = a.school_id AND f.votel_form_id = a.votel_form_id
+       LEFT JOIN students st ON st.id = a.student_id
+      WHERE a.school_id = $1 AND a.status = 'published' AND (a.family_id IS NULL OR a.family_id = $2)
+        AND EXISTS (SELECT 1 FROM votel_form_imports i WHERE i.school_id = a.school_id AND i.votel_form_id = a.votel_form_id AND i.version = a.version AND i.status = 'approved')
+      ORDER BY a.due_date NULLS LAST, a.created_at`, [claims.school_id, claims.family_id]);
+  const out: ParentAssignmentRow[] = [];
+  for (const r of rows) {
+    if (r.student_id && !(await legacyParentMayAccessStudent(claims.parent_id, r.student_id))) continue;
+    out.push({ assignmentId: r.id, formName: r.name, academicYear: r.academic_year, dueDate: r.due_date, studentId: r.student_id, studentName: r.student_name, status: parentStatus(r.last_status), lastSubmittedAt: r.last_at });
+  }
+  return out;
+}

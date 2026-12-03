@@ -388,6 +388,31 @@ T('files: access control — owner family only; other family, other school, rest
   assert.equal((await fr.getForParent(fSib, cA))!.originalFilename, 'sib.pdf'); assert.equal(await fr.getForParent(fSib, cA2), null, 'restricted co-parent cannot read sibling file');
 });
 
+T('parent form list: own family + all-family assignments only; approved imports only; statuses; restricted co-parent hides sibling', async () => {
+  await wipe(); const v = world(); const deps = mk({ votel: v });
+  const ids = async (c: typeof cA) => (await repo.listParentAssignments(c)).map((r) => r.assignmentId);
+  const a = await ids(cA);
+  assert.ok(a.includes(ID.assignFamily) && a.includes(ID.assignStu1), 'own + all-family');
+  assert.ok(!a.includes(ID.assignFamB), 'other family\'s assignment hidden');
+  assert.ok(!a.includes('e0000000-0000-4000-8000-0000000000f9'), 'draft hidden');
+  assert.ok(!a.includes(U.assignC), 'other school hidden');
+  assert.deepEqual((await ids(cC)).sort(), [U.assignC], 'school two sees only its own');
+  assert.ok(!(await ids(cA2)).includes('e0000000-0000-4000-8000-0000000000e3'), 'restricted co-parent does not see the sibling (A2) assignment');
+  assert.ok((await ids(cA2)).includes(ID.assignStu1), 'but sees their assigned child\'s');
+  // unapproved version → hidden
+  await q.query(`UPDATE votel_form_imports SET status='pending_review' WHERE school_id=$1 AND version='1.4'`, [ID.school]);
+  assert.ok(!(await ids(cA)).includes(ASG_FILES)); await q.query(`UPDATE votel_form_imports SET status='approved' WHERE school_id=$1 AND version='1.4'`, [ID.school]);
+  // status mapping follows the family's latest submission
+  const st = async () => (await repo.listParentAssignments(cA)).find((r) => r.assignmentId === ID.assignStu1)!.status;
+  assert.equal(await st(), 'todo');
+  v.mode = 'http500_not_applied';
+  await submitVotelForm({ claims: cA, assignmentId: ID.assignStu1, studentId: ID.stuA1, idempotencyKey: idem(), answers: goodAnswers() }, deps);
+  assert.equal(await st(), 'processing', 'failed-but-retrying is shown as received, not as an error');
+  await q.query(`UPDATE votel_submissions SET sync_status='failed_permanent'`); assert.equal(await st(), 'needs_attention');
+  await q.query(`UPDATE votel_submissions SET sync_status='synced'`); assert.equal(await st(), 'completed');
+  assert.equal((await repo.listParentAssignments(cB)).find((r) => r.assignmentId === ID.assignStu1), undefined, 'other family never sees A\'s status');
+});
+
 // ============================== preservation / rebuild / rollback ==============================
 T('login preservation after migration: same parent UUIDs, scrypt hashes verify, sessions + branding intact', async () => {
   const rows = await sql(`SELECT id,password_hash FROM parents ORDER BY email`);

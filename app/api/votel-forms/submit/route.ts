@@ -11,6 +11,7 @@ import { createServerVotelClient, votelPortalEnabled } from '@/lib/votel/server'
 import { pgMappingRepo, pgSubmissionRepo } from '@/lib/votel/pg-repo';
 import { submitVotelForm, VotelSubmitError } from '@/lib/votel/submit';
 import { VotelAuthzError } from '@/lib/votel/authz';
+import type { UploadedFile } from '@/lib/votel/files';
 
 export const dynamic = 'force-dynamic';
 export const maxDuration = 30;
@@ -24,10 +25,17 @@ export async function POST(request: Request) {
 
   const fd = await request.formData();
   const answers: Record<string, unknown> = {};
+  const files: Record<string, UploadedFile[]> = {};
   for (const k of new Set(fd.keys())) {
     if (RESERVED.has(k)) continue;
-    if (k.endsWith('[]')) answers[k.slice(0, -2)] = fd.getAll(k).map(String).join(',');
-    else { const v = fd.get(k); answers[k] = typeof v === 'string' ? v : ''; }
+    const all = fd.getAll(k);
+    if (all.some((v) => typeof v !== 'string')) {
+      // Files: bytes are measured and type-sniffed server-side (lib/votel/files.ts); the declared type/size are not trusted.
+      for (const v of all) if (typeof v !== 'string' && v.size > 0) files[k] = [...(files[k] ?? []), { name: v.name, type: v.type, bytes: new Uint8Array(await v.arrayBuffer()) }];
+      continue;
+    }
+    if (k.endsWith('[]')) answers[k.slice(0, -2)] = all.map(String).join(',');
+    else answers[k] = all[0] ?? '';
   }
   const str = (k: string) => { const v = fd.get(k); return typeof v === 'string' && v ? v : null; };
   const assignmentId = str('form_assignment_id');
@@ -36,7 +44,7 @@ export async function POST(request: Request) {
 
   try {
     const result = await submitVotelForm(
-      { claims, assignmentId, studentId: str('student_id'), idempotencyKey, answers },
+      { claims, assignmentId, studentId: str('student_id'), idempotencyKey, answers, files },
       { mapping: pgMappingRepo, subs: pgSubmissionRepo, votel: createServerVotelClient() },
     );
     return NextResponse.json({ ok: true, submission_id: result.submissionId, duplicate: !result.created, sync_status: result.syncStatus });

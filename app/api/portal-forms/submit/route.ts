@@ -249,11 +249,24 @@ export async function POST(request: NextRequest) {
         tags: tg.map((r) => r.tag).filter(Boolean),
       };
       if (!studentMatchesAppliesTo(ctx, def.applies_to)) {
-        return NextResponse.json(
-          { error: 'form_not_applicable_to_student',
-            detail: 'This form is not configured for this student. Contact the school office if you think this is wrong.' },
-          { status: 403 },
+        // A form the school PUSHED to this family (open invite, family-wide or for
+        // this student) overrides the targeting rule — the form page already honors
+        // invites, so the submit must too or a pushed form opens but can't be sent.
+        const { rows: pushed } = await query(
+          `SELECT 1 FROM enrollment_invites
+            WHERE family_id = $1 AND form_definition_id = $2
+              AND consumed_at IS NULL AND expires_at > now()
+              AND (student_id IS NULL OR student_id = $3)
+            LIMIT 1`,
+          [session.family_id, def.id, studentId],
         );
+        if (pushed.length === 0) {
+          return NextResponse.json(
+            { error: 'form_not_applicable_to_student',
+              detail: 'This form is not configured for this student. Contact the school office if you think this is wrong.' },
+            { status: 403 },
+          );
+        }
       }
     }
   }
@@ -273,7 +286,14 @@ export async function POST(request: NextRequest) {
       [session.school_id, session.family_id],
     );
     const have = new Set(tg.map((r) => r.tag.toLowerCase()));
-    if (!def.applies_to.tag_match.some((t) => have.has(t.toLowerCase()))) {
+    // A form pushed to this family (open invite) overrides the tag rule, as on the form page.
+    const { rows: pushedFam } = await query(
+      `SELECT 1 FROM enrollment_invites
+        WHERE family_id = $1 AND form_definition_id = $2
+          AND consumed_at IS NULL AND expires_at > now() LIMIT 1`,
+      [session.family_id, def.id],
+    );
+    if (pushedFam.length === 0 && !def.applies_to.tag_match.some((t) => have.has(t.toLowerCase()))) {
       return NextResponse.json(
         { error: 'form_not_applicable_to_student',
           detail: 'This form is not available to your family. Contact the school office if you think this is wrong.' },

@@ -118,14 +118,14 @@ test('reconcile: a write that actually landed earlier is detected by reading and
   assert.equal(out[0].status, 'synced'); assert.equal(w.votel.writes.length, 1, 'no second write');
 });
 
-test('reconcile never overwrites a value changed in Votel after the submission (conflict -> unverified)', async () => {
+test('reconcile never overwrites a value changed in Votel after the submission (conflict state)', async () => {
   const w = world(); let t = Date.now(); w.deps.now = () => new Date(t); w.subs.clock = () => new Date(t);
   w.votel.mode = 'http500_not_applied';
   await submit(w);                                              // snapshot says allergies was "Peanuts"
   w.votel.leads.get(ID.contactA)!.custom_fields.custom_student_1_allergies = 'Office-updated: Latex';
   w.votel.mode = 'ok'; t += BACKOFF_MS[0] + 1;
   const out = await reconcileDue(w.deps);
-  assert.equal(out[0].status, 'unverified'); assert.match(out[0].error ?? '', /^conflict_changed_since_submit:custom_student_1_allergies$/);
+  assert.equal(out[0].status, 'conflict'); assert.match(out[0].error ?? '', /^conflict_changed_since_submit:custom_student_1_allergies$/);
   assert.equal(allergies(w), 'Office-updated: Latex');
   assert.equal(w.votel.writes.length, 1, 'only the original failed attempt');
 });

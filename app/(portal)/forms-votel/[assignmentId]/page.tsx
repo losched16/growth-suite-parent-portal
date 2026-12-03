@@ -57,6 +57,8 @@ export default async function VotelFormPage({ params }: { params: Params }) {
         keepLocks
         extraFields={{
           form_assignment_id: ctx.assignment.id,
+          // What this parent is being shown (node id -> value): lets the server tell 'cleared' from 'untouched' and detect stale forms.
+          votel_base: JSON.stringify(Object.fromEntries(Object.entries(ctx.mappings).map(([nodeId, cf]) => [nodeId, contactFields[cf] ?? '']))),
           idempotency_key: randomUUID().replace(/-/g, ''),   // per render: retries of THIS page are deduped server-side
           ...(ctx.student ? { student_id: ctx.student.id } : {}),
         }}

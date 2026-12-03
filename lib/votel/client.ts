@@ -19,6 +19,7 @@
 // published LeadViewUpdateRequest schema, confirmed by a live update + independent readback + restore on a fictional contact.
 
 import type { VotelForm, VotelLead } from './types.ts';
+import { parseLeadView, validatePatch, writePolicyFromEnv, type FieldSpecs, type WritePolicy } from './contact-fields.ts';
 
 export class VotelApiError extends Error {
   readonly status: number;
@@ -144,6 +145,12 @@ export class VotelClient {
     return this.getJson<VotelLead>(`/leads/${contactId}`);
   }
 
+  /** GET /leads/{id}/view: live custom field values AND Votel's own field_specs (type/options/readonly). Read-only. */
+  async getLeadView(contactId: string): Promise<{ customFields: Record<string, string | null>; specs: FieldSpecs; updatedAt: string | null }> {
+    assertUuid(contactId, 'contactId');
+    return parseLeadView(await this.getJson<unknown>(`/leads/${contactId}/view`));
+  }
+
   async getForm(formId: string): Promise<VotelForm> {
     assertUuid(formId, 'formId');
     return this.getJson<VotelForm>(`/forms/${formId}`);
@@ -160,14 +167,22 @@ export class VotelClient {
    * any non-2xx. A thrown VotelApiError with status 0 or >=500 means the
    * outcome is AMBIGUOUS — callers must settle it by reading the contact.
    */
-  async writeLeadCustomFields(contactId: string, customFields: Record<string, string>): Promise<number> {
+  async writeLeadCustomFields(contactId: string, customFields: Record<string, string>, validate?: { specs: FieldSpecs; policy?: WritePolicy }): Promise<number> {
     if (!this.writesEnabled) throw new VotelWriteBlockedError('writes are disabled');
     if (this.writeAllowlist && !this.writeAllowlist.has(contactId)) throw new VotelWriteBlockedError('contact not on the write allowlist');
     if (Object.keys(customFields).length === 0) throw new VotelWriteBlockedError('empty patch');
-    // Only custom_* keys may ever be sent: standard/identity fields and anything unexpected are refused at the wire boundary.
+    // Wire-boundary allowlist (defence in depth; the domain layer has already checked authorization):
+    //  - every key must be a custom_* key (standard/identity fields are never sent from the portal)
+    //  - every value must be a string
+    //  - when Votel's field_specs are supplied, key must exist, be non-readonly, of an enabled type, and the value must validate for that type.
     for (const [k, v] of Object.entries(customFields)) {
       if (!/^custom_[a-z0-9_]+$/.test(k)) throw new VotelWriteBlockedError(`field "${k.slice(0, 40)}" is not an allowed custom_* key`);
       if (typeof v !== 'string') throw new VotelWriteBlockedError('field values must be strings');
+    }
+    if (validate) {
+      const errs = validatePatch(validate.specs, customFields, validate.policy ?? writePolicyFromEnv());
+      const bad = Object.entries(errs);
+      if (bad.length) throw new VotelWriteBlockedError(`field validation: ${bad.map(([k, c]) => `${k.slice(0, 40)}=${c}`).join(', ')}`);
     }
     const req = buildLeadWrite(contactId, customFields);
     const res = await this.raw(req.method, req.path, req.body);

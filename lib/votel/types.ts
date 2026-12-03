@@ -104,4 +104,4 @@ export interface ImportedForm {
   writableContactFields: string[];
 }
 
-export type SyncStatus = 'pending' | 'in_flight' | 'synced' | 'failed' | 'unverified' | 'failed_permanent' | 'no_changes';
+export type SyncStatus = 'pending' | 'in_flight' | 'synced' | 'failed' | 'unverified' | 'failed_permanent' | 'no_changes' | 'conflict';

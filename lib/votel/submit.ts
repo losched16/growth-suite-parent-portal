@@ -7,7 +7,8 @@
 //                                `account_id` or unmapped field is an error, not ignored)
 //   4. per-block validation    — server-side, by the approved import's block types
 //   5. patch computation       — only approved-writable custom_* fields, only in-scope
-//                                student slots, only non-empty answers, only the family contact
+//                                student slots, only CHANGED answers (blank = clear only when a value was
+//                                shown and the field is optional), only the family contact
 //   6. idempotent persistence  — the submission lives in OUR database first; a Votel
 //                                outage can never lose a parent's answers
 //   7. sync (creator only)     — a duplicate retry returns the stored outcome and does
@@ -38,14 +39,34 @@ export interface SubmitInput {
   answers: Record<string, unknown>;
   /** Uploaded files keyed by Votel node id (file_upload nodes only). Untrusted. */
   files?: Record<string, UploadedFile[]>;
+  /**
+   * Values the browser was SHOWN (prefill), keyed by Votel node id. Untrusted; used only to
+   *  (a) tell "left alone" from "cleared on purpose" and skip unchanged fields, so a stale form never
+   *      re-asserts values it did not change, and
+   *  (b) pin the conflict baseline: if Votel's live value differs from what the parent saw, the sync
+   *      stops in `conflict` instead of overwriting a newer admin change.
+   * A tampered base can only affect the parent's own, already-writable family fields.
+   */
+  base?: Record<string, string>;
 }
 export interface SubmitResult { submissionId: string; created: boolean; syncStatus: SyncStatus; syncError: string | null }
 
 const IDEM_RE = /^[A-Za-z0-9_-]{16,64}$/;
 
-/** Pure: which contact fields would this submission write? Exported for tests. */
-export function computeWritableFields(ctx: AuthorizedContext, answers: Record<string, string>): Record<string, string> {
+/**
+ * Pure: which contact fields would this submission write? Exported for tests.
+ *
+ * Omitted vs cleared (the distinction the brief asks for):
+ *   - key not posted                         -> untouched
+ *   - posted, equals what the parent was shown -> untouched (never re-asserted)
+ *   - posted non-blank, differs               -> write the new value
+ *   - posted blank, parent was shown a value, field optional -> CLEAR (patch value '')
+ *   - posted blank, nothing was shown / field required       -> untouched (blank never clears by accident)
+ * Without `base` (legacy callers) blank is always untouched and non-blank always written.
+ */
+export function computeWritableFields(ctx: AuthorizedContext, answers: Record<string, string>, base?: Record<string, string>): Record<string, string> {
   const writable = new Set(ctx.form.writableContactFields);
+  const required = new Set(ctx.blocks.filter((b) => 'key' in b && (b as { required?: boolean }).required === true).map((b) => (b as { key: string }).key));
   const out: Record<string, string> = {};
   for (const [nodeId, value] of Object.entries(answers)) {
     const cf = ctx.mappings[nodeId];
@@ -53,8 +74,14 @@ export function computeWritableFields(ctx: AuthorizedContext, answers: Record<st
     if (classifyContactField(cf).kind === 'standard') continue; // v1: standard fields are never written
     if (!writable.has(cf)) continue;                      // not approved for writeback
     if (!fieldInScope(ctx, cf)) continue;                 // sibling / out-of-scope slot
-    if (value.trim() === '') continue;                    // blank never clears a contact value
-    out[cf] = value;
+    const shown = base ? (base[nodeId] ?? '').trim() : null;
+    const v = value.trim();
+    if (v === '') {
+      if (shown !== null && shown !== '' && !required.has(nodeId)) out[cf] = '';   // explicit clear
+      continue;
+    }
+    if (shown !== null && v === shown) continue;          // unchanged: do not re-assert
+    out[cf] = v;
   }
   return out;
 }
@@ -94,8 +121,14 @@ export async function submitVotelForm(input: SubmitInput, deps: SyncDeps): Promi
   }
   if (Object.keys(errors).length) throw new VotelSubmitError('validation', errors);
 
-  const fields = computeWritableFields(ctx, clean);
-  const patch: SyncPatch | null = Object.keys(fields).length ? { contactId: ctx.familyContactId, fields, before: {} } : null;
+  const base: Record<string, string> | undefined = input.base
+    ? Object.fromEntries(Object.entries(input.base).filter(([k, v]) => k in ctx.mappings && typeof v === 'string').map(([k, v]) => [k, v.slice(0, 4000)]))
+    : undefined;
+  const fields = computeWritableFields(ctx, clean, base);
+  // Conflict baseline = what the parent saw, per patched contact field (empty string = "was empty").
+  const before: Record<string, string | null> = {};
+  if (base) for (const [nodeId, cf] of Object.entries(ctx.mappings)) if (cf in fields) before[cf] = (base[nodeId] ?? '').trim();
+  const patch: SyncPatch | null = Object.keys(fields).length ? { contactId: ctx.familyContactId, fields, before } : null;
 
   const { submission, created } = await deps.subs.insertIdempotent({
     schoolId: ctx.schoolId, familyId: ctx.familyId, parentId: ctx.parentId,

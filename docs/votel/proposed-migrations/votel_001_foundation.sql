@@ -110,7 +110,7 @@ CREATE TABLE IF NOT EXISTS votel_submissions (
   answers         jsonb NOT NULL,
   patch           jsonb,
   sync_status     text NOT NULL DEFAULT 'pending'
-                  CHECK (sync_status IN ('pending','in_flight','synced','failed','unverified','failed_permanent','no_changes')),
+                  CHECK (sync_status IN ('pending','in_flight','synced','failed','unverified','failed_permanent','no_changes','conflict')),
   attempts        int  NOT NULL DEFAULT 0,
   next_attempt_at timestamptz,
   last_error      text,

@@ -16,7 +16,7 @@ import type { UploadedFile } from '@/lib/votel/files';
 export const dynamic = 'force-dynamic';
 export const maxDuration = 30;
 
-const RESERVED = new Set(['form_assignment_id', 'idempotency_key', 'student_id', 'form_definition_id']);
+const RESERVED = new Set(['form_assignment_id', 'idempotency_key', 'student_id', 'form_definition_id', 'votel_base']);
 
 export async function POST(request: Request) {
   if (!votelPortalEnabled()) return new NextResponse('Not found', { status: 404 });
@@ -42,9 +42,15 @@ export async function POST(request: Request) {
   const idempotencyKey = str('idempotency_key');
   if (!assignmentId || !idempotencyKey) return NextResponse.json({ error: 'bad_request' }, { status: 400 });
 
+  let base: Record<string, string> | undefined;
+  const rawBase = str('votel_base');
+  if (rawBase && rawBase.length <= 100_000) {
+    try { const j = JSON.parse(rawBase); if (j && typeof j === 'object' && !Array.isArray(j)) base = Object.fromEntries(Object.entries(j).filter(([, v]) => typeof v === 'string')) as Record<string, string>; } catch { /* ignore: no base = legacy semantics */ }
+  }
+
   try {
     const result = await submitVotelForm(
-      { claims, assignmentId, studentId: str('student_id'), idempotencyKey, answers, files },
+      { claims, assignmentId, studentId: str('student_id'), idempotencyKey, answers, files, base },
       { mapping: pgMappingRepo, subs: pgSubmissionRepo, votel: createServerVotelClient() },
     );
     return NextResponse.json({ ok: true, submission_id: result.submissionId, duplicate: !result.created, sync_status: result.syncStatus });

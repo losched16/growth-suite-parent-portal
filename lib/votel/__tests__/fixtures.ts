@@ -130,7 +130,8 @@ export class FakeSubs implements SubmissionRepo {
   rows = new Map<string, SubmissionRow>();
   private n = 0;
   clock: () => Date = () => new Date();
-  async insertIdempotent(r: NewSubmission) {
+  files: Array<{ fieldKey: string; originalFilename: string; sizeBytes: number }> = [];
+  async insertIdempotent(r: NewSubmission, files: Array<{ fieldKey: string; originalFilename: string; sizeBytes: number }> = []) {
     const key = `${r.parentId}|${r.assignmentId}|${r.studentId ?? '-'}|${r.idempotencyKey}`;
     for (const row of this.rows.values()) {
       if (`${row.parentId}|${row.assignmentId}|${row.studentId ?? '-'}|${row.idempotencyKey}` === key) return { submission: structuredClone(row), created: false };
@@ -138,6 +139,7 @@ export class FakeSubs implements SubmissionRepo {
     const t = this.clock();
     const row: SubmissionRow = { ...structuredClone(r), id: `sub-${++this.n}`, attempts: 0, nextAttemptAt: null, lastError: null, verifiedAt: null, createdAt: t, updatedAt: t };
     this.rows.set(row.id, row);
+    for (const f of files) this.files.push({ fieldKey: f.fieldKey, originalFilename: f.originalFilename, sizeBytes: f.sizeBytes });
     return { submission: structuredClone(row), created: true };
   }
   async get(id: string) { const r = this.rows.get(id); return r ? structuredClone(r) : null; }

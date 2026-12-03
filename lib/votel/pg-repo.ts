@@ -7,9 +7,9 @@
 //
 // Kept out of the pure modules because it imports the app's db + family-scope layers.
 
-import { query } from '@/lib/db';
+import { query, withTransaction } from '@/lib/db';
 import { parentMayAccessStudent as legacyParentMayAccessStudent } from '@/lib/family-scope';
-import type { MappingRepo, NewSubmission, SubmissionRepo, SubmissionRow } from './repo.ts';
+import type { FileRepo, MappingRepo, NewSubmission, SubmissionRepo, SubmissionRow } from './repo.ts';
 import type { FormAssignment, ImportedForm, ParentContactMap, StudentRef, SyncStatus } from './types.ts';
 
 const NIL = '00000000-0000-0000-0000-000000000000';
@@ -102,21 +102,32 @@ const toSub = (r: DbSub): SubmissionRow => ({
 });
 
 export const pgSubmissionRepo: SubmissionRepo = {
-  async insertIdempotent(n: NewSubmission) {
-    const ins = await query<DbSub>(
-      `INSERT INTO votel_submissions
-         (school_id, family_id, parent_id, student_id, assignment_id, votel_form_id, form_version, idempotency_key, answers, patch, sync_status)
-       VALUES ($1,$2,$3,$4,$5,$6,$7,$8,$9::jsonb,$10::jsonb,$11)
-       ON CONFLICT (parent_id, assignment_id, (COALESCE(student_id, '${NIL}'::uuid)), idempotency_key) DO NOTHING
-       RETURNING ${COLS}`,
-      [n.schoolId, n.familyId, n.parentId, n.studentId, n.assignmentId, n.votelFormId, n.formVersion, n.idempotencyKey,
-        JSON.stringify(n.answers), n.patch ? JSON.stringify(n.patch) : null, n.syncStatus]);
-    if (ins.rows[0]) return { submission: toSub(ins.rows[0]), created: true };
-    const ex = await query<DbSub>(
-      `SELECT ${COLS} FROM votel_submissions
-        WHERE parent_id = $1 AND assignment_id = $2 AND COALESCE(student_id, '${NIL}'::uuid) = COALESCE($3::uuid, '${NIL}'::uuid) AND idempotency_key = $4`,
-      [n.parentId, n.assignmentId, n.studentId, n.idempotencyKey]);
-    return { submission: toSub(ex.rows[0]), created: false };
+  async insertIdempotent(n: NewSubmission, files = []) {
+    // Submission row + its files commit together (or not at all) when files are present.
+    const run = async (qf: typeof query) => {
+      const ins = await qf<DbSub>(
+        `INSERT INTO votel_submissions
+           (school_id, family_id, parent_id, student_id, assignment_id, votel_form_id, form_version, idempotency_key, answers, patch, sync_status)
+         VALUES ($1,$2,$3,$4,$5,$6,$7,$8,$9::jsonb,$10::jsonb,$11)
+         ON CONFLICT (parent_id, assignment_id, (COALESCE(student_id, '${NIL}'::uuid)), idempotency_key) DO NOTHING
+         RETURNING ${COLS}`,
+        [n.schoolId, n.familyId, n.parentId, n.studentId, n.assignmentId, n.votelFormId, n.formVersion, n.idempotencyKey,
+          JSON.stringify(n.answers), n.patch ? JSON.stringify(n.patch) : null, n.syncStatus]);
+      if (ins.rows[0]) {
+        for (const f of files) {
+          await qf(`INSERT INTO votel_submission_files (submission_id, school_id, field_key, original_filename, mime_type, size_bytes, sha256, contents, uploaded_by_parent_id)
+                    VALUES ($1,$2,$3,$4,$5,$6,$7,$8,$9)`,
+            [ins.rows[0].id, n.schoolId, f.fieldKey, f.originalFilename, f.mimeType, f.sizeBytes, f.sha256, Buffer.from(f.bytes), n.parentId]);
+        }
+        return { submission: toSub(ins.rows[0]), created: true };
+      }
+      const ex = await qf<DbSub>(
+        `SELECT ${COLS} FROM votel_submissions
+          WHERE parent_id = $1 AND assignment_id = $2 AND COALESCE(student_id, '${NIL}'::uuid) = COALESCE($3::uuid, '${NIL}'::uuid) AND idempotency_key = $4`,
+        [n.parentId, n.assignmentId, n.studentId, n.idempotencyKey]);
+      return { submission: toSub(ex.rows[0]), created: false };
+    };
+    return files.length > 0 ? withTransaction(run) : run(query);
   },
 
   async get(id) {
@@ -146,5 +157,26 @@ export const pgSubmissionRepo: SubmissionRepo = {
            OR (sync_status = 'in_flight' AND updated_at < $2)
         ORDER BY created_at ASC LIMIT $3`, [now, staleBefore, limit]);
     return rows.map(toSub);
+  },
+};
+
+// ---------------------------------------------------------------------------
+// Uploaded-file access. Authorization is entirely server-side and joined through the submission:
+// school + family must match the session, and a student-restricted parent only sees files for students they may access.
+export const pgFileRepo: FileRepo = {
+  async listForSubmission(submissionId, schoolId) {
+    const { rows } = await query<{ id: string; field_key: string; original_filename: string; mime_type: string; size_bytes: number; sha256: string; uploaded_at: Date }>(
+      `SELECT id, field_key, original_filename, mime_type, size_bytes, sha256, uploaded_at FROM votel_submission_files WHERE submission_id = $1 AND school_id = $2 ORDER BY uploaded_at, id`, [submissionId, schoolId]);
+    return rows.map((r) => ({ id: r.id, fieldKey: r.field_key, originalFilename: r.original_filename, mimeType: r.mime_type, sizeBytes: r.size_bytes, sha256: r.sha256, uploadedAt: r.uploaded_at }));
+  },
+  async getForParent(fileId, claims) {
+    const { rows } = await query<{ original_filename: string; mime_type: string; contents: Buffer; student_id: string | null }>(
+      `SELECT f.original_filename, f.mime_type, f.contents, s.student_id
+         FROM votel_submission_files f JOIN votel_submissions s ON s.id = f.submission_id
+        WHERE f.id = $1 AND s.school_id = $2 AND s.family_id = $3`, [fileId, claims.school_id, claims.family_id]);
+    const r = rows[0];
+    if (!r) return null;
+    if (r.student_id && !(await legacyParentMayAccessStudent(claims.parent_id, r.student_id))) return null;
+    return { originalFilename: r.original_filename, mimeType: r.mime_type, bytes: new Uint8Array(r.contents) };
   },
 };

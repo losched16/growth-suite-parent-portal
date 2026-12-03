@@ -123,3 +123,20 @@ CREATE UNIQUE INDEX IF NOT EXISTS uq_votel_submissions_idem
   ON votel_submissions (parent_id, assignment_id, COALESCE(student_id, '00000000-0000-0000-0000-000000000000'::uuid), idempotency_key);
 CREATE INDEX IF NOT EXISTS idx_votel_submissions_due ON votel_submissions (next_attempt_at) WHERE sync_status IN ('pending','failed');
 CREATE INDEX IF NOT EXISTS idx_votel_submissions_status ON votel_submissions (school_id, sync_status);
+
+-- 8. Files uploaded through imported Votel forms. Stored in OUR database only (bytea, like parent_uploads);
+-- never sent to Votel. Access is always joined through votel_submissions (school + family) — see pg-repo.ts.
+CREATE TABLE IF NOT EXISTS votel_submission_files (
+  id                    uuid PRIMARY KEY DEFAULT gen_random_uuid(),
+  submission_id         uuid NOT NULL REFERENCES votel_submissions(id) ON DELETE CASCADE,
+  school_id             uuid NOT NULL REFERENCES schools(id) ON DELETE CASCADE,
+  field_key             text NOT NULL,
+  original_filename     text NOT NULL,
+  mime_type             text NOT NULL,
+  size_bytes            integer NOT NULL CHECK (size_bytes > 0 AND size_bytes <= 10485760),
+  sha256                text NOT NULL,
+  contents              bytea NOT NULL,
+  uploaded_by_parent_id uuid REFERENCES parents(id) DEFERRABLE INITIALLY DEFERRED,
+  uploaded_at           timestamptz NOT NULL DEFAULT now()
+);
+CREATE INDEX IF NOT EXISTS idx_votel_sub_files_sub ON votel_submission_files (submission_id);

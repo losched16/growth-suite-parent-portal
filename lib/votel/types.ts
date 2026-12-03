@@ -20,6 +20,8 @@ export interface VotelNode {
   selectOptions?: { options?: Array<{ label: string; value: string }> };
   consentText?: string;
   buttonOptions?: { text?: string; action?: string };
+  fileOptions?: { accept?: string[]; maxSize?: number; maxFiles?: number; multiple?: boolean };
+  paymentOptions?: Record<string, unknown>;
   statementOptions?: { buttonText?: string; showButton?: boolean };
   sectionOptions?: { title?: string; collapsible?: boolean };
   [extra: string]: unknown;

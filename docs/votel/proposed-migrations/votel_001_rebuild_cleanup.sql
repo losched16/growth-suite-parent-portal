@@ -2,6 +2,7 @@
 -- families/parents/students and before COMMIT (same slot as the existing requireFks cleanup).
 -- Removes Votel rows whose anchor genuinely left the CRM, so the deferred FKs pass at COMMIT.
 -- Order matters: children first. $1 = school id.
+DELETE FROM votel_submission_files f WHERE f.school_id = $1 AND f.uploaded_by_parent_id IS NOT NULL AND NOT EXISTS (SELECT 1 FROM parents p WHERE p.id = f.uploaded_by_parent_id);
 DELETE FROM votel_submissions s WHERE s.school_id = $1 AND (
   NOT EXISTS (SELECT 1 FROM families f WHERE f.id = s.family_id) OR
   NOT EXISTS (SELECT 1 FROM parents  p WHERE p.id = s.parent_id) OR

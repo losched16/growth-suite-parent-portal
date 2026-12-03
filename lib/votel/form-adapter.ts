@@ -93,6 +93,18 @@ export function schemaHash(nodes: ReadonlyArray<VotelNode>): string {
   return createHash('sha256').update(JSON.stringify(canon(nodes))).digest('hex');
 }
 
+/** Every node property the adapter understands. Anything else is REJECTED, never dropped. */
+const KNOWN_NODE_KEYS = new Set([
+  'id', 'type', 'label', 'style', 'placeholder', 'contactField', 'required', 'description',
+  'selectOptions', 'buttonOptions', 'statementOptions', 'consentText', 'fileOptions', 'sectionOptions', 'paymentOptions',
+  'callerId',          // Votel's internal automation key: carries no portal behaviour (recorded as info)
+  'position',          // documented but absent in practice
+]);
+/** Property names that would change what a parent sees or what is accepted — named so the message is explicit. */
+const BEHAVIOUR_KEYS = new Set(['validation', 'validations', 'rules', 'conditions', 'condition', 'logic', 'visibleIf', 'showIf', 'hideIf', 'hidden', 'visible', 'defaultValue', 'default', 'min', 'max', 'minLength', 'maxLength', 'pattern', 'regex', 'calculation', 'formula', 'dependsOn', 'branching', 'skipLogic']);
+const KNOWN_SELECT_KEYS = new Set(['options']);
+const KNOWN_FILE_KEYS = new Set(['accept', 'maxSize', 'maxFiles', 'multiple']);
+
 const TEXT_TYPES: Record<string, 'text' | 'email' | 'tel'> = {
   first_name: 'text', last_name: 'text', text: 'text', email: 'email', phone: 'tel',
 };
@@ -121,6 +133,20 @@ export function adaptVotelForm(form: VotelForm): AdaptResult {
     }
     if (seenIds.has(n.id)) { push(n.id, 'error', 'duplicate_node_id', `duplicate node id ${n.id}`); continue; }
     seenIds.add(n.id);
+    // ---- never silently drop a property that could carry behaviour ----
+    const extraKeys = Object.keys(n).filter((k) => !KNOWN_NODE_KEYS.has(k));
+    if (extraKeys.length) {
+      for (const k of extraKeys) push(n.id, 'error', BEHAVIOUR_KEYS.has(k) ? 'node_behaviour_unsupported' : 'node_property_unknown',
+        `${n.type}: property "${k}" is not supported and would be silently ignored (${BEHAVIOUR_KEYS.has(k) ? 'validation / conditional / default rule' : 'unknown property'})`);
+      continue;
+    }
+    const so = n.selectOptions as Record<string, unknown> | undefined;
+    const extraSel = so ? Object.keys(so).filter((k) => !KNOWN_SELECT_KEYS.has(k)) : [];
+    if (extraSel.length) { push(n.id, 'error', 'node_property_unknown', `selectOptions: "${extraSel.join(',')}" is not supported`); continue; }
+    const fo = n.fileOptions as Record<string, unknown> | undefined;
+    const extraFile = fo ? Object.keys(fo).filter((k) => !KNOWN_FILE_KEYS.has(k)) : [];
+    if (extraFile.length) { push(n.id, 'error', 'node_property_unknown', `fileOptions: "${extraFile.join(',')}" is not supported`); continue; }
+    if (n.callerId !== undefined) push(n.id, 'info', 'caller_id_ignored', 'callerId is a Votel automation key; it has no portal behaviour');
     const label = (n.label ?? '').trim();
     const cf = typeof n.contactField === 'string' && n.contactField ? n.contactField : null;
     const width = n.style?.width === 'half' ? 'half' : n.style?.width === 'third' ? 'third' : 'full';
@@ -141,9 +167,14 @@ export function adaptVotelForm(form: VotelForm): AdaptResult {
     }
 
     // ---- unsupported in v1 (explicit, reported) ----
-    if (n.type === 'file_upload') { push(n.id, 'error', 'type_unsupported', 'file_upload: Votel upload API is not integrated (v1)'); continue; }
     if (n.type === 'payment') { push(n.id, 'error', 'type_unsupported', 'payment: billing is out of scope'); continue; }
-    if (n.type === 'full_name') { push(n.id, 'error', 'type_unsupported', 'full_name splits into first+last; map two fields instead'); continue; }
+    // full_name: supported only when the mapping is unambiguous (unmapped, or a custom_* text field).
+    // Mapped to the contact's own identity `full_name` it is ambiguous (the observed forms label it "Child's full name"
+    // yet map it to the PARENT contact's derived name), so it is rejected with an actionable message.
+    if (n.type === 'full_name' && cf && !classifyContactField(cf).kind.startsWith('custom') && classifyContactField(cf).kind !== 'student_slot') {
+      push(n.id, 'error', 'full_name_mapping_ambiguous', `full_name is mapped to identity field "${cf}": prefilling/writing a person's name over the contact's own name is ambiguous. Unmap it or map it to a custom_* field in Votel.`);
+      continue;
+    }
 
     // ---- contact mapping validation ----
     if (cf) {
@@ -155,7 +186,21 @@ export function adaptVotelForm(form: VotelForm): AdaptResult {
     }
 
     let block: AdaptedBlock | null = null;
-    if (n.type in TEXT_TYPES) {
+    if (n.type === 'file_upload') {
+      // Portal-side storage only (existing parent upload model). The file is NEVER sent to Votel and NEVER written to the
+      // mapped contact field, so the mapping is deliberately not recorded in `mappings`.
+      const f = n.fileOptions ?? {};
+      const maxMb = typeof f.maxSize === 'number' && f.maxSize > 0 ? Math.min(f.maxSize, 10) : 10;
+      if (typeof f.maxSize === 'number' && f.maxSize > 10) push(n.id, 'warning', 'file_size_capped', `maxSize ${f.maxSize} MB exceeds the portal cap; capped at 10 MB`);
+      const multiple = f.multiple === true || (typeof f.maxFiles === 'number' && f.maxFiles > 1);
+      if (f.multiple === false && typeof f.maxFiles === 'number' && f.maxFiles > 1) push(n.id, 'warning', 'file_options_inconsistent', `multiple=false but maxFiles=${f.maxFiles}; treated as multiple (up to ${f.maxFiles})`);
+      push(n.id, 'warning', 'file_stored_in_portal_only', `uploads are stored in the portal database${cf ? ` and are NOT written to contact field ${cf}` : ''}; Votel has no verified file API`);
+      blocks.push({ ...base, type: 'file_upload', accept: Array.isArray(f.accept) ? f.accept.join(',') : undefined, multiple, max_size_mb: maxMb, max_files: typeof f.maxFiles === 'number' ? f.maxFiles : multiple ? 5 : 1 } as AdaptedBlock);
+      continue;
+    }
+    if (n.type === 'full_name') {
+      block = { ...base, type: 'text', placeholder: n.placeholder };
+    } else if (n.type in TEXT_TYPES) {
       block = { ...base, type: TEXT_TYPES[n.type], placeholder: n.placeholder };
     } else if (n.type === 'textarea') {
       block = { ...base, type: 'textarea', placeholder: n.placeholder };
@@ -240,6 +285,13 @@ export type AnswerResult = { ok: true; value: string } | { ok: false; error: str
 const EMAIL_RE = /^[^\s@]{1,64}@[^\s@]{1,255}\.[^\s@]{2,}$/;
 const PHONE_RE = /^[+()\-.\s\d]{7,25}$/;
 const DATE_RE = /^\d{4}-\d{2}-\d{2}$/;
+/** Real calendar date? Date.parse alone is not enough: V8 rolls 2019-02-30 over to March 2. */
+export function isRealDate(s: string): boolean {
+  if (!DATE_RE.test(s)) return false;
+  const [y, m, d] = s.split('-').map(Number);
+  const dt = new Date(Date.UTC(y, m - 1, d));
+  return dt.getUTCFullYear() === y && dt.getUTCMonth() === m - 1 && dt.getUTCDate() === d;
+}
 
 export function validateAnswer(block: AdaptedBlock, raw: unknown): AnswerResult {
   if (!('key' in block)) return { ok: false, error: 'display block takes no answer' };
@@ -251,7 +303,7 @@ export function validateAnswer(block: AdaptedBlock, raw: unknown): AnswerResult 
     case 'textarea': return s.length <= 4000 ? { ok: true, value: s } : { ok: false, error: 'too long' };
     case 'email': return EMAIL_RE.test(s) ? { ok: true, value: s } : { ok: false, error: 'invalid email' };
     case 'tel': return PHONE_RE.test(s) ? { ok: true, value: s } : { ok: false, error: 'invalid phone' };
-    case 'date': return DATE_RE.test(s) && !Number.isNaN(Date.parse(s)) ? { ok: true, value: s } : { ok: false, error: 'invalid date' };
+    case 'date': return isRealDate(s) ? { ok: true, value: s } : { ok: false, error: 'invalid date' };
     case 'select': return block.options.some((o) => o.value === s) ? { ok: true, value: s } : { ok: false, error: 'not an allowed option' };
     case 'multi_checkbox': {
       const vals = s.split(',').map((x) => x.trim()).filter(Boolean);

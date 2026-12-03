@@ -24,7 +24,9 @@ test('standard contact fields are prefill-only and locked; custom fields are edi
 test('unsupported elements are REJECTED with a reason, never dropped', () => {
   const badForm = sandboxForm({ nodes: [
     ...NODES,
-    { id: 'x_file', type: 'file_upload', label: 'Upload' },
+    { id: 'x_beh', type: 'text', label: 'Has rule', validation: { pattern: '^[A-Z]+$' } },
+    { id: 'x_cond', type: 'text', label: 'Conditional', visibleIf: { field: 'x', equals: 'y' } },
+    { id: 'x_unk', type: 'text', label: 'Odd', fancyNewProp: 1 },
     { id: 'x_pay', type: 'payment', label: 'Pay' },
     { id: 'x_full', type: 'full_name', label: 'Full', contactField: 'full_name' },
     { id: 'x_weird', type: 'hologram', label: '?' },
@@ -36,9 +38,11 @@ test('unsupported elements are REJECTED with a reason, never dropped', () => {
   const bad = adaptVotelForm(badForm);
   assert.equal(bad.report.ok, false);
   const codes = new Map(bad.report.issues.filter((i) => i.nodeId).map((i) => [i.nodeId, i.code]));
-  assert.equal(codes.get('x_file'), 'type_unsupported');
+  assert.equal(codes.get('x_beh'), 'node_behaviour_unsupported');
+  assert.equal(codes.get('x_cond'), 'node_behaviour_unsupported');
+  assert.equal(codes.get('x_unk'), 'node_property_unknown');
   assert.equal(codes.get('x_pay'), 'type_unsupported');
-  assert.equal(codes.get('x_full'), 'type_unsupported');
+  assert.equal(codes.get('x_full'), 'full_name_mapping_ambiguous');
   assert.equal(codes.get('x_weird'), 'type_unsupported');
   assert.equal(codes.get('x_company'), 'contact_field_unsupported');
   assert.equal(codes.get('x_dup'), 'contact_field_duplicate');

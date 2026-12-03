@@ -14,6 +14,7 @@
 //                                not touch Votel
 
 import { classifyContactField, validateAnswer } from './form-adapter.ts';
+import { validateUploads, type UploadedFile, type ValidFile } from './files.ts';
 import { authorizeVotelRequest, fieldInScope, type AuthorizedContext, type SessionClaims } from './authz.ts';
 import { syncSubmission, type SyncDeps } from './sync.ts';
 import type { SyncPatch } from './repo.ts';
@@ -35,6 +36,8 @@ export interface SubmitInput {
   idempotencyKey: string;
   /** Raw browser answers keyed by Votel node id. Untrusted. */
   answers: Record<string, unknown>;
+  /** Uploaded files keyed by Votel node id (file_upload nodes only). Untrusted. */
+  files?: Record<string, UploadedFile[]>;
 }
 export interface SubmitResult { submissionId: string; created: boolean; syncStatus: SyncStatus; syncError: string | null }
 
@@ -65,12 +68,21 @@ export async function submitVotelForm(input: SubmitInput, deps: SyncDeps): Promi
   for (const b of ctx.blocks) if ('key' in b) blockByKey.set(b.key, b);
 
   const unknown: Record<string, string> = {};
-  for (const k of Object.keys(input.answers)) if (!blockByKey.has(k)) unknown[k] = 'not a field on this form';
+  for (const k of Object.keys(input.answers)) if (!blockByKey.has(k) || blockByKey.get(k)!.type === 'file_upload') unknown[k] = 'not a field on this form';
+  for (const k of Object.keys(input.files ?? {})) if (blockByKey.get(k)?.type !== 'file_upload') unknown[k] = 'not a file field on this form';
   if (Object.keys(unknown).length) throw new VotelSubmitError('unknown_field', unknown);
 
   const clean: Record<string, string> = {};
   const errors: Record<string, string> = {};
+  const validFiles: Array<ValidFile & { fieldKey: string }> = [];
   for (const [key, block] of blockByKey) {
+    if (block.type === 'file_upload') {
+      const fb = block as unknown as { label: string; required?: boolean; accept?: string; max_size_mb?: number; max_files?: number };
+      const r = validateUploads({ label: fb.label, required: fb.required === true, accept: fb.accept, max_size_mb: fb.max_size_mb ?? 10, max_files: fb.max_files ?? 1 }, input.files?.[key] ?? []);
+      if (!r.ok) errors[key] = r.error;
+      else if (r.files.length) { for (const f of r.files) validFiles.push({ ...f, fieldKey: key }); clean[key] = `${r.files.length} file(s): ${r.files.map((f) => f.originalFilename).join(', ')}`.slice(0, 500); }
+      continue;
+    }
     if (block.readOnly) { continue; }                   // locked prefill fields are not accepted back
     const r = validateAnswer(block, input.answers[key]);
     if (r.ok) { if (r.value !== '' || key in input.answers) clean[key] = r.value; } else errors[key] = r.error;
@@ -91,7 +103,7 @@ export async function submitVotelForm(input: SubmitInput, deps: SyncDeps): Promi
     votelFormId: ctx.form.votelFormId, formVersion: ctx.form.version,
     idempotencyKey: input.idempotencyKey, answers: clean, patch,
     syncStatus: patch ? 'pending' : 'no_changes',
-  });
+  }, validFiles);
 
   if (!created) {
     // Duplicate retry: report what is stored, perform no side effects.

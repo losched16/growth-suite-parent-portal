@@ -10,6 +10,7 @@ import crypto from 'node:crypto';
 import pg from 'pg';
 import { hashPassword, verifyPassword } from '../../../auth/password.ts';
 import { ID, NODES, WRITABLE, FakeVotel, lead } from '../fixtures.ts';
+import type { VotelNode } from '../../types.ts';
 import { syncSubmission, reconcileDue, type SyncDeps } from '../../sync.ts';
 import { submitVotelForm, VotelSubmitError } from '../../submit.ts';
 import { VotelAuthzError } from '../../authz.ts';
@@ -85,7 +86,7 @@ T('migration applies cleanly, twice (idempotent), and leaves every pre-existing 
   await q.query(MIGRATION); await q.query(MIGRATION);
   assert.deepEqual(await sums(), baselineSums);
   const t = (await sql(`SELECT table_name FROM information_schema.tables WHERE table_name LIKE 'votel_%' ORDER BY 1`)).map((r) => r.table_name);
-  assert.deepEqual(t, ['votel_form_assignments', 'votel_form_imports', 'votel_forms', 'votel_parent_contacts', 'votel_school_accounts', 'votel_student_slots', 'votel_submissions']);
+  assert.deepEqual(t, ['votel_form_assignments', 'votel_form_imports', 'votel_forms', 'votel_parent_contacts', 'votel_school_accounts', 'votel_student_slots', 'votel_submission_files', 'votel_submissions']);
   const cols = (await sql(`SELECT column_name FROM information_schema.columns WHERE table_name='parents' ORDER BY 1`)).map((r) => r.column_name);
   assert.ok(!cols.some((c) => c.includes('votel')), 'parents table must not gain columns');
 });
@@ -165,7 +166,7 @@ T('assignments: lookup is exact and carries scope', async () => {
 });
 
 // ============================== submissions ==============================
-const wipe = () => q.query('TRUNCATE votel_submissions');
+const wipe = () => q.query('TRUNCATE votel_submissions CASCADE');
 
 T('submission: end-to-end persist → sync → verified (real DB, mocked Votel)', async () => {
   await wipe(); const v = world(); const deps = mk({ votel: v });
@@ -325,6 +326,68 @@ T('tamper: browser-supplied contact/account ids and unmapped keys are rejected b
   assert.equal((await sql(`SELECT count(*)::int n FROM votel_submissions`))[0].n, 1);
 });
 
+// ============================== files (synthetic) ==============================
+const pdfBytes = (n = 200, tag = 0) => { const b = new Uint8Array(n); b.set([0x25, 0x50, 0x44, 0x46]); b[10] = tag; return b; };
+const FILE_NODES: VotelNode[] = [...NODES.filter((n) => n.type !== 'button'), { id: 'n_up', type: 'file_upload', label: 'Physician form', fileOptions: { accept: ['application/pdf'], maxSize: 2, maxFiles: 2, multiple: true } }, NODES.find((n) => n.type === 'button')!];
+const ASG_FILES = 'e0000000-0000-4000-8000-0000000000e1', ASG_FILES_B = 'e0000000-0000-4000-8000-0000000000e2';
+T('files: seed a v1.4 form with a file_upload node + assignments', async () => {
+  await q.query(`INSERT INTO votel_form_imports (school_id,votel_form_id,version,schema_hash,status,nodes,compat_report,writable_contact_fields,approved_at) VALUES ($1,$2,'1.4','h-1.4','approved',$3::jsonb,'{"ok":true,"issues":[]}'::jsonb,$4,now())`, [ID.school, ID.formId, JSON.stringify(FILE_NODES), WRITABLE]);
+  for (const [id, fam, stu] of [[ASG_FILES, ID.famA, ID.stuA1], [ASG_FILES_B, ID.famB, ID.stuB1]]) await q.query(`INSERT INTO votel_form_assignments (id,school_id,votel_form_id,version,status,family_id,student_id,academic_year) VALUES ($1,$2,$3,'1.4','published',$4,$5,'2026-27')`, [id, ID.school, ID.formId, fam, stu]);
+});
+const filesRepo = () => import('../../pg-repo.ts').then((m) => m.pgFileRepo);
+T('files: stored with the submission in ONE transaction; bytes round-trip; metadata + sha256 recorded', async () => {
+  await wipe(); const v = world(); const deps = mk({ votel: v });
+  const bytes = pdfBytes(300, 7);
+  const r = await submitVotelForm({ claims: cA, assignmentId: ASG_FILES, studentId: ID.stuA1, idempotencyKey: idem(), answers: goodAnswers(), files: { n_up: [{ name: '../phys form.pdf', type: 'application/pdf', bytes }] } }, deps);
+  assert.equal(r.syncStatus, 'synced');
+  const [f] = await sql(`SELECT * FROM votel_submission_files`);
+  assert.equal(f.submission_id, r.submissionId); assert.equal(f.school_id, ID.school); assert.equal(f.field_key, 'n_up');
+  assert.equal(f.original_filename, 'phys form.pdf'); assert.equal(f.size_bytes, 300); assert.equal(f.uploaded_by_parent_id, ID.parentA);
+  assert.equal(crypto.createHash('sha256').update(Buffer.from(bytes)).digest('hex'), f.sha256); assert.deepEqual(new Uint8Array(f.contents), bytes);
+  assert.deepEqual((await (await filesRepo()).listForSubmission(r.submissionId, ID.school)).map((m) => m.originalFilename), ['phys form.pdf']);
+  assert.equal((await (await filesRepo()).listForSubmission(r.submissionId, ID.otherSchool)).length, 0, 'other school sees nothing');
+});
+T('files: duplicate retry and 8 concurrent submits store the file exactly once', async () => {
+  await wipe(); const v = world(); const deps = mk({ votel: v }); const key = idem();
+  const mkReq = () => submitVotelForm({ claims: cA, assignmentId: ASG_FILES, studentId: ID.stuA1, idempotencyKey: key, answers: goodAnswers(), files: { n_up: [{ name: 'a.pdf', type: 'application/pdf', bytes: pdfBytes() }] } }, deps);
+  await Promise.all(Array.from({ length: 8 }, mkReq)); await mkReq();
+  assert.equal((await sql(`SELECT count(*)::int n FROM votel_submission_files`))[0].n, 1);
+  assert.equal((await sql(`SELECT count(*)::int n FROM votel_submissions`))[0].n, 1);
+});
+T('files: atomicity — if a file row cannot be stored, the submission row is rolled back too', async () => {
+  await wipe(); const v = world(); const deps = mk({ votel: v });
+  // size_bytes CHECK (<= 10 MiB) is the DB's own backstop; bypass the app validator by calling the repo directly
+  const huge = new Uint8Array(10 * 1048576 + 1);
+  await assert.rejects(repo.pgSubmissionRepo.insertIdempotent({ schoolId: ID.school, familyId: ID.famA, parentId: ID.parentA, studentId: ID.stuA1, assignmentId: ASG_FILES, votelFormId: ID.formId, formVersion: '1.4', idempotencyKey: idem(), answers: {}, patch: null, syncStatus: 'no_changes' }, [{ fieldKey: 'n_up', originalFilename: 'h.pdf', mimeType: 'application/pdf', sizeBytes: huge.byteLength, sha256: 'x', bytes: huge }]), /check constraint/);
+  assert.equal((await sql(`SELECT count(*)::int n FROM votel_submissions`))[0].n, 0, 'no orphan submission'); void deps; void v;
+});
+T('files: invalid uploads (spoofed type, oversize vs block cap, too many) are rejected before anything is stored', async () => {
+  await wipe(); const v = world(); const deps = mk({ votel: v });
+  const go = (files: Record<string, { name: string; type: string; bytes: Uint8Array }[]>) => submitVotelForm({ claims: cA, assignmentId: ASG_FILES, studentId: ID.stuA1, idempotencyKey: idem(), answers: goodAnswers(), files }, deps);
+  await assert.rejects(go({ n_up: [{ name: 'a.pdf', type: 'application/pdf', bytes: new TextEncoder().encode('<html>') }] }), VotelSubmitError);
+  await assert.rejects(go({ n_up: [{ name: 'a.pdf', type: 'application/pdf', bytes: pdfBytes(3 * 1048576) }] }), VotelSubmitError);
+  await assert.rejects(go({ n_up: [1, 2, 3].map((i) => ({ name: `${i}.pdf`, type: 'application/pdf', bytes: pdfBytes(100, i) })) }), VotelSubmitError);
+  assert.equal((await sql(`SELECT count(*)::int n FROM votel_submission_files`))[0].n, 0); assert.equal((await sql(`SELECT count(*)::int n FROM votel_submissions`))[0].n, 0); assert.equal(v.writes.length, 0);
+});
+T('files: access control — owner family only; other family, other school, restricted co-parent and forged claims get nothing', async () => {
+  await wipe(); const v = world(); const deps = mk({ votel: v }); const fr = await filesRepo();
+  const rA = await submitVotelForm({ claims: cA, assignmentId: ASG_FILES, studentId: ID.stuA1, idempotencyKey: idem(), answers: goodAnswers(), files: { n_up: [{ name: 'a.pdf', type: 'application/pdf', bytes: pdfBytes(120, 1) }] } }, deps);
+  const rB = await submitVotelForm({ claims: cB, assignmentId: ASG_FILES_B, studentId: ID.stuB1, idempotencyKey: idem(), answers: goodAnswers(), files: { n_up: [{ name: 'b.pdf', type: 'application/pdf', bytes: pdfBytes(130, 2) }] } }, deps);
+  const idOf = async (sub: string) => (await sql(`SELECT id FROM votel_submission_files WHERE submission_id=$1`, [sub]))[0].id as string;
+  const fA = await idOf(rA.submissionId), fB = await idOf(rB.submissionId);
+  assert.equal((await fr.getForParent(fA, cA))!.originalFilename, 'a.pdf', 'owner');
+  assert.equal((await fr.getForParent(fA, cA2))!.originalFilename, 'a.pdf', 'co-parent allowed for student A1 (her assigned child)');
+  assert.equal(await fr.getForParent(fA, cB), null, 'other family');
+  assert.equal(await fr.getForParent(fB, cA), null, 'other family (reverse)');
+  assert.equal(await fr.getForParent(fA, cC), null, 'other school');
+  assert.equal(await fr.getForParent('e0000000-0000-4000-8000-0000000000ee', cA), null, 'unknown id');
+  // restricted co-parent (only A1) must NOT get a file attached to sibling A2
+  await q.query(`INSERT INTO votel_form_assignments (id,school_id,votel_form_id,version,status,family_id,student_id,academic_year) VALUES ('e0000000-0000-4000-8000-0000000000e3',$1,$2,'1.4','published',$3,$4,'2026-27')`, [ID.school, ID.formId, ID.famA, ID.stuA2]);
+  const rA2 = await submitVotelForm({ claims: cA, assignmentId: 'e0000000-0000-4000-8000-0000000000e3', studentId: ID.stuA2, idempotencyKey: idem(), answers: { n_s2a: 'x' }, files: { n_up: [{ name: 'sib.pdf', type: 'application/pdf', bytes: pdfBytes(140, 3) }] } }, deps);
+  const fSib = await idOf(rA2.submissionId);
+  assert.equal((await fr.getForParent(fSib, cA))!.originalFilename, 'sib.pdf'); assert.equal(await fr.getForParent(fSib, cA2), null, 'restricted co-parent cannot read sibling file');
+});
+
 // ============================== preservation / rebuild / rollback ==============================
 T('login preservation after migration: same parent UUIDs, scrypt hashes verify, sessions + branding intact', async () => {
   const rows = await sql(`SELECT id,password_hash FROM parents ORDER BY email`);
@@ -368,7 +431,7 @@ T('CRM-sync rebuild: a family that genuinely LEAVES the CRM blocks COMMIT until 
   assert.equal((await sql(`SELECT count(*)::int n FROM families WHERE id=$1`, [ID.famB]))[0].n, 1, 'failed commit rolled everything back');
   await q.query('BEGIN'); await drop();
   const cleanup = CLEANUP.split(/;\s*\n/).map((s) => s.replace(/^--.*$/gm, '').trim()).filter(Boolean);
-  assert.equal(cleanup.length, 4, 'cleanup file has exactly the four documented statements');
+  assert.equal(cleanup.length, 5, 'cleanup file has exactly the five documented statements');
   for (const stmt of cleanup) await q.query(stmt, stmt.includes("$1") ? [ID.school] : []);
   await q.query('COMMIT');
   assert.equal((await sql(`SELECT count(*)::int n FROM votel_submissions WHERE family_id=$1`, [ID.famB]))[0].n, 0);
@@ -393,5 +456,5 @@ T('rollback: removes only Votel objects; every pre-existing table is byte-identi
   for (const t of TABLES) assert.equal(after[t], pre[t], `${t} changed by rollback`);
   for (const t of ['schools', 'school_branding', 'portal_form_definitions', 'portal_form_submissions', 'parent_uploads', 'parent_sessions']) assert.equal(after[t], baselineSums[t], `${t} differs from original baseline`);
   await q.query(MIGRATION);
-  assert.equal((await sql(`SELECT count(*)::int n FROM information_schema.tables WHERE table_name LIKE 'votel_%'`))[0].n, 7);
+  assert.equal((await sql(`SELECT count(*)::int n FROM information_schema.tables WHERE table_name LIKE 'votel_%'`))[0].n, 8);
 });

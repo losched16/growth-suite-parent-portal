@@ -171,7 +171,10 @@ export function adaptVotelForm(form: VotelForm): AdaptResult {
         ? { ...base, type: 'multi_checkbox', options: options.map((o) => ({ value: String(o.value), label: String(o.label) })) }
         : { ...base, type: 'checkbox' };
     } else if (n.type === 'consent') {
-      if (cf) { push(n.id, 'error', 'mapping_on_consent', 'consent nodes cannot write to a contact field'); continue; }
+      // Real Votel forms map consents to contact custom fields. Allowed for custom_* only; the value is
+      // 'true'/'false' and, like every field, is written back ONLY if the school approves it at import.
+      if (cf && classifyContactField(cf).kind === 'standard') { push(n.id, 'error', 'consent_maps_to_identity_field', `consent cannot map to identity field ${cf}`); continue; }
+      if (cf) push(n.id, 'warning', 'consent_mapped', `consent writes "${cf}" on the contact if approved — confirm the school wants portal consent recorded there`);
       block = { ...base, label: (n.consentText ?? label) || n.id, type: 'checkbox' };
     } else if (n.type === 'signature') {
       if (cf) { push(n.id, 'error', 'mapping_on_signature', 'signature nodes cannot write to a contact field'); continue; }

@@ -30,7 +30,6 @@ test('unsupported elements are REJECTED with a reason, never dropped', () => {
     { id: 'x_weird', type: 'hologram', label: '?' },
     { id: 'x_company', type: 'text', label: 'Co', contactField: 'company' },
     { id: 'x_dup', type: 'text', label: 'dup', contactField: 'custom_student_1_allergies' },
-    { id: 'x_consent_map', type: 'consent', label: 'c', contactField: 'custom_x' },
     { id: 'x_sel', type: 'select', label: 'empty select' },
     { id: 'x_btn', type: 'button', label: 'Go', buttonOptions: { action: 'url' } },
   ] });
@@ -43,7 +42,6 @@ test('unsupported elements are REJECTED with a reason, never dropped', () => {
   assert.equal(codes.get('x_weird'), 'type_unsupported');
   assert.equal(codes.get('x_company'), 'contact_field_unsupported');
   assert.equal(codes.get('x_dup'), 'contact_field_duplicate');
-  assert.equal(codes.get('x_consent_map'), 'mapping_on_consent');
   assert.equal(codes.get('x_sel'), 'select_no_options');
   assert.equal(codes.get('x_btn'), 'button_action_unsupported');
   assert.equal(bad.blocks.length + bad.report.consumed + bad.report.rejected, bad.report.nodeCount);
@@ -83,4 +81,17 @@ test('server-side answer validation', () => {
   assert.equal(validateAnswer(sel, 'a').ok, true); assert.equal(validateAnswer(sel, 'b').ok, false);
   assert.equal(validateAnswer(blk({ type: 'checkbox', required: true }), 'false').ok, false);
   assert.equal(validateAnswer(blk({ type: 'checkbox', required: true }), 'on').ok, true);
+});
+
+test('consent mapped to a custom_* field is accepted with a warning (real forms do this)', () => {
+  const r = adaptVotelForm(sandboxForm({ nodes: [{ id: 'c1', type: 'consent', label: 'ok', consentText: 'I agree', contactField: 'custom_consent_1' }, { id: 'b', type: 'button', buttonOptions: { action: 'submit' } }] }));
+  assert.equal(r.report.ok, true);
+  assert.equal(r.mappings.c1, 'custom_consent_1');
+  assert.ok(r.report.issues.some((i) => i.code === 'consent_mapped' && i.severity === 'warning'));
+});
+
+test('consent mapped to an identity field is rejected', () => {
+  const r = adaptVotelForm(sandboxForm({ nodes: [{ id: 'c2', type: 'consent', label: 'x', contactField: 'email' }] }));
+  assert.equal(r.report.ok, false);
+  assert.equal(r.report.issues.find((i) => i.nodeId === 'c2')?.code, 'consent_maps_to_identity_field');
 });

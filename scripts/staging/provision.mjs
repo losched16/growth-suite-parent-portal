@@ -29,6 +29,12 @@ try { await c.connect(); } catch (e) {
   console.error('[probe] hosts that said tenant-not-found:', out.filter((l) => /tenant\/user/.test(l)).length, 'of', out.length);
   for (const n of [0, 1]) console.error(`[control] aws-${n}-us-east-1 with unrelated ref urifknwzvoypslpycgvk ->`, await probe(`aws-${n}-us-east-1.pooler.supabase.com`, 'postgres.urifknwzvoypslpycgvk', 'diagnostic-wrong-password', 5432));
   for (const n of [0, 1]) console.error(`[control] aws-${n}-us-east-1 port 6543 own ref ->`, await probe(`aws-${n}-us-east-1.pooler.supabase.com`, 'postgres.' + ref, 'diagnostic-wrong-password', 6543));
+  const dns = await import('node:dns/promises');
+  for (const h of [`${ref}.pooler.supabase.com`, `db.${ref}.supabase.co`, `${ref}.supabase.co`, `${ref}.db.supabase.co`, `pooler.${ref}.supabase.co`]) {
+    let a = []; try { a = [...(await dns.resolve4(h).catch(() => [])), ...(await dns.resolve6(h).catch(() => []))]; } catch { /* none */ }
+    console.error('[dns]', h, a.length ? a.slice(0, 2).join(',') : 'no records');
+    if (a.some((x) => !x.includes(':'))) for (const port of [5432, 6543]) console.error('[probe-v4]', h, port, await probe(h, 'postgres.' + ref, 'diagnostic-wrong-password', port));
+  }
   console.error('[probe] direct db host ->', await probe(`db.${ref}.supabase.co`, decodeURIComponent(u.username).split('.')[0], decodeURIComponent(u.password), 5432));
   process.exit(1);
 }

@@ -19,7 +19,15 @@ const forbiddenRef = ['qrvmigltjtbpgwwlqfwk', 'yontbegixkdyjypkdntk']; if (forbi
 const sess = new URL(raw); if (u.hostname.includes('pooler.supabase.com')) sess.port = '5432';
 const SSL = /^(127\.|localhost)/.test(u.hostname) ? false : { rejectUnauthorized: false };
 const c = new pg.Client({ connectionString: sess.toString().replace(/[?&]sslmode=[^&]*/, ''), ssl: SSL });
-await c.connect();
+try { await c.connect(); } catch (e) {
+  console.error('[provision] connect failed:', e.message);
+  // diagnostics (no real credentials): which pooler host knows this project ref? tenant-not-found vs auth-failed distinguishes them
+  for (const region of ['us-east-1', 'us-east-2', 'us-west-1', 'us-west-2']) for (const n of [0, 1]) {
+    const h = `aws-${n}-${region}.pooler.supabase.com`; const t = new pg.Client({ host: h, port: 5432, user: 'postgres.' + ref, password: 'diagnostic-wrong-password', database: 'postgres', ssl: { rejectUnauthorized: false }, connectionTimeoutMillis: 8000 });
+    t.on('error', () => {}); try { await t.connect(); console.error('[probe]', h, 'unexpectedly connected'); await t.end(); } catch (er) { console.error('[probe]', h, '->', String(er.message).slice(0, 90)); }
+  }
+  process.exit(1);
+}
 const id = (await c.query(`select current_user u, current_database() d, (select count(*)::int from information_schema.tables where table_schema='public') t`)).rows[0];
 console.log(`[provision] connected as ${id.u} db=${id.d} public_tables=${id.t} host=${u.hostname}`);
 const marker = (await c.query(`select to_regclass('public._gs_staging_provisioned') r`)).rows[0].r;

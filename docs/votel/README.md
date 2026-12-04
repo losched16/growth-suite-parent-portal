@@ -23,3 +23,6 @@ Requires `sandbox-test` tag and a one-contact allowlist; writes a probe, reads b
 
 ## Docs
 `api-capability-matrix.md` · `dependency-inventory.md` · `form-compatibility-report.md` · `security-and-data-preservation.md` · `BLOCKERS.md`
+
+## Hosted staging
+See docs/votel/STAGING-DEPLOYMENT.md (written after deployment).

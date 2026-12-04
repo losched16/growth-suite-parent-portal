@@ -22,10 +22,12 @@ const c = new pg.Client({ connectionString: sess.toString().replace(/[?&]sslmode
 try { await c.connect(); } catch (e) {
   console.error('[provision] connect failed:', e.message);
   // diagnostics (no real credentials): which pooler host knows this project ref? tenant-not-found vs auth-failed distinguishes them
-  for (const region of ['us-east-1', 'us-east-2', 'us-west-1', 'us-west-2']) for (const n of [0, 1]) {
-    const h = `aws-${n}-${region}.pooler.supabase.com`; const t = new pg.Client({ host: h, port: 5432, user: 'postgres.' + ref, password: 'diagnostic-wrong-password', database: 'postgres', ssl: { rejectUnauthorized: false }, connectionTimeoutMillis: 8000 });
-    t.on('error', () => {}); try { await t.connect(); console.error('[probe]', h, 'unexpectedly connected'); await t.end(); } catch (er) { console.error('[probe]', h, '->', String(er.message).slice(0, 90)); }
-  }
+  const regions = ['us-west-1', 'us-west-2', 'us-east-1', 'us-east-2', 'ca-central-1', 'eu-west-1', 'eu-west-2', 'eu-west-3', 'eu-central-1', 'eu-central-2', 'eu-north-1', 'ap-south-1', 'ap-southeast-1', 'ap-northeast-1', 'ap-northeast-2', 'ap-southeast-2', 'sa-east-1'];
+  const probe = async (h, user, pw, port) => { const t = new pg.Client({ host: h, port, user, password: pw, database: 'postgres', ssl: { rejectUnauthorized: false }, connectionTimeoutMillis: 8000 }); t.on('error', () => {}); try { await t.connect(); await t.end(); return 'CONNECTED'; } catch (er) { return String(er.message).slice(0, 80); } };
+  const out = await Promise.all(regions.flatMap((r) => [0, 1].map(async (n) => { const h = `aws-${n}-${r}.pooler.supabase.com`; return `${h} -> ${await probe(h, 'postgres.' + ref, 'diagnostic-wrong-password', 5432)}`; })));
+  for (const l of out) if (!/tenant\/user .* not found|ENOTFOUND \(dns\)|getaddrinfo/i.test(l)) console.error('[probe]', l);
+  console.error('[probe] hosts that said tenant-not-found:', out.filter((l) => /tenant\/user/.test(l)).length, 'of', out.length);
+  console.error('[probe] direct db host ->', await probe(`db.${ref}.supabase.co`, decodeURIComponent(u.username).split('.')[0], decodeURIComponent(u.password), 5432));
   process.exit(1);
 }
 const id = (await c.query(`select current_user u, current_database() d, (select count(*)::int from information_schema.tables where table_schema='public') t`)).rows[0];

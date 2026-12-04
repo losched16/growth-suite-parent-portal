@@ -555,5 +555,741 @@
       }
     },
     "stopped": "restoration NOT identical to original: custom_fields.custom_open_house_date"
+  },
+  {
+    "step": "T4b",
+    "at": "2026-12-04T17:14:01.219Z",
+    "contact": "sarah",
+    "key": "custom_open_house_date",
+    "executed": true,
+    "cases": [
+      {
+        "label": "impossible date",
+        "expect": "reject",
+        "request": {
+          "method": "PATCH",
+          "path": "/leads/{id}/view",
+          "body": {
+            "updates": {
+              "custom_open_house_date": "2026-02-30"
+            }
+          }
+        },
+        "http_status": 200,
+        "response": {
+          "success": true,
+          "updated_fields": [
+            "custom_open_house_date"
+          ],
+          "validation_errors": []
+        },
+        "changed_keys": [
+          "custom_fields.custom_open_house_date"
+        ],
+        "readback_flat": "2026-02-30",
+        "readback_custom_fields": "2026-02-30",
+        "readback_type": "string",
+        "other_contact_unchanged": true,
+        "counts_unchanged": true,
+        "accepted": true,
+        "restore": {
+          "request": {
+            "updates": {
+              "custom_open_house_date": null
+            }
+          },
+          "http_status": 200,
+          "response": {
+            "success": true,
+            "updated_fields": [
+              "custom_open_house_date"
+            ],
+            "validation_errors": []
+          },
+          "remaining_diff_vs_original": [],
+          "identical_to_original": true,
+          "readback_after_restore": null,
+          "key_present_after_restore": true,
+          "null_equals_absent_accepted": false
+        },
+        "expectation_mismatch": true
+      }
+    ],
+    "preflight": {
+      "enabled_triggers": [
+        {
+          "type": "form"
+        },
+        {
+          "type": "form"
+        }
+      ],
+      "counts": {
+        "total": 624,
+        "runs": {
+          "sarah": 0,
+          "michael": 0
+        }
+      }
+    },
+    "final": {
+      "sarah_identical": true,
+      "michael_identical": true,
+      "counts": {
+        "total": 624,
+        "runs": {
+          "sarah": 0,
+          "michael": 0
+        }
+      }
+    }
+  },
+  {
+    "step": "T5",
+    "at": "2026-12-04T17:14:03.656Z",
+    "contact": "sarah",
+    "key": "custom_how_did_you_hear_about_us",
+    "executed": true,
+    "cases": [
+      {
+        "label": "valid option",
+        "expect": "accept",
+        "request": {
+          "method": "PATCH",
+          "path": "/leads/{id}/view",
+          "body": {
+            "updates": {
+              "custom_how_did_you_hear_about_us": "referral"
+            }
+          }
+        },
+        "http_status": 200,
+        "response": {
+          "success": true,
+          "updated_fields": [
+            "custom_how_did_you_hear_about_us"
+          ],
+          "validation_errors": []
+        },
+        "changed_keys": [
+          "custom_fields.custom_how_did_you_hear_about_us"
+        ],
+        "readback_flat": "referral",
+        "readback_custom_fields": "referral",
+        "readback_type": "string",
+        "other_contact_unchanged": true,
+        "counts_unchanged": true,
+        "accepted": true,
+        "restore": {
+          "request": {
+            "updates": {
+              "custom_how_did_you_hear_about_us": null
+            }
+          },
+          "http_status": 200,
+          "response": {
+            "success": true,
+            "updated_fields": [
+              "custom_how_did_you_hear_about_us"
+            ],
+            "validation_errors": []
+          },
+          "remaining_diff_vs_original": [],
+          "identical_to_original": true,
+          "readback_after_restore": null,
+          "key_present_after_restore": true,
+          "null_equals_absent_accepted": false
+        }
+      }
+    ],
+    "preflight": {
+      "enabled_triggers": [
+        {
+          "type": "form"
+        },
+        {
+          "type": "form"
+        }
+      ],
+      "counts": {
+        "total": 624,
+        "runs": {
+          "sarah": 0,
+          "michael": 0
+        }
+      }
+    },
+    "final": {
+      "sarah_identical": true,
+      "michael_identical": true,
+      "counts": {
+        "total": 624,
+        "runs": {
+          "sarah": 0,
+          "michael": 0
+        }
+      }
+    }
+  },
+  {
+    "step": "T5b",
+    "at": "2026-12-04T17:14:05.264Z",
+    "contact": "sarah",
+    "key": "custom_how_did_you_hear_about_us",
+    "executed": true,
+    "cases": [
+      {
+        "label": "invalid option",
+        "expect": "reject",
+        "request": {
+          "method": "PATCH",
+          "path": "/leads/{id}/view",
+          "body": {
+            "updates": {
+              "custom_how_did_you_hear_about_us": "not_an_option"
+            }
+          }
+        },
+        "http_status": 200,
+        "response": {
+          "success": false,
+          "validation_errors": [
+            "Invalid value 'not_an_option' for field 'custom_how_did_you_hear_about_us'"
+          ],
+          "updated_fields": []
+        },
+        "changed_keys": [],
+        "readback_flat": null,
+        "readback_custom_fields": null,
+        "readback_type": "object",
+        "other_contact_unchanged": true,
+        "counts_unchanged": true,
+        "accepted": false
+      }
+    ],
+    "preflight": {
+      "enabled_triggers": [
+        {
+          "type": "form"
+        },
+        {
+          "type": "form"
+        }
+      ],
+      "counts": {
+        "total": 624,
+        "runs": {
+          "sarah": 0,
+          "michael": 0
+        }
+      }
+    },
+    "final": {
+      "sarah_identical": true,
+      "michael_identical": true,
+      "counts": {
+        "total": 624,
+        "runs": {
+          "sarah": 0,
+          "michael": 0
+        }
+      }
+    }
+  },
+  {
+    "step": "T6",
+    "at": "2026-12-04T17:14:06.656Z",
+    "contact": "michael",
+    "key": "custom_consent",
+    "executed": true,
+    "cases": [
+      {
+        "label": "consent \"true\"",
+        "expect": "accept",
+        "request": {
+          "method": "PATCH",
+          "path": "/leads/{id}/view",
+          "body": {
+            "updates": {
+              "custom_consent": "true"
+            }
+          }
+        },
+        "http_status": 200,
+        "response": {
+          "success": true,
+          "updated_fields": [
+            "custom_consent"
+          ],
+          "validation_errors": []
+        },
+        "changed_keys": [
+          "custom_fields.custom_consent"
+        ],
+        "readback_flat": "true",
+        "readback_custom_fields": "true",
+        "readback_type": "string",
+        "other_contact_unchanged": true,
+        "counts_unchanged": true,
+        "accepted": true,
+        "restore": {
+          "request": {
+            "updates": {
+              "custom_consent": null
+            }
+          },
+          "http_status": 200,
+          "response": {
+            "success": true,
+            "updated_fields": [
+              "custom_consent"
+            ],
+            "validation_errors": []
+          },
+          "remaining_diff_vs_original": [],
+          "identical_to_original": true,
+          "readback_after_restore": null,
+          "key_present_after_restore": true,
+          "null_equals_absent_accepted": false
+        }
+      }
+    ],
+    "preflight": {
+      "enabled_triggers": [
+        {
+          "type": "form"
+        },
+        {
+          "type": "form"
+        }
+      ],
+      "counts": {
+        "total": 624,
+        "runs": {
+          "sarah": 0,
+          "michael": 0
+        }
+      }
+    },
+    "final": {
+      "sarah_identical": true,
+      "michael_identical": true,
+      "counts": {
+        "total": 624,
+        "runs": {
+          "sarah": 0,
+          "michael": 0
+        }
+      }
+    }
+  },
+  {
+    "step": "T7a",
+    "at": "2026-12-04T17:14:08.241Z",
+    "contact": "sarah",
+    "key": "custom_interested_features",
+    "executed": true,
+    "cases": [
+      {
+        "label": "multiselect as string",
+        "expect": "accept",
+        "request": {
+          "method": "PATCH",
+          "path": "/leads/{id}/view",
+          "body": {
+            "updates": {
+              "custom_interested_features": "automations"
+            }
+          }
+        },
+        "http_status": 200,
+        "response": {
+          "success": true,
+          "updated_fields": [
+            "custom_interested_features"
+          ],
+          "validation_errors": []
+        },
+        "changed_keys": [
+          "custom_fields.custom_interested_features"
+        ],
+        "readback_flat": "automations",
+        "readback_custom_fields": "automations",
+        "readback_type": "string",
+        "other_contact_unchanged": true,
+        "counts_unchanged": true,
+        "accepted": true,
+        "restore": {
+          "request": {
+            "updates": {
+              "custom_interested_features": null
+            }
+          },
+          "http_status": 200,
+          "response": {
+            "success": true,
+            "updated_fields": [
+              "custom_interested_features"
+            ],
+            "validation_errors": []
+          },
+          "remaining_diff_vs_original": [],
+          "identical_to_original": true,
+          "readback_after_restore": null,
+          "key_present_after_restore": true,
+          "null_equals_absent_accepted": false
+        }
+      }
+    ],
+    "preflight": {
+      "enabled_triggers": [
+        {
+          "type": "form"
+        },
+        {
+          "type": "form"
+        }
+      ],
+      "counts": {
+        "total": 624,
+        "runs": {
+          "sarah": 0,
+          "michael": 0
+        }
+      }
+    },
+    "final": {
+      "sarah_identical": true,
+      "michael_identical": true,
+      "counts": {
+        "total": 624,
+        "runs": {
+          "sarah": 0,
+          "michael": 0
+        }
+      }
+    }
+  },
+  {
+    "step": "T7b",
+    "at": "2026-12-04T17:14:09.787Z",
+    "contact": "sarah",
+    "key": "custom_interested_features",
+    "executed": true,
+    "cases": [
+      {
+        "label": "multiselect as array",
+        "expect": "accept",
+        "request": {
+          "method": "PATCH",
+          "path": "/leads/{id}/view",
+          "body": {
+            "updates": {
+              "custom_interested_features": [
+                "automations",
+                "ring_all_transfers"
+              ]
+            }
+          }
+        },
+        "http_status": 200,
+        "response": {
+          "success": true,
+          "updated_fields": [
+            "custom_interested_features"
+          ],
+          "validation_errors": []
+        },
+        "changed_keys": [
+          "custom_fields.custom_interested_features"
+        ],
+        "readback_flat": [
+          "automations",
+          "ring_all_transfers"
+        ],
+        "readback_custom_fields": [
+          "automations",
+          "ring_all_transfers"
+        ],
+        "readback_type": "object[array]",
+        "other_contact_unchanged": true,
+        "counts_unchanged": true,
+        "accepted": true,
+        "restore": {
+          "request": {
+            "updates": {
+              "custom_interested_features": null
+            }
+          },
+          "http_status": 200,
+          "response": {
+            "success": true,
+            "updated_fields": [
+              "custom_interested_features"
+            ],
+            "validation_errors": []
+          },
+          "remaining_diff_vs_original": [],
+          "identical_to_original": true,
+          "readback_after_restore": null,
+          "key_present_after_restore": true,
+          "null_equals_absent_accepted": false
+        }
+      }
+    ],
+    "preflight": {
+      "enabled_triggers": [
+        {
+          "type": "form"
+        },
+        {
+          "type": "form"
+        }
+      ],
+      "counts": {
+        "total": 624,
+        "runs": {
+          "sarah": 0,
+          "michael": 0
+        }
+      }
+    },
+    "final": {
+      "sarah_identical": true,
+      "michael_identical": true,
+      "counts": {
+        "total": 624,
+        "runs": {
+          "sarah": 0,
+          "michael": 0
+        }
+      }
+    }
+  },
+  {
+    "step": "T8",
+    "at": "2026-12-04T17:14:11.303Z",
+    "contact": "sarah",
+    "key": "custom_number_of_guests",
+    "executed": true,
+    "cases": [
+      {
+        "label": "number as string",
+        "expect": "accept",
+        "request": {
+          "method": "PATCH",
+          "path": "/leads/{id}/view",
+          "body": {
+            "updates": {
+              "custom_number_of_guests": "4"
+            }
+          }
+        },
+        "http_status": 200,
+        "response": {
+          "success": true,
+          "updated_fields": [
+            "custom_number_of_guests"
+          ],
+          "validation_errors": []
+        },
+        "changed_keys": [
+          "custom_fields.custom_number_of_guests"
+        ],
+        "readback_flat": "4",
+        "readback_custom_fields": "4",
+        "readback_type": "string",
+        "other_contact_unchanged": true,
+        "counts_unchanged": true,
+        "accepted": true,
+        "restore": {
+          "request": {
+            "updates": {
+              "custom_number_of_guests": null
+            }
+          },
+          "http_status": 200,
+          "response": {
+            "success": true,
+            "updated_fields": [
+              "custom_number_of_guests"
+            ],
+            "validation_errors": []
+          },
+          "remaining_diff_vs_original": [],
+          "identical_to_original": true,
+          "readback_after_restore": null,
+          "key_present_after_restore": true,
+          "null_equals_absent_accepted": false
+        }
+      },
+      {
+        "label": "number as number",
+        "expect": "accept",
+        "request": {
+          "method": "PATCH",
+          "path": "/leads/{id}/view",
+          "body": {
+            "updates": {
+              "custom_number_of_guests": 4
+            }
+          }
+        },
+        "http_status": 200,
+        "response": {
+          "success": true,
+          "updated_fields": [
+            "custom_number_of_guests"
+          ],
+          "validation_errors": []
+        },
+        "changed_keys": [
+          "custom_fields.custom_number_of_guests"
+        ],
+        "readback_flat": 4,
+        "readback_custom_fields": 4,
+        "readback_type": "number",
+        "other_contact_unchanged": true,
+        "counts_unchanged": true,
+        "accepted": true,
+        "restore": {
+          "request": {
+            "updates": {
+              "custom_number_of_guests": null
+            }
+          },
+          "http_status": 200,
+          "response": {
+            "success": true,
+            "updated_fields": [
+              "custom_number_of_guests"
+            ],
+            "validation_errors": []
+          },
+          "remaining_diff_vs_original": [],
+          "identical_to_original": true,
+          "readback_after_restore": null,
+          "key_present_after_restore": true,
+          "null_equals_absent_accepted": false
+        }
+      }
+    ],
+    "preflight": {
+      "enabled_triggers": [
+        {
+          "type": "form"
+        },
+        {
+          "type": "form"
+        }
+      ],
+      "counts": {
+        "total": 624,
+        "runs": {
+          "sarah": 0,
+          "michael": 0
+        }
+      }
+    },
+    "final": {
+      "sarah_identical": true,
+      "michael_identical": true,
+      "counts": {
+        "total": 624,
+        "runs": {
+          "sarah": 0,
+          "michael": 0
+        }
+      }
+    }
+  },
+  {
+    "step": "C2",
+    "at": "2026-12-04T17:14:13.535Z",
+    "contact": "sarah",
+    "key": "custom_emergency_contact_name",
+    "executed": true,
+    "cases": [
+      {
+        "label": "empty updates",
+        "expect": "accept",
+        "request": {
+          "method": "PATCH",
+          "path": "/leads/{id}/view",
+          "body": {
+            "updates": {}
+          }
+        },
+        "http_status": 200,
+        "response": {
+          "success": true,
+          "updated_fields": [],
+          "validation_errors": []
+        },
+        "changed_keys": [],
+        "readback_flat": "John Johnson",
+        "readback_custom_fields": "John Johnson",
+        "readback_type": "string",
+        "other_contact_unchanged": true,
+        "counts_unchanged": true,
+        "accepted": true
+      },
+      {
+        "label": "same value no-op",
+        "expect": "accept",
+        "request": {
+          "method": "PATCH",
+          "path": "/leads/{id}/view",
+          "body": {
+            "updates": {
+              "custom_emergency_contact_name": "<original:12ch>"
+            }
+          }
+        },
+        "http_status": 200,
+        "response": {
+          "success": true,
+          "updated_fields": [
+            "custom_emergency_contact_name"
+          ],
+          "validation_errors": []
+        },
+        "changed_keys": [],
+        "readback_flat": "John Johnson",
+        "readback_custom_fields": "John Johnson",
+        "readback_type": "string",
+        "other_contact_unchanged": true,
+        "counts_unchanged": true,
+        "accepted": true
+      }
+    ],
+    "preflight": {
+      "enabled_triggers": [
+        {
+          "type": "form"
+        },
+        {
+          "type": "form"
+        }
+      ],
+      "counts": {
+        "total": 624,
+        "runs": {
+          "sarah": 0,
+          "michael": 0
+        }
+      }
+    },
+    "final": {
+      "sarah_identical": true,
+      "michael_identical": true,
+      "counts": {
+        "total": 624,
+        "runs": {
+          "sarah": 0,
+          "michael": 0
+        }
+      }
+    }
   }
 ]

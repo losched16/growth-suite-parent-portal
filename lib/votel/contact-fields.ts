@@ -12,7 +12,7 @@
 // cannot send an unvalidated key/value.
 //
 // LIVE-VERIFIED vs not (see docs/votel/FIELD-SUPPORT-MATRIX.md):
-//   textarea, text, phone — verified live 2026-12-03 (update + independent readback + restore; docs/votel/LIVE-FIELD-TEST-RESULTS.md)
+//   textarea, text, phone, date, dropdown, number — verified live 2026-12-03/04 (update + independent readback + restore; docs/votel/LIVE-FIELD-TEST-RESULTS.md)
 //   every other type — mocked/spec-validated only until the approved live test plan is run.
 //   They are therefore OFF by default and enabled per environment via VOTEL_WRITE_TYPES.
 
@@ -27,7 +27,7 @@ export interface FieldSpec {
 export type FieldSpecs = Record<string, FieldSpec>;
 
 /** Types whose write has been proven against the real API. */
-export const LIVE_VERIFIED_WRITE_TYPES: readonly string[] = ['textarea', 'text', 'phone'];
+export const LIVE_VERIFIED_WRITE_TYPES: readonly string[] = ['textarea', 'text', 'phone', 'date', 'dropdown', 'number'];
 /** Types the validator knows how to check. Anything else is never writable. */
 export const KNOWN_TYPES: readonly string[] = ['text', 'textarea', 'dropdown', 'checkbox', 'multiselect', 'date', 'phone', 'number'];
 /** Standard contact fields are identity: prefill-only. Email change is a separate, verified process (docs/votel/EMAIL-CHANGE-DESIGN.md). */
@@ -70,6 +70,8 @@ export function validateForSpec(key: string, spec: FieldSpec | undefined, raw: s
   if (!KNOWN_TYPES.includes(spec.type)) return { ok: false, code: `type_unsupported:${spec.type}` };
   if (!policy.writableTypes.has(spec.type)) return { ok: false, code: `type_not_enabled:${spec.type}` };
   const v = raw.trim();
+  // Clearing was live-verified with '' only for string types; date/dropdown/number were cleared with null (not expressible here), so they cannot be cleared from the portal yet.
+  if (v === '' && !['text', 'textarea', 'phone'].includes(spec.type)) return { ok: false, code: `clear_not_verified:${spec.type}` };
   if (v === '') return spec.required ? { ok: false, code: 'required_cannot_clear' } : { ok: true, value: CLEAR_WIRE_VALUE };
   switch (spec.type) {
     case 'text': return v.length <= 500 ? { ok: true, value: v } : { ok: false, code: 'too_long' };

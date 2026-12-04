@@ -18,11 +18,11 @@ The browser never names a contact id, account id or field key; unknown/locked po
 | textarea (long text) | yes | ≤4000 chars | **yes** | **LIVE** (allergies + T3: newline and 3,900 chars round-trip) | `""` or `null` — **LIVE** (C1) | |
 | text | yes | ≤500 chars | **yes** | **LIVE** (T1) | **LIVE** (`""` and `null`, C1) | |
 | phone | yes | `[+()-. 0-9]{7,25}` | **yes** | **LIVE** (T2; stored exactly, no normalisation) | not tested | |
-| date | yes | real calendar date, `allow_future_dates` honoured | no | write LIVE (T4, `YYYY-MM-DD` string); restore left key present as `null` → **paused awaiting decision**; invalid-date behaviour untested | `null` accepted | see LIVE-FIELD-TEST-RESULTS.md |
-| dropdown | yes | value must be in `options[].value` | no | MOCK | PROPOSED | T5/T5b; consent dropdowns are `"true"`/`"false"` (T6) |
-| multiselect | yes (array→comma string) | every value in options | no | MOCK | PROPOSED | wire format (string vs array) unknown — T7; stays off if arrays required |
+| date | yes | real calendar date (Votel does not validate) | **yes** | **LIVE** (T4/T4b) | `null` only (not clearable from portal) | |
+| dropdown | yes | value must be in `options[].value` | **yes** | **LIVE** (T5, T5b rejected by Votel, T6 consent) | `null` only (not clearable from portal) | |
+| multiselect | yes | every value in options | no | LIVE: string stored as string, array as array (T7) | — | needs array wire support; disabled |
 | checkbox | yes | `true`/`false` | no | MOCK | — | **no contact field of this type exists in the sandbox** → cannot be live-tested; consents are dropdowns |
-| number | yes | numeric | no | MOCK | PROPOSED | T8 |
+| number | yes | numeric | **yes** | **LIVE** (T8; stored as sent) | `null` only | |
 | email, url, time, file, user, tags, others | read-only/prefill if mapped | — | **never** | — | — | `type_unsupported` at write time |
 | Standard: first_name, last_name, phone | prefill, rendered **locked** | n/a | **never** | — | — | identity; writing needs separate approval |
 | Standard: email | prefill, locked | n/a | **never** | — | — | see EMAIL-CHANGE-DESIGN.md |

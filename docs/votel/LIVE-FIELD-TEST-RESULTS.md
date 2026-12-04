@@ -22,3 +22,19 @@ Restoring the previously-null date field with `null` returns the **value** to `n
 - Accepted types verified write + read-back + restore: **textarea, text, phone**. Enabled by default in code (`LIVE_VERIFIED_WRITE_TYPES`).
 - date: write verified (200, string stored as given) but **not enabled** until T4b (invalid-date handling) and the null≡absent decision. dropdown/multiselect/number/consent: **not tested**, remain disabled.
 - No server-side type validation observed yet (invalid formats untested because T4b/T5b were not reached).
+
+---
+## Update 2026-12-04 — all approved tests completed (owner approved null ≡ absent)
+All remaining steps ran to completion; after every step both contacts were identical to the original snapshot (null ≡ absent), lead count 624, workflow runs 0/0.
+| Step | Request | Actual result |
+|---|---|---|
+| T4b impossible date `"2026-02-30"` | `{"updates":{"custom_open_house_date":"2026-02-30"}}` | **Accepted (200)** and stored verbatim → Votel does NOT validate dates; the portal must (it does: real-calendar check) |
+| T5 dropdown `"referral"` | 200 | stored `"referral"`; restore `null` OK |
+| T5b dropdown `"not_an_option"` | **HTTP 200 with `success:false`, `updated_fields:[]`, `validation_errors:["Invalid value 'not_an_option' for field …"]`**; nothing changed | Votel validates dropdown options; client must treat `success:false`/non-empty `validation_errors` as failure on a 200 |
+| T6 consent `"true"` (Michael) | 200 | stored `"true"` (string); restore OK |
+| T7a multiselect as string `"automations"` | 200 | stored as string `"automations"` |
+| T7b multiselect as array | 200 | stored as array `["automations","ring_all_transfers"]` (array is the real multi-value form) |
+| T8 number `"4"` / `4` | 200 / 200 | stored `"4"` (string) / `4` (number): type follows the wire type |
+| C2 `{"updates":{}}` and same-value no-op | 200, `updated_fields` empty/same | no field changed |
+**Enabled by default (live-verified):** textarea, text, phone, date, dropdown, number. Clearing from the portal is limited to text/textarea/phone (`""` verified); date/dropdown/number were cleared with `null` in tests only, so the portal refuses to clear them (`clear_not_verified`).
+**Still disabled:** multiselect (needs array wire support; comma-string would be stored wrongly), checkbox (no such field exists), email/standard fields (never).

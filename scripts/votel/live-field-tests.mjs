@@ -45,7 +45,10 @@ const H = { 'X-API-Key': KEY, Accept: 'application/json' };
 const get = async (p) => { const r = await fetch(BASE + p, { headers: H }); if (!r.ok) throw new Error(`GET ${p} -> ${r.status}`); return r.json(); };
 const patch = async (id, body) => { const r = await fetch(`${BASE}/leads/${id}/view`, { method: 'PATCH', headers: { ...H, 'Content-Type': 'application/json' }, body: JSON.stringify(body) }); const t = await r.text(); let j = null; try { j = JSON.parse(t); } catch { /* text */ } return { status: r.status, body: j ?? t.slice(0, 500) }; };
 const strip = (o) => { const c = JSON.parse(JSON.stringify(o)); delete c.updated_at; return c; };
-const diff = (a, b) => { const out = []; const f = (x, y, pre) => { for (const k of new Set([...Object.keys(x || {}), ...Object.keys(y || {})])) { if (!pre && k === 'updated_at') continue; const xv = x?.[k], yv = y?.[k]; if (xv && yv && typeof xv === 'object' && typeof yv === 'object' && !Array.isArray(xv)) f(xv, yv, pre + k + '.'); else if (JSON.stringify(xv ?? null) !== JSON.stringify(yv ?? null) || (xv === undefined) !== (yv === undefined)) out.push(pre + k); } }; f(a, b, ''); return out; };
+// Owner-approved 2026-12-04: absent and null custom-field values are equivalent.
+const nn = (o) => { const c = JSON.parse(JSON.stringify(o)); for (const k of Object.keys(c.custom_fields ?? {})) if (c.custom_fields[k] === null) delete c.custom_fields[k]; return c; };
+const diff0 = (a, b) => { const out = []; const f = (x, y, pre) => { for (const k of new Set([...Object.keys(x || {}), ...Object.keys(y || {})])) { if (!pre && k === 'updated_at') continue; const xv = x?.[k], yv = y?.[k]; if (xv && yv && typeof xv === 'object' && typeof yv === 'object' && !Array.isArray(xv)) f(xv, yv, pre + k + '.'); else if (JSON.stringify(xv ?? null) !== JSON.stringify(yv ?? null) || (xv === undefined) !== (yv === undefined)) out.push(pre + k); } }; f(a, b, ''); return out; };
+const diff = (a, b) => diff0(nn(a), nn(b));
 const counts = async () => ({ total: (await get('/leads?limit=1')).pagination.total, runs: { sarah: (await get(`/workflows/runs?lead_id=${A.sarah}`)).total, michael: (await get(`/workflows/runs?lead_id=${A.michael}`)).total } });
 
 const log = { step: stepId, at: new Date().toISOString(), contact: st.c, key: st.k, executed: execute, cases: [] };
@@ -109,7 +112,7 @@ for (const c of st.cases) {
     const rd = diff(snap[st.c], post);
     entry.restore = { request: JSON.parse(JSON.stringify(rb, (k, x) => redact(x, orig))), http_status: rr.status, response: rr.body, remaining_diff_vs_original: rd, identical_to_original: rd.length === 0, readback_after_restore: post.custom_fields?.[st.k] ?? null, key_present_after_restore: Object.prototype.hasOwnProperty.call(post.custom_fields ?? {}, st.k) };
     console.log('RESTORE', JSON.stringify(entry.restore));
-    if (rd.length) await stop(`restoration NOT identical to original: ${rd.join(',')}`, 3);
+    const semantic = false; entry.restore.null_equals_absent_accepted = semantic; if (rd.length && !semantic) await stop(`restoration NOT identical to original: ${rd.join(',')}`, 3);
   }
   if (unexpected.length || !entry.other_contact_unchanged || !entry.counts_unchanged) await stop('unexpected change detected (restored where possible)');
   if ((c.expect === 'accept') !== accepted) { entry.expectation_mismatch = true; console.log('NOTE: outcome differs from expectation (recorded; not unsafe)'); }

@@ -27,6 +27,8 @@ try { await c.connect(); } catch (e) {
   const out = await Promise.all(regions.flatMap((r) => [0, 1].map(async (n) => { const h = `aws-${n}-${r}.pooler.supabase.com`; return `${h} -> ${await probe(h, 'postgres.' + ref, 'diagnostic-wrong-password', 5432)}`; })));
   for (const l of out) if (!/tenant\/user .* not found|ENOTFOUND \(dns\)|getaddrinfo/i.test(l)) console.error('[probe]', l);
   console.error('[probe] hosts that said tenant-not-found:', out.filter((l) => /tenant\/user/.test(l)).length, 'of', out.length);
+  for (const n of [0, 1]) console.error(`[control] aws-${n}-us-east-1 with unrelated ref urifknwzvoypslpycgvk ->`, await probe(`aws-${n}-us-east-1.pooler.supabase.com`, 'postgres.urifknwzvoypslpycgvk', 'diagnostic-wrong-password', 5432));
+  for (const n of [0, 1]) console.error(`[control] aws-${n}-us-east-1 port 6543 own ref ->`, await probe(`aws-${n}-us-east-1.pooler.supabase.com`, 'postgres.' + ref, 'diagnostic-wrong-password', 6543));
   console.error('[probe] direct db host ->', await probe(`db.${ref}.supabase.co`, decodeURIComponent(u.username).split('.')[0], decodeURIComponent(u.password), 5432));
   process.exit(1);
 }

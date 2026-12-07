@@ -32,9 +32,17 @@ Votel writes are disabled (`VOTEL_WRITES_ENABLED` unset).
 * A Maple staff session requesting the Harbor school is bounced to staff sign-in.
 * Forms admin loads with the legacy historical form and its submission count.
 
-## Not yet done (needs `VOTEL_API_KEY` on both Vercel projects, Preview scope)
-Form discovery from Votel, publish/assign of a Votel-native form, prefill from the sandbox contact,
-pending-submission behaviour with writes disabled, dashboard sync status for a live contact.
+## Votel-backed checks (passed once `VOTEL_API_KEY` was added to both projects, Preview scope)
+* Form discovery (read-only) lists the account's 11 Votel forms with compatibility verdicts (8 compatible, 3 need fixes).
+* Register -> review -> approve (with an allow-list of writable fields) -> assign to one family -> publish, all from the dashboards UI.
+* The assigned form appears for that family's parent under `/forms-votel`; fields prefill from the real sandbox Votel contact;
+  identity fields are locked.
+* Submitting a changed answer lands as `pending / writes_disabled` in the staging DB and appears in the family's history;
+  an independent read of the Votel contact confirms nothing was written.
+* The staff sign-in link request is rate-limited per email (10 min); repeated test requests can hit it.
+
+Still off by design: Votel writes (`VOTEL_WRITES_ENABLED` unset). Enabling them needs `VOTEL_WRITE_ALLOWLIST` and
+`VOTEL_SANDBOX_ACK=sandbox-only` per the boot guard.
 
 ## Known notes
 * Every push to the branch also builds a preview on the pre-existing production Vercel project

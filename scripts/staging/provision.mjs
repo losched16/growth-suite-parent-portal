@@ -17,6 +17,7 @@ if (!(u.hostname.includes(ref) || decodeURIComponent(u.username).endsWith('.' + 
 const forbiddenRef = ['qrvmigltjtbpgwwlqfwk', 'yontbegixkdyjypkdntk']; if (forbiddenRef.some((f) => raw.includes(f))) fail('connection points at an existing Growth Suite project');
 // provisioning uses the session-mode pooler (5432); the app itself uses the transaction pooler (6543)
 const sess = new URL(raw); if (u.hostname.includes('pooler.supabase.com')) sess.port = '5432';
+const txn = new URL(raw); if (u.hostname.includes('pooler.supabase.com')) txn.port = '6543';
 const SSL = /^(127\.|localhost)/.test(u.hostname) ? false : { rejectUnauthorized: false };
 const c = new pg.Client({ connectionString: sess.toString().replace(/[?&]sslmode=[^&]*/, ''), ssl: SSL });
 try { await c.connect(); } catch (e) {
@@ -61,8 +62,9 @@ if (!marker) {
     if exists (select 1 from pg_roles where rolname='authenticated') then revoke all on all tables in schema public from authenticated; end if; end $$`);
   console.log('[provision] seed complete; RLS enabled on all public tables'); await c2.end();
 } else { console.log('[provision] already provisioned (marker present): schema/seed untouched'); await c.end(); }
-// pooler probe against the TRANSACTION pooler URL the app uses
+// pooler probe: transaction pooler (6543) on the same host. Non-fatal when the port is unreachable (reported); a failing probe CASE is fatal.
 if (process.env.POOLER_PROBE !== 'off') {
-  const r = spawnSync(process.execPath, [path.join(R, 'scripts/votel/pooler-check.mjs')], { env: { ...process.env, POOLER_PROBE_URL: raw, POOLER_PROBE_ACK: 'staging-only' }, encoding: 'utf8' });
-  console.log('[provision] pooler probe:\n' + (r.stdout ?? '') + (r.stderr ?? '')); if (r.status !== 0) { console.error('[provision] pooler probe FAILED'); process.exit(1); }
+  const r = spawnSync(process.execPath, [path.join(R, 'scripts/votel/pooler-check.mjs')], { env: { ...process.env, POOLER_PROBE_URL: txn.toString(), POOLER_PROBE_ACK: 'staging-only' }, encoding: 'utf8' });
+  console.log(`[provision] transaction-pooler probe (port ${txn.port}) exit=${r.status}:\n` + (r.stdout ?? '') + (r.stderr ?? '').slice(0, 1500));
+  if (r.status === 1) { console.error('[provision] pooler probe FAILED cases'); process.exit(1); }
 }

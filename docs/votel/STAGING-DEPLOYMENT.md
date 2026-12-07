@@ -48,3 +48,11 @@ Still off by design: Votel writes (`VOTEL_WRITES_ENABLED` unset). Enabling them 
 * Every push to the branch also builds a preview on the pre-existing production Vercel project
   `growth-suite-parent-portal`; that project was not modified.
 * Production remediation plans (RLS, location-id session minting) remain plan-only.
+
+## Final hosted validation (2026-12-07)
+
+- Writes enabled in staging only (`VOTEL_WRITES_ENABLED`, `VOTEL_WRITE_ALLOWLIST` = the two sandbox contact IDs, `VOTEL_SANDBOX_ACK=sandbox-only`); boot guard passed.
+- Both apps now use the Supabase transaction pooler (port 6543). Build probes P1–P8 (parameterised statements, rollback/commit, concurrent idempotent inserts → 1 row, concurrent CAS → 1 winner, tx-scoped lock, mid-tx kill, school-scoped reads) all PASS.
+- The earlier pending test submission was quarantined (never synced; history kept, marked `no_changes` so the dashboard does not show a stale failure).
+- Hosted browser test (dashboard login → published assignment → parent login → prefill from live Votel contact → edit Emma's allergy → submit) passed. Independent Votel read-back: only `custom_student_1_allergies` changed; the other student's fields and the second sandbox contact were identical; contact count and workflow runs unchanged (624 / 0 / 0). Dashboard showed 1/1 completed, "Synced to Votel (verified)". Original allergy restored and re-verified.
+- Temporary automation bypass secrets revoked; Vercel Authentication remains on.

@@ -177,8 +177,15 @@ export default async function HomePage() {
                     >
                       <div className="flex items-center justify-between gap-3">
                         <div className="min-w-0">
-                          <div className="text-sm font-medium text-gray-900">{f.display_name}</div>
-                          {f.per_student && f.missing_student_ids.length > 0 ? (
+                          <div className="flex flex-wrap items-center gap-2">
+                            <span className="text-sm font-medium text-gray-900">{f.display_name}</span>
+                            {f.pushed ? (
+                              <span className="rounded-full bg-amber-200 px-2 py-0.5 text-[10px] font-semibold uppercase tracking-wide text-amber-900">
+                                Sent by the school &middot; needs to be completed
+                              </span>
+                            ) : null}
+                          </div>
+                          {f.per_student && f.missing_student_ids.length > 0 && !f.pushed ? (
                             <div className="text-[11px] text-amber-700 mt-0.5">
                               Needed for: {f.missing_student_ids
                                 .map((sid) => studentNameById.get(sid) ?? 'student')

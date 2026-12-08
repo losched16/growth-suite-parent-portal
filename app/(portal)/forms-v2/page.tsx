@@ -452,6 +452,7 @@ export default async function FormsV2ListPage({ searchParams }: { searchParams: 
                     studentsNeeded={studentsNeeded(def)}
                     totalStudents={def.per_student ? applicableStudents(def).length : students.length}
                     flagCount={flagCountByDefId.get(def.id) ?? 0}
+                    pushed={invitesByForm.has(def.id)}
                   />
                 ))}
               </ul>
@@ -497,7 +498,7 @@ export default async function FormsV2ListPage({ searchParams }: { searchParams: 
 }
 
 function FormRow({
-  def, complete, awaitingCosign, studentsDone, studentsNeeded, totalStudents, flagCount,
+  def, complete, awaitingCosign, studentsDone, studentsNeeded, totalStudents, flagCount, pushed,
 }: {
   def: DefRow;
   complete: boolean;
@@ -506,16 +507,20 @@ function FormRow({
   studentsNeeded: string[];
   totalStudents: number;
   flagCount: number;
+  // The school sent this form to the family (open invite): highlight it as something to complete.
+  pushed: boolean;
 }) {
   // A form waiting on the second guardian's signature is submitted but not
   // fully executed — show it as in-progress, not green "Complete".
   const fullyComplete = complete && !awaitingCosign;
+  const needsAction = pushed && !fullyComplete;
   return (
     <li>
       <Link
         href={`/forms-v2/${def.slug}`}
         className={`flex items-start gap-3 rounded-lg border px-4 py-3 transition ${
           fullyComplete ? 'border-emerald-200 bg-emerald-50/40'
+            : needsAction ? 'border-2 border-amber-300 bg-amber-50 hover:border-amber-400'
             : awaitingCosign ? 'border-amber-200 bg-amber-50/40'
             : 'border-gray-200 bg-white hover:border-gray-300 hover:bg-gray-50'
         }`}
@@ -533,7 +538,12 @@ function FormRow({
           <div className="flex flex-wrap items-baseline justify-between gap-2">
             <h3 className="text-sm font-semibold text-gray-900">{def.display_name}</h3>
             <div className="flex items-center gap-2">
-              {def.is_optional ? (
+              {needsAction ? (
+                <span className="rounded-full bg-amber-200 px-2 py-0.5 text-[10px] font-semibold uppercase tracking-wide text-amber-900">
+                  <Clock className="inline h-3 w-3 mr-0.5" /> Sent by the school &middot; needs to be completed
+                </span>
+              ) : null}
+              {def.is_optional && !needsAction ? (
                 <span className="rounded-full bg-slate-100 px-2 py-0.5 text-[10px] font-medium uppercase tracking-wide text-slate-500">
                   Optional
                 </span>

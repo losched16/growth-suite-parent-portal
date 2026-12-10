@@ -83,12 +83,12 @@ export default async function HomePage() {
     // tuition-setup (FACTS) instructions. We re-show it on Home so a parent
     // who already submitted can come back and find their grade, Student ID,
     // and the payment-portal link any time — not just on the thanks page.
-    query<{ confirmation_message: string | null }>(
-      `SELECT confirmation_message
+    query<{ id: string; confirmation_message: string | null }>(
+      `SELECT id, confirmation_message
          FROM portal_form_definitions
         WHERE school_id = $1 AND is_active = true
           AND confirmation_message IS NOT NULL AND confirmation_message <> ''
-        ORDER BY (category = 'enrollment') DESC, updated_at DESC
+        ORDER BY (category = 'enrollment') DESC, (confirmation_message ILIKE '%facts%') DESC, updated_at DESC
         LIMIT 1`,
       [schoolId],
     ),
@@ -121,9 +121,12 @@ export default async function HomePage() {
   const { rows: enrSubRows } = await query<{ n: string }>(
     `SELECT COUNT(*) AS n FROM portal_form_submissions s
        JOIN portal_form_definitions d ON d.id = s.form_definition_id
-      WHERE s.school_id = $1 AND s.family_id = $2 AND d.category = 'enrollment'
+      WHERE s.school_id = $1 AND s.family_id = $2
+        -- The form that carries the FACTS message counts even if it is filed under another
+        -- category (DGM's agreement is now "admissions", which silently hid this card).
+        AND (d.category = 'enrollment' OR d.id = $3::uuid)
         AND s.status IN ('submitted', 'paid', 'pending_payment', 'legacy_imported')`,
-    [schoolId, familyId],
+    [schoolId, familyId, factsRows.rows[0]?.id ?? null],
   );
   const hasSubmittedEnrollment = Number(enrSubRows[0]?.n ?? 0) > 0;
   const factsAvailable = factsInstructions != null && studentsWithId.length > 0 && hasSubmittedEnrollment;

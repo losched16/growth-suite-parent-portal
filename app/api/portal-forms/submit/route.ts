@@ -875,6 +875,27 @@ export async function POST(request: NextRequest) {
   );
   const submissionId = insRows[0].id;
 
+  // Bell notification with the "set up tuition payments (FACTS)" next step, for forms whose
+  // confirmation message carries those instructions (the enrollment agreement). Best-effort.
+  if (!isAddendum) {
+    try {
+      const nProto = request.headers.get('x-forwarded-proto') ?? 'https';
+      const nHost = request.headers.get('x-forwarded-host') ?? request.headers.get('host') ?? new URL(request.url).host;
+      const { portalBaseForSchool } = await import('@/lib/portal-base');
+      const nBase = await portalBaseForSchool(session.school_id, `${nProto}://${nHost}`);
+      const { notifyFactsNextStep } = await import('@/lib/forms/facts-notification');
+      await notifyFactsNextStep({
+        schoolId: session.school_id,
+        familyId: session.family_id,
+        formName: def.display_name,
+        confirmationMessage: def.confirmation_message,
+        homeUrl: `${nBase}/home`,
+      });
+    } catch (e) {
+      console.error('[portal-forms/submit] facts notification failed:', e);
+    }
+  }
+
   // Send the co-sign request email to Parent 2. AWAITED (not fire-and-forget)
   // so the serverless function can't be frozen before the email actually
   // goes out — this is THE critical email of the flow. The link points at the

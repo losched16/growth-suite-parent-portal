@@ -161,7 +161,17 @@ function deriveEaFallback(eaKey: string, ctx: PrefillContext): string {
   const base = eaKey.slice(3);
   const direct = m(base);
   if (direct) return direct;
-  if (base === 'enrollment_start_date') return m('current_year_enrollment_start_date');
+  if (base === 'enrollment_start_date') {
+    const cur = m('current_year_enrollment_start_date');
+    if (cur) return cur;
+    // A NEW child (Pre-Enrolled / Pending / no status yet) has no enrollment start date until the
+    // office sets one — the date the school types into "Initial Start Date" is their start date, so
+    // carry it onto the agreement. Enrolled children keep their own enrollment start date only
+    // (their initial date can be years old).
+    const status = m('enrollment_status').toLowerCase();
+    if (!status || status === 'pre-enrolled' || status === 'pending') return m('initial_start_date');
+    return '';
+  }
   if (base === 'ldma') return m('legal_authority');
   return '';
 }

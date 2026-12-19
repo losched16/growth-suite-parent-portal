@@ -9,7 +9,7 @@
     "lint": "eslint",
     "test:votel": "node --experimental-strip-types --disable-warning=ExperimentalWarning --test lib/votel/__tests__/*.test.ts",
     "test:votel:db": "node --experimental-strip-types --disable-warning=ExperimentalWarning --import ./lib/votel/__tests__/db/register-alias.mjs --test lib/votel/__tests__/db/db.test.ts",
-    "test:m1": "node --experimental-strip-types --disable-warning=ExperimentalWarning --test lib/guardian-access/__tests__/*.test.ts lib/school-data/__tests__/*.test.ts lib/votel-events/__tests__/*.test.ts"
+    "test:m1": "node --experimental-strip-types --disable-warning=ExperimentalWarning --test lib/guardian-access/__tests__/*.test.ts lib/school-data/__tests__/*.test.ts lib/votel-events/__tests__/*.test.ts lib/native-sync/__tests__/*.test.ts"
   },
   "dependencies": {
     "@stripe/react-stripe-js": "^6.3.0",

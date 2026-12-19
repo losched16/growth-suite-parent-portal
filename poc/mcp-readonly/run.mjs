@@ -79,6 +79,32 @@ try {
     const r = await guardedCall(client, tools, tool, argJson ? JSON.parse(argJson) : {});
     save(`call.${tool}.${Date.now()}.json`, r);
     console.log('shape:', JSON.stringify(shape(r)));
+  } else if (cmd === 'verify') {
+    // verify <tool> '<config json>' -- read-only checks of structure, timestamps, filters, pagination, stability.
+    // config: { base:{}, limitKey, cursorKey, nextCursorPath, itemsPath, idPath, updatedPath, createdPath, sinceArgs:{...}, sinceValue }
+    const c = JSON.parse(argJson); const get = (o, p) => p.split('.').reduce((a, k) => (a == null ? undefined : a[k]), o);
+    const parse = (r) => { if (r.structuredContent !== undefined) return { kind: 'structuredContent', data: r.structuredContent };
+      const t = (r.content ?? []).find((b) => b.type === 'text')?.text; try { return { kind: 'json_in_text', data: JSON.parse(t) }; } catch { return { kind: 'formatted_text', data: null }; } };
+    const page = async (extra) => { const r = await guardedCall(client, tools, tool, { ...c.base, ...extra }); const p = parse(r);
+      if (p.kind === 'formatted_text') throw new Error('FORMATTED_TEXT: response is not JSON; adapter would need brittle text parsing'); return { kind: p.kind, items: get(p.data, c.itemsPath) ?? [], next: get(p.data, c.nextCursorPath) ?? null, raw: p.data }; };
+    const walk = async (limit) => { const ids = []; const kinds = new Set(); const items = []; let cur = null; let pages = 0;
+      do { const pg = await page({ ...(limit ? { [c.limitKey]: limit } : {}), ...(cur ? { [c.cursorKey]: cur } : {}) }); kinds.add(pg.kind); pages++;
+        for (const it of pg.items) { ids.push(get(it, c.idPath)); items.push(it); } cur = pg.next; } while (cur && pages < 200);
+      return { ids, items, pages, kinds: [...kinds] }; };
+    const full = await walk(null); const l1 = await walk(1); const l2 = await walk(2); const again = await walk(null);
+    const uniq = (a) => new Set(a).size; const same = (a, b) => a.length === b.length && [...a].sort().every((x, i) => x === [...b].sort()[i]);
+    console.log('response kind:', full.kinds.join(','));
+    console.log(`records: full=${full.ids.length} (unique ${uniq(full.ids)}), limit1 pages=${l1.pages} ids=${l1.ids.length} (unique ${uniq(l1.ids)}), limit2 pages=${l2.pages} ids=${l2.ids.length} (unique ${uniq(l2.ids)})`);
+    console.log('PAGINATION limit1 == full set:', same(l1.ids, full.ids), '| limit2 == full set:', same(l2.ids, full.ids), '| duplicates:', l1.ids.length - uniq(l1.ids) + l2.ids.length - uniq(l2.ids));
+    console.log('STABLE repeat read:', same(again.ids, full.ids));
+    const withTs = (k) => full.items.filter((i) => get(i, k)).length;
+    console.log(`TIMESTAMPS in raw list items: created_at ${c.createdPath ? withTs(c.createdPath) : 'n/a'}/${full.items.length}, updated_at ${c.updatedPath ? withTs(c.updatedPath) : 'n/a'}/${full.items.length}`);
+    if (c.sinceArgs && c.updatedPath) {
+      const f = await walk(null).then(async () => { const ids = []; let cur = null, n = 0; do { const pg = await page({ ...c.sinceArgs, ...(cur ? { [c.cursorKey]: cur } : {}) }); pg.items.forEach((i) => ids.push(get(i, c.idPath))); cur = pg.next; n++; } while (cur && n < 200); return ids; });
+      const expected = full.items.filter((i) => get(i, c.updatedPath) && get(i, c.updatedPath) > c.sinceValue).map((i) => get(i, c.idPath));
+      console.log('FILTER parity (server filter vs local filter on raw updated_at):', same(f, expected), `server=${f.length} local=${expected.length}`);
+    } else console.log('FILTER parity: NOT RUN (needs sinceArgs and updatedPath; timestamps may be absent from list output)');
+    save('verify.summary.json', { kinds: full.kinds, counts: { full: full.ids.length, l1: l1.ids.length, l2: l2.ids.length } });
   } else { console.error('Usage: discover | call <tool> <json>'); process.exitCode = 2; }
 } catch (e) { console.error(classify(e)); process.exitCode = 1; }
 finally { try { await session?.transport?.terminateSession?.(); } catch {} try { await session?.client?.close(); } catch {} }

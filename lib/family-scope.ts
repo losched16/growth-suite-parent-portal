@@ -8,6 +8,8 @@
 // across sync rebuilds via DATA_PRESERVE.
 
 import { query } from '@/lib/db';
+import { decideAccess, type GuardianPermission } from '@/lib/guardian-access/policy';
+import { loadAccessMode, loadGuardianRows } from '@/lib/guardian-access/pg';
 
 // null = unrestricted (no assignment rows). Array = ONLY these ids.
 export async function allowedStudentIds(parentId: string): Promise<string[] | null> {
@@ -27,7 +29,16 @@ export function filterStudents<T extends { id: string }>(students: T[], allowed:
 
 // Guard for single-student actions (check-in, form submit, upload):
 // throws away nothing, just answers "may this parent act on this kid".
-export async function parentMayAccessStudent(parentId: string, studentId: string): Promise<boolean> {
+//
+// Per-school mode (schools.settings.guardian_access_mode, see lib/guardian-access/policy.ts):
+//   'legacy' (default, every school today) — the rule above, unchanged.
+//   'strict' — default-deny: needs an explicit, active guardian_student_access row with `permission`.
+export async function parentMayAccessStudent(parentId: string, studentId: string, permission: GuardianPermission = 'view_student'): Promise<boolean> {
+  const m = await loadAccessMode(parentId);
+  if (m && m.mode === 'strict') {
+    const rows = await loadGuardianRows(parentId, m.schoolId);
+    return decideAccess({ mode: 'strict', schoolId: m.schoolId, parentId, studentId, permission, rows, legacyAssignedStudentIds: null, now: new Date() }).allowed;
+  }
   const allowed = await allowedStudentIds(parentId);
   return allowed === null || allowed.includes(studentId);
 }

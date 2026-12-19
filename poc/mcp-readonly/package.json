@@ -1,0 +1,8 @@
+{
+  "name": "gs-mcp-readonly-poc",
+  "private": true,
+  "type": "module",
+  "description": "Isolated READ-ONLY MCP connectivity proof of concept. Not part of the app build; not deployed.",
+  "scripts": { "poc": "node run.mjs" },
+  "dependencies": { "@modelcontextprotocol/sdk": "1.32.2" }
+}

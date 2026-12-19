@@ -14,7 +14,7 @@
 
 import type { GuardianPermission } from '../guardian-access/policy.ts';
 
-export type AdapterKind = 'legacy-contact-slots' | 'read-model' | 'object-api';
+export type AdapterKind = 'legacy-contact-slots' | 'read-model' | 'object-api' | 'native-mcp';
 
 export interface PortContext { schoolId: string; parentId: string }
 
@@ -37,6 +37,21 @@ export interface EnrollmentRecord {
   enrollmentId: string;
   studentKey: string;            // the id the adapter resolves students by (portalStudentId for legacy)
   academicYear: string;
+  status: string | null;
+  source: AdapterKind;
+  /** Native-object adapters only (all optional; legacy never sets them). */
+  permanentEnrollmentId?: string | null;
+  votelObjectId?: string | null;
+  studentObjectId?: string | null;       // native Student record UUID (authoritative internal relationship)
+  applicationObjectId?: string | null;
+  priorEnrollmentObjectId?: string | null;
+}
+
+export interface ApplicationRecord {
+  applicationKey: string;                // permanent Application ID where present, else native id
+  permanentApplicationId: string | null;
+  votelObjectId: string | null;
+  studentObjectId: string | null;
   status: string | null;
   source: AdapterKind;
 }
@@ -62,4 +77,6 @@ export interface SchoolDataPort {
   getStudent(ctx: PortContext, studentKey: string, permission?: GuardianPermission): Promise<StudentRecord | null>;
   /** Throws SchoolDataError('not_supported') where the adapter cannot provide enrollments. */
   listEnrollments(ctx: PortContext, studentKey: string): Promise<EnrollmentRecord[]>;
+  /** Optional: adapters with `capabilities.applications` implement it. Same access rules as getStudent. */
+  listApplications?(ctx: PortContext, studentKey: string): Promise<ApplicationRecord[]>;
 }

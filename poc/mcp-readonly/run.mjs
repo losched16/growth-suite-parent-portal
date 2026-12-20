@@ -19,7 +19,7 @@ if (u.protocol !== 'https:' || u.hostname !== 'login.mygrowthsuite.com') { conso
 
 const scrub = (s) => String(s).split(key).join('[KEY]')
   .replace(/Bearer\s+[A-Za-z0-9._~+\/-]+=*/gi, 'Bearer [REDACTED]')
-  .replace(/[\w.+-]+@[\w-]+\.[\w.-]+/g, '[email]').replace(/\+?\d[\d\s().-]{8,}\d/g, '[phone]');
+  .replace(/[\w.+-]+@[\w-]+\.[\w.-]+/g, '[email]').replace(/(?<![\w-])(?:\+\d[\d\s().-]{8,}\d|\(\d{3}\)\s?\d{3}[\s.-]\d{4}|\d{3}[\s.-]\d{3}[\s.-]\d{4})(?![\w-])/g, '[phone]');
 const sanitize = (v) => JSON.parse(scrub(JSON.stringify(v)));
 mkdirSync('out', { recursive: true });
 const save = (name, data) => writeFileSync(`out/${name}`, scrub(JSON.stringify(data, null, 2)), { mode: 0o600 });

@@ -14,4 +14,4 @@ Safety: host pinned to `login.mygrowthsuite.com`; `callTool` only for `get_custo
 ## Verified so far (no credentials were available in this session)
 - `mycrm-mcp@2.0.1` (npm, maintainer votel, MIT, 7.5 KB source, one dependency: the MCP SDK `^1.29.0`) is a **thin stdio proxy**: it opens a Streamable HTTP client to `${API_URL}/mcp` with `Authorization: Bearer <API_KEY>` and forwards `tools/list` / `tools/call` verbatim. It defines no tools itself; the catalog is filtered server-side by the key's role. No AI/LLM dependency, no install scripts, no network calls other than that endpoint.
 - Therefore the vendor's own client authenticates the remote endpoint with an API key sent as a Bearer token. This is evidence, not documentation of remote use; confirm with Votel.
-- Live results (Tests A-R and the incremental-sync checks via `node run.mjs verify`): **NOT RUN** until the credentials are provided.
+- Live results: see `docs/votel/MCP-POC-RESULTS.md` (connect/list/get/filters/paging run; responses are formatted text so `verify` aborts as designed; the key's tool catalog is NOT read-only).

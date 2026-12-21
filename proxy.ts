@@ -50,6 +50,8 @@ export const config = {
     // proxy fires first, it sees no cookie yet and bounces the admin
     // to /login — exactly what View as parent is designed to avoid.
     //
+    // `enrollment-demo` + `api/enrollment-demo`: the SYNTHETIC-data enrollment demo has its own signed demo cookie and 404s unless
+    // lib/school-data/fixture-guard.ts allows it (flag + never production + synthetic schools only). It never touches a portal session.
     // `api/demo-login` is excluded for the same reason: it's a zero-login
     // bypass that mints a parent session for a "(DEMO)"-guarded family and
     // redirects to /. Without this exclusion the proxy sees no cookie yet
@@ -71,6 +73,6 @@ export const config = {
     // `api/portal-forms/resend-office-notice` excluded: operator replay
     // tool, self-authenticated via HMAC of the platform secret (no
     // parent session involved).
-    '/((?!login|apply|api/apply|forgot-password|reset-password|api/auth|api/admin-impersonate|api/demo-login|api/dev|api/webhooks|api/cron|kiosk|api/kiosk|pay|api/billing/public|cosign|api/portal-forms/cosign|api/portal-forms/resend-office-notice|_next/static|_next/image|favicon.ico|robots.txt).*)',
+    '/((?!login|apply|api/apply|forgot-password|reset-password|api/auth|api/admin-impersonate|api/demo-login|enrollment-demo|api/enrollment-demo|api/dev|api/webhooks|api/cron|kiosk|api/kiosk|pay|api/billing/public|cosign|api/portal-forms/cosign|api/portal-forms/resend-office-notice|_next/static|_next/image|favicon.ico|robots.txt).*)',
   ],
 };

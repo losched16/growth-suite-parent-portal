@@ -14,7 +14,7 @@
 
 import type { GuardianPermission } from '../guardian-access/policy.ts';
 
-export type AdapterKind = 'legacy-contact-slots' | 'read-model' | 'object-api' | 'native-mcp';
+export type AdapterKind = 'legacy-contact-slots' | 'read-model' | 'object-api' | 'native-mcp' | 'fixture';
 
 export interface PortContext { schoolId: string; parentId: string }
 
@@ -45,6 +45,10 @@ export interface EnrollmentRecord {
   studentObjectId?: string | null;       // native Student record UUID (authoritative internal relationship)
   applicationObjectId?: string | null;
   priorEnrollmentObjectId?: string | null;
+  /** Targeting facts for requirement resolution (native Enrollment fields). null/undefined = not recorded; never guessed. */
+  program?: string | null;
+  gradeAtEntry?: string | null;
+  enrollmentType?: 'new' | 'returning' | null;
 }
 
 export interface ApplicationRecord {

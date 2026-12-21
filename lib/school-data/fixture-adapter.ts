@@ -21,7 +21,7 @@ export function createFixturePort(data: FixtureData, now: () => Date = () => new
   const may = (ctx: PortContext, s: FxStudent, permission: GuardianPermission) =>
     guardianOk(ctx) && s.schoolId === ctx.schoolId && validStudent(s) &&
     decideAccess({ mode: 'strict', schoolId: ctx.schoolId, parentId: ctx.parentId, studentId: s.portalId, permission, rows: data.accessRows.filter((r) => r.parentId === ctx.parentId), legacyAssignedStudentIds: null, now: now() }).allowed;
-  const toStudent = (s: FxStudent): StudentRecord => ({ portalStudentId: s.portalId, permanentStudentId: s.permanentId, votelObjectId: s.objectId, schoolId: s.schoolId, firstName: s.firstName, lastName: s.lastName, grade: s.grade, status: s.status, source: 'fixture' });
+  const toStudent = (s: FxStudent): StudentRecord => ({ portalStudentId: s.portalId, permanentStudentId: s.permanentId, votelObjectId: s.objectId, schoolId: s.schoolId, firstName: s.firstName, lastName: s.lastName, grade: s.grade, status: s.status, dateOfBirth: s.dateOfBirth, source: 'fixture' });
   const toEnrollment = (e: FxEnrollment, s: FxStudent): EnrollmentRecord => ({
     enrollmentId: e.permanentId, studentKey: s.portalId, academicYear: e.academicYear, status: e.status, source: 'fixture',
     permanentEnrollmentId: e.permanentId, votelObjectId: e.objectId, studentObjectId: e.studentObjectId, priorEnrollmentObjectId: e.priorEnrollmentObjectId,
@@ -32,6 +32,10 @@ export function createFixturePort(data: FixtureData, now: () => Date = () => new
   return {
     kind: 'fixture',
     capabilities: { enrollments: true, applications: false, writes: false },
+    async getGuardianProfile(ctx) {
+      const g = data.guardians.find((x) => x.parentId === ctx.parentId && x.schoolId === ctx.schoolId);      // self only, school-scoped
+      return g ? { parentId: g.parentId, fullName: g.name, email: g.email, phone: g.phone } : null;
+    },
     async listStudentsForGuardian(ctx) { return data.students.filter((s) => may(ctx, s, 'view_student')).map(toStudent); },
     async getStudent(ctx, studentKey, permission = 'view_student') {
       const s = byKey(studentKey);

@@ -3,7 +3,7 @@ import Link from 'next/link';
 import { demo, demoGuardian } from '@/lib/enrollment-demo/context';
 import { DEMO_COOKIE } from '@/lib/enrollment-demo/session';
 import { loadChildren } from '@/lib/enrollment-requirements/service';
-import { GUARDIANS, SCHOOLS } from '@/lib/school-data/fixtures/synthetic-schools';
+import { GUARDIANS, SCHOOLS, STAFF_USERS } from '@/lib/school-data/fixtures/synthetic-schools';
 
 const PERSONAS: Record<string, string> = {
   'Ana Rivera': 'Two children (new Kindergartner + returning 3rd grader)', 'Ben Rivera': 'Co-guardian; access to Sofia revoked',
@@ -28,6 +28,13 @@ export default async function Page({ searchParams }: { searchParams: Promise<{ s
                 <div className="mt-2 text-sm text-slate-700">{PERSONAS[x.name]}</div>
               </a>
             </li>
+          ))}
+        </ul>
+        <h2 className="mt-8 text-lg font-semibold">Or sign in as synthetic school staff</h2>
+        <p className="mt-1 text-sm text-slate-600">Isolated review interface. Staff can approve, request corrections or waive; guardians cannot.</p>
+        <ul className="mt-3 grid gap-3 sm:grid-cols-2">
+          {STAFF_USERS.map((x) => (
+            <li key={x.staffId}><a href={`/api/enrollment-demo/login?staff=${x.staffId}`} data-testid={`staff-${x.staffId}`} className="block rounded-xl border bg-white p-4 shadow-sm hover:border-indigo-400"><div className="font-medium">{x.name}</div><div className="text-xs text-slate-500">{SCHOOLS.find((s) => s.id === x.schoolId)?.name}</div></a></li>
           ))}
         </ul>
       </section>

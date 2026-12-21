@@ -30,6 +30,8 @@ export interface StudentRecord {
   lastName: string;
   grade: string | null;
   status: string | null;
+  /** ISO date (YYYY-MM-DD) when known. Only ever returned to guardians authorized for this student. */
+  dateOfBirth?: string | null;
   source: AdapterKind;
 }
 
@@ -72,6 +74,9 @@ export class SchoolDataError extends Error {
   constructor(code: PortErrorCode) { super(`school-data:${code}`); this.name = 'SchoolDataError'; this.code = code; }
 }
 
+/** The SIGNED-IN guardian's own profile (never another guardian's). */
+export interface GuardianProfile { parentId: string; fullName: string; email: string | null; phone: string | null }
+
 export interface SchoolDataPort {
   readonly kind: AdapterKind;
   readonly capabilities: PortCapabilities;
@@ -82,5 +87,7 @@ export interface SchoolDataPort {
   /** Throws SchoolDataError('not_supported') where the adapter cannot provide enrollments. */
   listEnrollments(ctx: PortContext, studentKey: string): Promise<EnrollmentRecord[]>;
   /** Optional: adapters with `capabilities.applications` implement it. Same access rules as getStudent. */
+  /** Optional: the authenticated guardian's own profile, for prefill. */
+  getGuardianProfile?(ctx: PortContext): Promise<GuardianProfile | null>;
   listApplications?(ctx: PortContext, studentKey: string): Promise<ApplicationRecord[]>;
 }

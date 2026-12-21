@@ -1,0 +1,23 @@
+PASS Ana sees Mateo first Mateo Rivera
+PASS identity prefilled + locked 
+PASS guardian name prefilled 
+PASS required errors shown 
+PASS invalid phone rejected 
+PASS emergency auto-completed 
+PASS forged locked identity rejected Some information is set by the school and can’t be changed here.
+PASS handbook ack completed 
+PASS ack evidence shows template version 
+PASS in progress after draft 
+PASS draft restored on reopen 
+PASS health submitted awaiting review 
+PASS corrections need parent-visible explanation 
+PASS parent sees Needs attention 
+PASS parent sees explanation, not internal note 
+PASS resubmitted label 
+PASS both attempts preserved 
+PASS internal note visible to staff 
+PASS health completed after approval 
+PASS Uma (no access) real HTTP 404 404
+PASS view-only guardian: no Start buttons 
+PASS staff unknown assignment 404 
+PASS other school staff sees only their queue 

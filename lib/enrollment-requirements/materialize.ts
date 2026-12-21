@@ -18,7 +18,7 @@ export async function materializeAssignments(repo: RequirementRepo, i: Materiali
     id: randomUUID(), schoolId: i.facts.schoolId, studentObjectId: i.facts.studentObjectId, studentPermanentId: i.studentPermanentId,
     enrollmentObjectId: i.facts.enrollmentObjectId, enrollmentPermanentId: i.enrollmentPermanentId,
     packetId: i.packet.id, packetVersion: i.packet.version, requirementKey: template.key, template: structuredClone(template),
-    state: 'not_started', dueDate: template.dueDate ?? null, origin, assignedAt: i.now, completedAt: null, completedByKind: null, waiverReason: null, evidence: [],
+    state: 'not_started', dueDate: template.dueDate ?? null, origin, assignedAt: i.now, completedAt: null, completedByKind: null, waiverReason: null, evidence: [], satisfiedBySubmissionId: null,
   }));
   return { created: await repo.insertAssignments(rows), issues: r.unresolved };
 }

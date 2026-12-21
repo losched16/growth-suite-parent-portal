@@ -105,6 +105,65 @@ create table if not exists enrollment_requirement_exception (
 );
 create index if not exists enrollment_requirement_exception_idx on enrollment_requirement_exception (school_id, student_object_id);
 
+-- Guardian form submissions (S3). Append-only evidence: a correction loop creates a NEW attempt, never edits an old one.
+create table if not exists enrollment_requirement_submission (
+  id                      uuid primary key default gen_random_uuid(),
+  school_id               uuid not null references schools(id) on delete cascade,
+  assignment_id           uuid not null references enrollment_requirement(id) on delete cascade,
+  enrollment_object_id    text not null,
+  student_object_id       text not null,
+  student_permanent_id    text not null,
+  enrollment_permanent_id text not null,
+  submitted_by            text not null,
+  at                      timestamptz not null,
+  attempt                 integer not null check (attempt >= 1),
+  idempotency_key         text not null check (length(idempotency_key) between 8 and 128),   -- single-use form token nonce: replay-safe
+  form_ref                text not null,
+  form_version            text not null,             -- exact native form version the guardian saw
+  schema_hash             text not null,
+  content_hash            text not null,             -- hash of the static text shown (e.g. handbook statement)
+  answers                 jsonb not null,
+  locked_keys             jsonb not null default '[]'::jsonb,
+  proposed_changes        jsonb not null default '[]'::jsonb,   -- proposals only; never applied to native Student records
+  unique (assignment_id, attempt),
+  unique (assignment_id, idempotency_key)
+);
+create or replace function enrollment_submission_append_only() returns trigger language plpgsql as $$
+begin raise exception 'enrollment_requirement_submission is append-only'; end $$;
+drop trigger if exists enrollment_submission_append_only on enrollment_requirement_submission;
+create trigger enrollment_submission_append_only before update on enrollment_requirement_submission for each row execute function enrollment_submission_append_only();
+
+-- The one submission whose approval satisfies the requirement (set atomically with the state change).
+alter table enrollment_requirement add column if not exists satisfied_by_submission_id uuid;
+
+-- Partial answers saved by the guardian ("finish later"). Mutable by design; never counts as evidence.
+create table if not exists enrollment_requirement_draft (
+  school_id     uuid not null references schools(id) on delete cascade,
+  assignment_id uuid not null references enrollment_requirement(id) on delete cascade,
+  answers       jsonb not null,
+  saved_by      text not null,
+  at            timestamptz not null,
+  primary key (assignment_id)
+);
+
+-- Internal staff notes: SEPARATE table, staff-only API; guardian code paths never read it. Append-only.
+create table if not exists enrollment_requirement_staff_note (
+  id            uuid primary key,
+  school_id     uuid not null references schools(id) on delete cascade,
+  assignment_id uuid not null references enrollment_requirement(id) on delete cascade,
+  staff_id      text not null,
+  at            timestamptz not null,
+  event         text not null,
+  note          text not null check (length(trim(note)) > 0)
+);
+create or replace function enrollment_staff_note_append_only() returns trigger language plpgsql as $$
+begin raise exception 'enrollment_requirement_staff_note is append-only'; end $$;
+drop trigger if exists enrollment_staff_note_append_only on enrollment_requirement_staff_note;
+create trigger enrollment_staff_note_append_only before update on enrollment_requirement_staff_note for each row execute function enrollment_staff_note_append_only();
+
+alter table enrollment_requirement_draft enable row level security;
+alter table enrollment_requirement_staff_note enable row level security;
+alter table enrollment_requirement_submission enable row level security;
 alter table enrollment_packet enable row level security;
 alter table enrollment_requirement enable row level security;
 alter table enrollment_requirement_history enable row level security;

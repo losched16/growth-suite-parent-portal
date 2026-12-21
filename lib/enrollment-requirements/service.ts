@@ -53,7 +53,8 @@ export async function loadEnrollmentView(
     const issues: Issue[] = [];
     let rows = enrObj ? await deps.repo.listAssignments(ctx.schoolId, enrObj) : [];
     // cross-check: every assignment must belong to this exact student + enrollment; anything else is dropped and reported
-    const good = rows.filter((a) => a.enrollmentObjectId === enrObj && a.studentObjectId === student.votelObjectId && a.schoolId === ctx.schoolId);
+    const good = rows.filter((a) => a.enrollmentObjectId === enrObj && a.studentObjectId === student.votelObjectId && a.schoolId === ctx.schoolId
+      && a.studentPermanentId === student.permanentStudentId && a.enrollmentPermanentId === selected.permanentEnrollmentId);   // native UUID AND permanent business id must both agree
     if (good.length !== rows.length) issues.push({ code: 'assignment_identity_mismatch', detail: String(rows.length - good.length) });
     rows = good;
     const views = viewAssignments(rows, deps.now);

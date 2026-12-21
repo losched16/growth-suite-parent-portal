@@ -27,7 +27,7 @@ export function validateTemplate(t: RequirementTemplate): Issue[] {
   if (t.dueDate !== undefined && (!DATE_RE.test(t.dueDate) || Number.isNaN(Date.parse(t.dueDate)))) at('bad_due_date');
   for (const [dim, vals] of Object.entries(t.applies)) if (vals !== undefined && (!Array.isArray(vals) || vals.some((v) => typeof v !== 'string' || !v.trim()))) at('bad_applies', dim);
   if (t.applies.enrollmentTypes?.some((e) => e !== 'new' && e !== 'returning')) at('bad_applies', 'enrollmentTypes');
-  if (t.kind === 'native_form' && !t.ref?.formRef) at('missing_ref', 'native_form needs ref.formRef');
+  if (t.kind === 'native_form' && (!t.ref?.formRef || !t.ref?.formVersion)) at('missing_ref', 'native_form needs ref.formRef and ref.formVersion (pins one native form version)');
   return out;
 }
 

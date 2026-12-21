@@ -4,7 +4,10 @@ import { ACCESS_ROWS, ENROLLMENTS, GUARDIANS, STUDENTS, type FxGuardian } from '
 import { buildSyntheticRequirements } from '../school-data/fixtures/seed-requirements.ts';
 import type { InMemoryRequirementRepo } from '../enrollment-requirements/repo.ts';
 import { fixtureAvailability, fixtureAllowedFor } from '../school-data/fixture-guard.ts';
-import { readGuardian } from './session.ts';
+import { readGuardian, readStaff } from './session.ts';
+import { syntheticNativeCatalog } from '../enrollment-requirements/native-forms.ts';
+import { isSyntheticStaff, type FxStaff } from '../school-data/fixtures/synthetic-schools.ts';
+import type { ActionDeps } from '../enrollment-requirements/actions.ts';
 import type { SchoolDataPort } from '../school-data/port.ts';
 
 export const demoEnabled = () => fixtureAvailability(process.env).available;
@@ -18,4 +21,13 @@ export async function demo(): Promise<Demo> {
 export function demoGuardian(cookie: string | undefined): FxGuardian | null {
   const g = readGuardian(cookie);
   return g && fixtureAllowedFor(process.env, g.schoolId) ? g : null;
+}
+
+export async function actionDeps(): Promise<ActionDeps> {
+  const d = await demo();
+  return { port: d.port, repo: d.repo, forms: syntheticNativeCatalog, now: () => new Date(), tokenSecret: process.env.PARENT_SESSION_SECRET || 'synthetic-demo-only', staffDirectory: isSyntheticStaff };
+}
+export function demoStaff(cookie: string | undefined): FxStaff | null {
+  const s = readStaff(cookie);
+  return s && fixtureAllowedFor(process.env, s.schoolId) ? s : null;
 }

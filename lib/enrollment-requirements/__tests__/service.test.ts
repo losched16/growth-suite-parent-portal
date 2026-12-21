@@ -29,8 +29,8 @@ test('children page data: Ana sees two kids with current-year enrollment; Uma se
 
 test('siblings have DIFFERENT requirements (new vs returning, grade-targeted)', async () => {
   const mateo = await view(F.ANA, F.MATEO), sofia = await view(F.ANA, F.SOFIA);
-  assert.deepEqual(keys(mateo), ['application_fee', 'deposit', 'enrollment_agreement', 'fa_application', 'handbook_ack', 'health_form', 'immunization_records', 'media_release', 'tuition_setup']);
-  assert.deepEqual(keys(sofia), ['deposit', 'enrollment_agreement', 'fa_application', 'grade_placement_verification', 'handbook_ack', 'health_form', 'media_release', 'reenrollment_contract', 'tuition_setup']);
+  assert.deepEqual(keys(mateo), ['application_fee', 'deposit', 'emergency_contact', 'enrollment_agreement', 'fa_application', 'handbook_ack', 'immunization_records', 'media_release', 'student_health', 'tuition_setup']);
+  assert.deepEqual(keys(sofia), ['deposit', 'emergency_contact', 'enrollment_agreement', 'fa_application', 'grade_placement_verification', 'handbook_ack', 'media_release', 'reenrollment_contract', 'student_health', 'tuition_setup']);
   assert.ok(!keys(sofia).includes('application_fee') && !keys(mateo).includes('reenrollment_contract'));
 });
 
@@ -39,7 +39,7 @@ test('one student, multiple academic-year enrollments: selection works, years ar
   assert.ok(cur.status === 'ok' && cur.selected.academicYear === '2026-2027' && cur.enrollments.length === 2);
   const prior = await view(F.ANA, F.SOFIA, F.E_SOFIA_PRIOR);
   assert.ok(prior.status === 'ok' && prior.selected.academicYear === '2025-2026');
-  assert.deepEqual(keys(prior), ['enrollment_agreement', 'health_form']);
+  assert.deepEqual(keys(prior), ['emergency_contact', 'enrollment_agreement']);
   assert.ok(prior.status === 'ok' && prior.progress.allRequiredSatisfied && prior.progress.percent === 100);
 });
 
@@ -51,17 +51,17 @@ test('returning vs new student carry the right type, and facts drive requirement
 
 test('enrollment with completed AND outstanding requirements; every state shown correctly', async () => {
   const m = await view(F.ANA, F.MATEO);
-  assert.equal(state(m, 'health_form'), 'completed'); assert.equal(state(m, 'enrollment_agreement'), 'under_review');
+  assert.equal(state(m, 'emergency_contact'), 'not_started'); assert.equal(state(m, 'enrollment_agreement'), 'under_review');
   assert.equal(state(m, 'immunization_records'), 'corrections_required'); assert.equal(state(m, 'application_fee'), 'completed'); assert.equal(state(m, 'handbook_ack'), 'not_started');
   assert.ok(m.status === 'ok');
   if (m.status === 'ok') {
-    assert.equal(m.progress.completed, 2); assert.equal(m.progress.inReview, 1); assert.equal(m.progress.correctionsRequired, 1); assert.equal(m.progress.allRequiredSatisfied, false);
+    assert.equal(m.progress.completed, 1); assert.equal(m.progress.inReview, 1); assert.equal(m.progress.correctionsRequired, 1); assert.equal(m.progress.allRequiredSatisfied, false);
     assert.equal(m.progress.overdue, 1);                                   // immunization due 5 days ago
     assert.deepEqual(m.requirements.find((v) => v.assignment.requirementKey === 'tuition_setup')!.blockedBy, ['enrollment_agreement']);
     assert.equal(m.requirements.find((v) => v.assignment.requirementKey === 'fa_application')!.assignment.template.required, false);
   }
   const s = await view(F.ANA, F.SOFIA);
-  assert.deepEqual(['enrollment_agreement', 'health_form', 'reenrollment_contract', 'deposit', 'grade_placement_verification'].map((k) => state(s, k)), ['completed', 'in_progress', 'completed', 'waived', 'expired']);
+  assert.deepEqual(['enrollment_agreement', 'student_health', 'emergency_contact', 'reenrollment_contract', 'deposit', 'grade_placement_verification'].map((k) => state(s, k)), ['completed', 'submitted', 'completed', 'completed', 'waived', 'expired']);
 });
 
 test('versioning: Noah stays on packet v1 after v2 is published; individual exception removes the deposit', async () => {

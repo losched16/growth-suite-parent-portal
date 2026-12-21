@@ -9,6 +9,7 @@ import { CheckCircle2, Circle, FileText, History, Clock, Lock } from 'lucide-rea
 import { requireParent } from '@/lib/identity';
 import { loadSchoolSettings } from '@/lib/school-settings';
 import { loadStudentsForFamily } from '@/lib/family-data';
+import { formSlugsAllowedBeforeEnrolled } from '@/lib/enrollment-gate';
 import { query } from '@/lib/db';
 import { loadApplicantStudentConfig } from '@/lib/forms/applicant-student';
 import { loadApplicantStepsState } from '@/lib/forms/applicant-next-steps';
@@ -252,8 +253,12 @@ export default async function FormsV2ListPage({ searchParams }: { searchParams: 
   // Filter out forms that apply to nobody (e.g. K-only form in a
   // family with only Primary kids). A pushed form (open invite) always
   // stays visible.
+  // Pre-enrolled families (no Enrolled child yet) see only the school's allowed
+  // forms (e.g. the enrollment agreement) until a child is moved to Enrolled.
+  const preEnrolledAllow = await formSlugsAllowedBeforeEnrolled(id.parent.school_id, id.parent.family_id);
   const visibleDefs = defs.filter((d) => {
     if (invitesByForm.has(d.id)) return true;
+    if (preEnrolledAllow && !preEnrolledAllow.has(d.slug)) return false;
     if (familyExcluded(d)) return false;
     if (!d.per_student) return true;
     if (!d.applies_to) return true;
@@ -371,7 +376,9 @@ export default async function FormsV2ListPage({ searchParams }: { searchParams: 
           <h1 className="text-2xl font-semibold text-gray-900">Forms</h1>
           <p className="mt-1 text-sm text-gray-600">
             {total === 0
-              ? 'No forms configured by your school yet.'
+              ? (visibleDefs.length === 0
+                  ? 'No forms configured by your school yet.'
+                  : 'Forms your school has sent you are listed below.')
               : `${complete} of ${total} complete (${pct}%) for the ${CURRENT_YEAR} year.`}
           </p>
         </div>
@@ -419,7 +426,7 @@ export default async function FormsV2ListPage({ searchParams }: { searchParams: 
         </div>
       ) : null}
 
-      {total === 0 ? (
+      {visibleDefs.length === 0 && lockedDefs.length === 0 ? (
         <div className="rounded-lg border border-dashed border-gray-300 bg-white p-8 text-center">
           <FileText className="mx-auto mb-3 h-10 w-10 text-gray-300" />
           <h2 className="text-base font-semibold text-gray-900">No forms yet</h2>
@@ -445,6 +452,7 @@ export default async function FormsV2ListPage({ searchParams }: { searchParams: 
                     studentsNeeded={studentsNeeded(def)}
                     totalStudents={def.per_student ? applicableStudents(def).length : students.length}
                     flagCount={flagCountByDefId.get(def.id) ?? 0}
+                    pushed={invitesByForm.has(def.id)}
                   />
                 ))}
               </ul>
@@ -490,7 +498,7 @@ export default async function FormsV2ListPage({ searchParams }: { searchParams: 
 }
 
 function FormRow({
-  def, complete, awaitingCosign, studentsDone, studentsNeeded, totalStudents, flagCount,
+  def, complete, awaitingCosign, studentsDone, studentsNeeded, totalStudents, flagCount, pushed,
 }: {
   def: DefRow;
   complete: boolean;
@@ -499,16 +507,20 @@ function FormRow({
   studentsNeeded: string[];
   totalStudents: number;
   flagCount: number;
+  // The school sent this form to the family (open invite): highlight it as something to complete.
+  pushed: boolean;
 }) {
   // A form waiting on the second guardian's signature is submitted but not
   // fully executed — show it as in-progress, not green "Complete".
   const fullyComplete = complete && !awaitingCosign;
+  const needsAction = pushed && !fullyComplete;
   return (
     <li>
       <Link
         href={`/forms-v2/${def.slug}`}
         className={`flex items-start gap-3 rounded-lg border px-4 py-3 transition ${
           fullyComplete ? 'border-emerald-200 bg-emerald-50/40'
+            : needsAction ? 'border-2 border-amber-300 bg-amber-50 hover:border-amber-400'
             : awaitingCosign ? 'border-amber-200 bg-amber-50/40'
             : 'border-gray-200 bg-white hover:border-gray-300 hover:bg-gray-50'
         }`}
@@ -526,7 +538,12 @@ function FormRow({
           <div className="flex flex-wrap items-baseline justify-between gap-2">
             <h3 className="text-sm font-semibold text-gray-900">{def.display_name}</h3>
             <div className="flex items-center gap-2">
-              {def.is_optional ? (
+              {needsAction ? (
+                <span className="rounded-full bg-amber-200 px-2 py-0.5 text-[10px] font-semibold uppercase tracking-wide text-amber-900">
+                  <Clock className="inline h-3 w-3 mr-0.5" /> Sent by the school &middot; needs to be completed
+                </span>
+              ) : null}
+              {def.is_optional && !needsAction ? (
                 <span className="rounded-full bg-slate-100 px-2 py-0.5 text-[10px] font-medium uppercase tracking-wide text-slate-500">
                   Optional
                 </span>

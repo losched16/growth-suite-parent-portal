@@ -83,12 +83,12 @@ export default async function HomePage() {
     // tuition-setup (FACTS) instructions. We re-show it on Home so a parent
     // who already submitted can come back and find their grade, Student ID,
     // and the payment-portal link any time — not just on the thanks page.
-    query<{ confirmation_message: string | null }>(
-      `SELECT confirmation_message
+    query<{ id: string; confirmation_message: string | null }>(
+      `SELECT id, confirmation_message
          FROM portal_form_definitions
         WHERE school_id = $1 AND is_active = true
           AND confirmation_message IS NOT NULL AND confirmation_message <> ''
-        ORDER BY (category = 'enrollment') DESC, updated_at DESC
+        ORDER BY (category = 'enrollment') DESC, (confirmation_message ILIKE '%facts%') DESC, updated_at DESC
         LIMIT 1`,
       [schoolId],
     ),
@@ -121,12 +121,22 @@ export default async function HomePage() {
   const { rows: enrSubRows } = await query<{ n: string }>(
     `SELECT COUNT(*) AS n FROM portal_form_submissions s
        JOIN portal_form_definitions d ON d.id = s.form_definition_id
-      WHERE s.school_id = $1 AND s.family_id = $2 AND d.category = 'enrollment'
+      WHERE s.school_id = $1 AND s.family_id = $2
+        -- The form that carries the FACTS message counts even if it is filed under another
+        -- category (DGM's agreement is now "admissions", which silently hid this card).
+        AND (d.category = 'enrollment' OR d.id = $3::uuid)
         AND s.status IN ('submitted', 'paid', 'pending_payment', 'legacy_imported')`,
-    [schoolId, familyId],
+    [schoolId, familyId, factsRows.rows[0]?.id ?? null],
   );
   const hasSubmittedEnrollment = Number(enrSubRows[0]?.n ?? 0) > 0;
-  const showFactsCard = factsInstructions != null && studentsWithId.length > 0 && hasSubmittedEnrollment;
+  const factsAvailable = factsInstructions != null && studentsWithId.length > 0 && hasSubmittedEnrollment;
+  // The family can dismiss the card; a small "show again" link brings it back. Wrapped so a
+  // deploy that lands before the table exists just shows the card as before.
+  const factsDismissed = factsAvailable
+    ? await query(`SELECT 1 FROM portal_card_dismissals WHERE family_id = $1 AND card_key = 'facts_setup'`, [familyId])
+        .then((r) => r.rows.length > 0).catch(() => false)
+    : false;
+  const showFactsCard = factsAvailable && !factsDismissed;
   const studentNames = students
     .map((s) => s.preferred_name || s.first_name)
     .join(', ');
@@ -177,8 +187,15 @@ export default async function HomePage() {
                     >
                       <div className="flex items-center justify-between gap-3">
                         <div className="min-w-0">
-                          <div className="text-sm font-medium text-gray-900">{f.display_name}</div>
-                          {f.per_student && f.missing_student_ids.length > 0 ? (
+                          <div className="flex flex-wrap items-center gap-2">
+                            <span className="text-sm font-medium text-gray-900">{f.display_name}</span>
+                            {f.pushed ? (
+                              <span className="rounded-full bg-amber-200 px-2 py-0.5 text-[10px] font-semibold uppercase tracking-wide text-amber-900">
+                                Sent by the school &middot; needs to be completed
+                              </span>
+                            ) : null}
+                          </div>
+                          {f.per_student && f.missing_student_ids.length > 0 && !f.pushed ? (
                             <div className="text-[11px] text-amber-700 mt-0.5">
                               Needed for: {f.missing_student_ids
                                 .map((sid) => studentNameById.get(sid) ?? 'student')
@@ -219,7 +236,15 @@ export default async function HomePage() {
           back for their child's grade, Student ID, and the payment link. */}
       {showFactsCard ? (
         <section className="rounded-lg border border-emerald-200 bg-emerald-50/60 p-4">
-          <h2 className="text-sm font-semibold text-emerald-900">Setting up tuition payments</h2>
+          <div className="flex items-start justify-between gap-3">
+            <h2 className="text-sm font-semibold text-emerald-900">Setting up tuition payments</h2>
+            <form action="/api/portal/dismiss-card" method="POST">
+              <input type="hidden" name="card_key" value="facts_setup" />
+              <button type="submit" className="text-[11px] text-emerald-800/80 underline hover:text-emerald-900" title="Hide this message. You can bring it back from the Home page.">
+                Dismiss
+              </button>
+            </form>
+          </div>
           <div className="mt-2 overflow-hidden rounded-md border border-emerald-200 bg-white">
             <table className="w-full text-sm">
               <thead className="bg-emerald-50 text-left text-[11px] uppercase tracking-wide text-emerald-700">
@@ -244,6 +269,16 @@ export default async function HomePage() {
           </div>
           <p className="mt-3 whitespace-pre-wrap text-sm text-emerald-900"><LinkifyText text={factsInstructions ?? ''} /></p>
         </section>
+      ) : null}
+
+      {factsAvailable && factsDismissed ? (
+        <form action="/api/portal/dismiss-card" method="POST" className="text-right -mt-3">
+          <input type="hidden" name="card_key" value="facts_setup" />
+          <input type="hidden" name="action" value="restore" />
+          <button type="submit" className="text-[11px] text-gray-500 underline hover:text-gray-700">
+            Show tuition payment setup instructions again
+          </button>
+        </form>
       ) : null}
 
       {/* Quick stats grid */}

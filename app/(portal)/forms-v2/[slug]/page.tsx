@@ -114,6 +114,21 @@ export default async function FormPage({
   if (!def || !def.is_active || def.audience === 'staff') notFound();
   // Admissions schools: every form except the application waits for the application.
   if (await isLockedUntilApplication(id.parent.school_id, id.family.id, def.slug)) redirect('/forms-v2');
+  // Pre-enrolled family (no Enrolled child yet): only the school's allowed forms open,
+  // unless this form was pushed to them by invite. Direct links are held back too.
+  {
+    const { formSlugsAllowedBeforeEnrolled } = await import('@/lib/enrollment-gate');
+    const preAllow = await formSlugsAllowedBeforeEnrolled(id.parent.school_id, id.parent.family_id);
+    if (preAllow && !preAllow.has(def.slug)) {
+      const { rows: pushed } = await query(
+        `SELECT 1 FROM enrollment_invites
+          WHERE family_id = $1 AND form_definition_id = $2
+            AND consumed_at IS NULL AND expires_at > now() LIMIT 1`,
+        [id.parent.family_id, def.id],
+      );
+      if (pushed.length === 0) redirect('/forms-v2');
+    }
+  }
 
   // Record that this parent OPENED the form (distinct from submitting), so the
   // forms tracking hub can show engagement for families who haven't submitted

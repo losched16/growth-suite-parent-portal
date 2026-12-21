@@ -270,7 +270,11 @@ export async function loadPendingForms(opts: {
   };
 
   const pending: PendingForm[] = [];
+  // Pre-enrolled family: only the school's allowed forms count as pending (pushed forms always do).
+  const { formSlugsAllowedBeforeEnrolled } = await import('@/lib/enrollment-gate');
+  const preEnrolledAllow = await formSlugsAllowedBeforeEnrolled(opts.schoolId, opts.familyId);
   for (const r of rows) {
+    if (preEnrolledAllow && !preEnrolledAllow.has(r.slug) && !r.has_invite) continue;
     const invite = invitesByForm.get(r.id);
     if (r.per_student) {
       const submitted = new Set(r.submitted_student_ids ?? []);

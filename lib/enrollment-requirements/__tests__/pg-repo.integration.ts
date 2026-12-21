@@ -31,6 +31,8 @@ before(async () => {
   for (const s of F.SCHOOLS) await q('insert into schools (id, name) values ($1,$2)', [s.id, s.name]);
   const sql = readFileSync(new URL('../../../docs/votel/proposed-migrations/m2_001_enrollment_requirements.sql', import.meta.url), 'utf8');
   await pool.query(sql); await pool.query(sql);                                   // idempotent re-apply
+  const sql2 = readFileSync(new URL('../../../docs/votel/proposed-migrations/m2_002_enrollment_documents.sql', import.meta.url), 'utf8');   // S4 (also proposed, local only)
+  await pool.query(sql2); await pool.query(sql2);
 });
 after(async () => { if (!pool) return; try { for (const s of F.SCHOOLS) await q('delete from schools where id=$1', [s.id]); } finally { await pool.end(); } });
 

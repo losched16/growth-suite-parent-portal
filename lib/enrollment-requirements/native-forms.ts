@@ -9,6 +9,8 @@ import { isBlockVisible } from '../forms/prefill.ts';
 import type { VotelForm, VotelNode } from '../votel/types.ts';
 import type { EnrollmentRecord, GuardianProfile, StudentRecord } from '../school-data/port.ts';
 import type { ProposedChange } from './repo.ts';
+import { defaultsOf, type RuleIssue, type RuleOverlay, type RulePlan } from '../native-forms/rules.ts';
+import { compileFormRules, evaluateSubmission, sha256 } from '../native-forms/validate.ts';
 
 export type PrefillKey =
   | 'student.first_name' | 'student.last_name' | 'student.date_of_birth'
@@ -17,7 +19,9 @@ export type PrefillKey =
 /** locked = authoritative identity: rendered read-only, re-resolved on the server at submit, forged values rejected.
  *  unlocked = convenience prefill: editable; differences are recorded as PROPOSED changes, never applied. */
 export interface Binding { source: PrefillKey; locked: boolean }
-export interface NativeFormEntry { form: VotelForm; bindings: Record<string, Binding> }
+/** `rules` is a PORTAL-SIDE overlay (conditional visibility, bounds, patterns, defaults) keyed by native node id — like `bindings`, it is NOT
+ *  claimed to be native schema (native rule mapping is BLOCKED: lib/native-forms/native-rules.ts). Absent = legacy-identical behaviour. */
+export interface NativeFormEntry { form: VotelForm; bindings: Record<string, Binding>; rules?: RuleOverlay }
 export type NativeFormCatalog = (ref: string, version: string) => NativeFormEntry | null;
 
 export interface PrefillFacts { student: StudentRecord; enrollment: EnrollmentRecord; guardian: GuardianProfile | null }
@@ -43,8 +47,8 @@ export function resolveBindings(entry: NativeFormEntry, f: PrefillFacts): Record
   return out;
 }
 
-export interface PreparedForm { blocks: AdaptedBlock[]; report: CompatReport; version: string; schemaHash: string; contentHash: string; title: string }
-export type Prepared = { ok: true; form: PreparedForm } | { ok: false; code: 'unsupported_form'; issues: CompatReport['issues'] };
+export interface PreparedForm { blocks: AdaptedBlock[]; report: CompatReport; version: string; schemaHash: string; contentHash: string; title: string; rules: RulePlan | null; defaults: Record<string, string> }
+export type Prepared = { ok: true; form: PreparedForm } | { ok: false; code: 'unsupported_form'; issues: Array<CompatReport['issues'][number] | RuleIssue & { severity?: 'error' }> };
 
 const interactive = (b: AdaptedBlock) => 'key' in b;
 /** Hash of the STATIC text the guardian is shown (headers, paragraphs, consent wording): the acknowledgment's template evidence. */
@@ -59,15 +63,31 @@ export function prepareForm(entry: NativeFormEntry): Prepared {
   if (!a.report.ok) return { ok: false, code: 'unsupported_form', issues: a.report.issues.filter((i) => i.severity === 'error') };
   const bad = Object.keys(entry.bindings).filter((id) => !a.blocks.some((b) => 'key' in b && b.key === id));
   if (bad.length) return { ok: false, code: 'unsupported_form', issues: bad.map((id) => ({ nodeId: id, severity: 'error' as const, code: 'binding_without_node', message: 'prefill binding points at a node that is not an input' })) };
-  return { ok: true, form: { blocks: a.blocks, report: a.report, version: a.report.version, schemaHash: a.report.schemaHash, contentHash: contentHashOf(a.blocks), title: entry.form.name } };
+  // Documents never travel inside a form: they use the document_upload requirement (private storage, quarantine, staff review).
+  const fu = a.blocks.filter((b) => b.type === 'file_upload');
+  if (fu.length) return { ok: false, code: 'unsupported_form', issues: fu.map((b) => ({ nodeId: (b as { key: string }).key, severity: 'error' as const, code: 'file_upload_use_document_requirement', message: 'file uploads are not accepted inside enrollment forms; assign a document requirement instead' })) };
+  const compiled = compileFormRules(a.blocks, entry.rules, new Set(Object.keys(entry.bindings)));
+  if (!compiled.ok) return { ok: false, code: 'unsupported_form', issues: compiled.issues.map((i) => ({ ...i, severity: 'error' as const, message: i.message })) };
+  const plan = compiled.plan;
+  // The pin covers the native node schema AND the portal rule overlay: changing either is detected as drift, never applied silently.
+  const schemaHash = plan ? sha256({ nodes: a.report.schemaHash, rules: plan.hash }) : a.report.schemaHash;
+  return { ok: true, form: { blocks: a.blocks, report: a.report, version: a.report.version, schemaHash, contentHash: contentHashOf(a.blocks), title: entry.form.name, rules: plan, defaults: defaultsOf(plan ?? undefined) } };
 }
 
 export type NativeValidation =
-  | { ok: true; answers: Record<string, string>; lockedKeys: string[]; proposedChanges: ProposedChange[] }
+  | { ok: true; answers: Record<string, string>; lockedKeys: string[]; proposedChanges: ProposedChange[]; strippedKeys?: string[] }
   | { ok: false; code: 'unknown_field' | 'tampered_field' | 'validation'; fieldErrors: Record<string, string> };
 
 /** SERVER-SIDE validation of a raw submission. Identity fields come from `prefill`, never from the browser. */
-export function validateNativeSubmission(blocks: readonly AdaptedBlock[], prefill: Record<string, ResolvedPrefill>, raw: Record<string, unknown>): NativeValidation {
+export function validateNativeSubmission(blocks: readonly AdaptedBlock[], prefill: Record<string, ResolvedPrefill>, raw: Record<string, unknown>, plan?: RulePlan | null): NativeValidation {
+  if (plan) {
+    // SHARED ENGINE path (forms with a rule overlay): visibility, required-when-visible, bounds, patterns — identical to what the browser shows.
+    const r = evaluateSubmission(blocks, prefill, raw, plan);
+    if (!r.ok) return r;
+    const proposedChanges: ProposedChange[] = [];
+    for (const b of blocks) { if (!('key' in b)) continue; const p = prefill[b.key]; if (p && !p.locked && r.answers[b.key] !== undefined && r.answers[b.key] !== p.value) proposedChanges.push({ key: b.key, label: (b as { label: string }).label, source: p.source, from: p.value, to: r.answers[b.key] }); }
+    return { ok: true, answers: r.answers, lockedKeys: r.lockedKeys, proposedChanges, strippedKeys: r.strippedKeys };
+  }
   const inputs = blocks.filter(interactive) as Array<AdaptedBlock & { key: string }>;
   const known = new Set(inputs.map((b) => b.key));
   const unknown = Object.keys(raw).filter((k) => !known.has(k));
@@ -176,10 +196,45 @@ export const SYNTHETIC_NATIVE_FORMS: Record<string, NativeFormEntry> = {
     bindings: identity({ n_g_name: { source: 'guardian.full_name', locked: false } }),
   },
 };
+
+// S4: a CONDITIONAL intake form. Native node shapes are real (text/select/checkbox/dob/consent); the conditional/bounds/pattern/default
+// behaviour is the PORTAL-SIDE overlay in `rules` (native rule schema is unverified => BLOCKED; see M2-S4-FORM-COMPATIBILITY.md).
+SYNTHETIC_NATIVE_FORMS['conditional-intake@1.0'] = {
+  form: { id: 'synthetic-form-conditional', name: 'Health & Transportation Intake', slug: 'conditional-intake', status: 'published', version: 1.0, nodes: [
+    ...identityNodes(), n('n_grade', 'text', 'Grade', { style: { width: 'half' } }),
+    n('sec_a', 'section', 'Allergies', { sectionOptions: { title: 'Allergies' } }),
+    n('n_allergy', 'select', 'Does your child have a known allergy?', { required: true, selectOptions: opts('Yes', 'No') }),
+    n('n_allergy_detail', 'textarea', 'Describe the allergy and what to do in a reaction', { required: true }),
+    n('n_epipen', 'checkbox', 'My child carries an epinephrine auto-injector'),
+    n('n_epipen_plan', 'textarea', 'Where is the auto-injector kept, and who may give it?', { required: true }),
+    n('sec_t', 'section', 'Getting to school', { sectionOptions: { title: 'Getting to school' } }),
+    n('n_transport', 'select', 'How does your child usually get to school?', { required: true, selectOptions: opts('Car', 'Bus', 'Walk', 'After-care van') }),
+    n('n_bus_route', 'text', 'Bus route (for example B-12)', { required: true, style: { width: 'half' } }),
+    n('n_pickup_name', 'text', 'Who usually drops off or walks with your child?', { required: true }),
+    n('sec_i', 'section', 'Records', { sectionOptions: { title: 'Records' } }),
+    n('n_last_physical', 'dob', 'Date of last physical exam', { required: true }),
+    n('n_policy', 'text', 'Insurance policy number (2 letters + 6 digits)', { style: { width: 'half' } }),
+    n('n_notes', 'textarea', 'Anything else the school should know?'),
+    n('n_consent', 'consent', 'Consent', { required: true, consentText: 'I confirm this information is accurate.' }),
+    submit ] },
+  bindings: identity({ n_grade: { source: 'enrollment.grade', locked: true } }),
+  rules: {
+    n_allergy_detail: { visibleWhen: { field: 'n_allergy', equals: ['Yes'] }, minLength: 10, maxLength: 600 },
+    n_epipen: { visibleWhen: { match: 'all', conditions: [{ field: 'n_allergy', equals: ['Yes'] }, { match: 'any', conditions: [{ field: 'n_grade', equals: ['K', '1', '2', '3'] }, { field: 'n_transport', equals: ['After-care van'] }] }] } },
+    n_epipen_plan: { visibleWhen: { field: 'n_epipen', equals: ['true'] } },
+    n_transport: { defaultValue: 'Car' },
+    n_bus_route: { visibleWhen: { field: 'n_transport', equals: ['Bus'] }, pattern: '[A-Z]{1,2}-?\\d{1,3}', patternMessage: 'Use the format B-12.' },
+    n_pickup_name: { visibleWhen: { match: 'any', conditions: [{ field: 'n_transport', equals: ['Car'] }, { field: 'n_transport', equals: ['Walk'] }] }, minLength: 3 },
+    n_last_physical: { min: '2025-06-01', max: '2027-06-30' },
+    n_policy: { pattern: '[A-Z]{2}\\d{6}', patternMessage: 'Two capital letters followed by six digits, for example AB123456.', maxLength: 8 },
+    n_notes: { defaultValue: 'No additional notes.', maxLength: 300 },
+  },
+};
 /** The portal-side pointer stored in a requirement template: pins ONE native form VERSION and its schema hash. */
 export const formRefFor = (key: string): { formRef: string; formVersion: string; schemaHash: string } => {
-  const e = SYNTHETIC_NATIVE_FORMS[key]; const r = adaptVotelForm(e.form).report;
-  return { formRef: key.split('@')[0], formVersion: normaliseVersion(e.form.version), schemaHash: r.schemaHash };
+  const e = SYNTHETIC_NATIVE_FORMS[key]; const p = prepareForm(e);
+  if (!p.ok) throw new Error(`synthetic form ${key} is not supported: ${JSON.stringify(p.issues)}`);
+  return { formRef: key.split('@')[0], formVersion: normaliseVersion(e.form.version), schemaHash: p.form.schemaHash };
 };
 export const syntheticNativeCatalog: NativeFormCatalog = (ref, version) => {
   const hit = Object.entries(SYNTHETIC_NATIVE_FORMS).find(([k, e]) => k.split('@')[0] === ref && normaliseVersion(e.form.version) === version);

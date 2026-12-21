@@ -8,7 +8,7 @@
 //  * staff approvals/waivers/corrections need an identified staff actor and (waive/reopen/corrections) a reason.
 import type { Actor, EvidenceProof, HistoryEntry, RequirementKind, RequirementState, RequirementTemplate } from './types.ts';
 
-export type RequirementEvent = 'start' | 'submit' | 'begin_review' | 'request_corrections' | 'approve' | 'verify_evidence' | 'staff_complete' | 'waive' | 'expire' | 'reopen';
+export type RequirementEvent = 'start' | 'submit' | 'begin_review' | 'request_corrections' | 'approve' | 'verify_evidence' | 'staff_complete' | 'waive' | 'expire' | 'reopen' | 'security_reject';
 export type TransitionError =
   | 'actor_not_permitted' | 'illegal_from_state' | 'policy_mismatch' | 'invalid_submission' | 'staff_id_required' | 'reason_required'
   | 'evidence_required' | 'evidence_not_system_verified' | 'evidence_type_mismatch' | 'unknown_event';
@@ -56,6 +56,9 @@ export function applyEvent(cur: TransitionInput, event: RequirementEvent, actor:
     case 'staff_complete': { const e = staffOnly(); if (e) return fail(e); if (policy !== 'staff_manual') return fail('policy_mismatch'); if (!OPEN.includes(cur.state)) return fail('illegal_from_state'); return done('completed'); }
     case 'waive': { const e = staffOnly(); if (e) return fail(e); if (!reason) return fail('reason_required'); if (!OPEN.includes(cur.state) && cur.state !== 'expired') return fail('illegal_from_state'); return done('waived'); }
     case 'expire': { if (actor.kind === 'guardian') return fail('actor_not_permitted'); if (actor.kind === 'staff' && !actor.id) return fail('staff_id_required'); if (!OPEN.includes(cur.state)) return fail('illegal_from_state'); return done('expired'); }
+    // SYSTEM only: a submitted/in-review document failed a security check (infected / unreadable). It can only send the item back for a
+    // replacement; it can never complete or waive anything. A reason is mandatory and parent-visible.
+    case 'security_reject': { if (actor.kind !== 'system') return fail('actor_not_permitted'); if (!reason) return fail('reason_required'); if (!['in_progress', 'submitted', 'under_review'].includes(cur.state)) return fail('illegal_from_state'); return done('corrections_required'); }
     case 'reopen': { const e = staffOnly(); if (e) return fail(e); if (!reason) return fail('reason_required'); if (!['completed', 'waived', 'expired'].includes(cur.state)) return fail('illegal_from_state'); return done('in_progress'); }
     default: return fail('unknown_event');
   }

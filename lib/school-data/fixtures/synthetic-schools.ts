@@ -8,7 +8,8 @@ import { formRefFor } from '../../enrollment-requirements/native-forms.ts';
 const uuid = (kind: number, n: number) => `${kind.toString(16).padStart(8, '0')}-0000-4000-8000-${n.toString().padStart(12, '0')}`;
 export const SCHOOL_MAPLE = uuid(0x5e1, 1);
 export const SCHOOL_HARBOR = uuid(0x5e1, 2);
-export const SYNTHETIC_SCHOOL_IDS: readonly string[] = [SCHOOL_MAPLE, SCHOOL_HARBOR];
+export const SCHOOL_CEDAR = uuid(0x5e1, 3);
+export const SYNTHETIC_SCHOOL_IDS: string[] = [SCHOOL_MAPLE, SCHOOL_HARBOR, SCHOOL_CEDAR];
 
 export interface FxStudent { objectId: string; portalId: string; permanentId: string; schoolId: string; firstName: string; lastName: string; grade: string | null; status: string; dateOfBirth: string }
 export interface FxEnrollment {
@@ -104,3 +105,52 @@ export const STAFF_USERS: FxStaff[] = [
   { staffId: 'staff-synthetic-2', schoolId: SCHOOL_HARBOR, name: 'Mr. Lindqvist (synthetic staff)' },
 ];
 export const isSyntheticStaff = (schoolId: string, staffId: string) => STAFF_USERS.some((s) => s.schoolId === schoolId && s.staffId === staffId);
+
+
+// ---------------------------------------------------------------------------------------------------------------------
+// S4 additions (purely additive; S0-S3 fixtures above are unchanged): a third school with enough variety of grade, program,
+// enrollment type and academic year to exercise the staff review queue filters and the document-upload requirements.
+// ---------------------------------------------------------------------------------------------------------------------
+SCHOOLS.push({ id: SCHOOL_CEDAR, name: 'Cedar Ridge School (SYNTHETIC)' });
+const stc = (n: number, first: string, last: string, grade: string, dob: string): FxStudent => ({ ...st(n, SCHOOL_CEDAR, first, last, grade), dateOfBirth: dob });
+export const LINH = stc(20, 'Linh', 'Tran', 'K', '2021-05-02');
+export const MINH = stc(21, 'Minh', 'Tran', '4', '2016-09-12');
+export const INES = stc(22, 'Ines', 'Ortiz', '7', '2013-02-20');
+export const TOMAS = stc(23, 'Tomas', 'Ortiz', '2', '2018-12-01');
+export const WREN = stc(24, 'Wren', 'Ashby', 'K', '2021-08-30');
+STUDENTS.push(LINH, MINH, INES, TOMAS, WREN);
+const enc = (n: number, studentObjectId: string, academicYear: string, program: string, grade: string, enrollmentType: EnrollmentType, status: string, prior: string | null = null): FxEnrollment =>
+  en(n, { studentObjectId, schoolId: SCHOOL_CEDAR, academicYear, status, program, grade, enrollmentType, priorEnrollmentObjectId: prior });
+export const E_LINH = enc(20, LINH.objectId, '2026-2027', 'Primary', 'K', 'new', 'Applied');
+export const E_MINH_PRIOR = enc(21, MINH.objectId, '2025-2026', 'Elementary', '3', 'new', 'Enrolled');
+export const E_MINH = enc(22, MINH.objectId, '2026-2027', 'Elementary', '4', 'returning', 'Re-enrolling', E_MINH_PRIOR.objectId);
+export const E_INES = enc(23, INES.objectId, '2026-2027', 'Middle School', '7', 'new', 'Applied');
+export const E_TOMAS = enc(24, TOMAS.objectId, '2026-2027', 'Elementary', '2', 'returning', 'Re-enrolling');
+export const E_WREN = enc(25, WREN.objectId, '2026-2027', 'Primary', 'K', 'new', 'Applied');
+ENROLLMENTS.push(E_LINH, E_MINH_PRIOR, E_MINH, E_INES, E_TOMAS, E_WREN);
+export const PAULA = g(20, SCHOOL_CEDAR, 'Paula Tran', 'paula.tran@example.test', [LINH.objectId, MINH.objectId]);
+export const RAUL = g(21, SCHOOL_CEDAR, 'Raul Ortiz', 'raul.ortiz@example.test', [INES.objectId, TOMAS.objectId]);
+export const JUNE = g(22, SCHOOL_CEDAR, 'June Ashby', 'june.ashby@example.test', [WREN.objectId]);
+export const SIMON = g(23, SCHOOL_CEDAR, 'Simon Tran', 'simon.tran@example.test', [LINH.objectId]);        // co-guardian: may VIEW Linh, may not submit or see medical
+export const REVA = g(24, SCHOOL_CEDAR, 'Reva Ortiz', 'reva.ortiz@example.test', [INES.objectId]);          // co-guardian whose access was REVOKED
+GUARDIANS.push(PAULA, RAUL, JUNE, SIMON, REVA);
+const FULL = ['view_student', 'submit_forms', 'view_medical'];
+ACCESS_ROWS.push(
+  row(PAULA, LINH, 'active', FULL), row(PAULA, MINH, 'active', FULL), row(RAUL, INES, 'active', FULL), row(RAUL, TOMAS, 'active', FULL), row(JUNE, WREN, 'active', FULL),
+  row(SIMON, LINH, 'active', ['view_student']), row(REVA, INES, 'revoked', FULL),
+);
+STAFF_USERS.push({ staffId: 'staff-synthetic-3', schoolId: SCHOOL_CEDAR, name: 'Ms. Okoye (synthetic staff)' });
+
+export function cedarItems(now: Date): Items {
+  const t = (key: string, kind: Items[number]['kind'], title: string, policy: Items[number]['completionPolicy'], extra: Partial<Items[number]> = {}): Items[number] =>
+    ({ key, kind, title, required: true, completionPolicy: policy, applies: {}, dependsOn: [], ...extra });
+  return [
+    t('health_transport_intake', 'native_form', 'Health & transportation intake', 'auto_on_valid_submission', { ref: formRefFor('conditional-intake@1.0'), dueDate: day(now, 14) }),
+    t('birth_certificate', 'document_upload', 'Birth certificate', 'staff_review', { applies: { enrollmentTypes: ['new'] }, ref: { docType: 'birth_certificate', allowed: 'pdf,png,jpeg' }, dueDate: day(now, 10) }),
+    t('immunization_record', 'document_upload', 'Immunization record', 'staff_review', { ref: { docType: 'immunization_record', allowed: 'pdf,png,jpeg', sensitive: 'true' }, dueDate: day(now, 7) }),
+    t('previous_school_records', 'document_upload', 'Previous school records', 'staff_review', { applies: { enrollmentTypes: ['new'], grades: ['1', '2', '3', '4', '5', '6', '7', '8'] }, ref: { docType: 'previous_school_records', allowed: 'pdf' }, dueDate: day(now, 21) }),
+    t('medication_authorization', 'document_upload', 'Medication authorization', 'staff_review', { required: false, ref: { docType: 'medication_authorization', allowed: 'pdf', sensitive: 'true' } }),
+    t('other_documents', 'document_upload', 'Other documentation requested by the school', 'staff_review', { required: false, ref: { docType: 'other', allowed: 'pdf,png,jpeg' } }),
+    t('registration_fee', 'payment', 'Registration fee', 'verified_external_evidence', {}),
+  ];
+}

@@ -16,19 +16,22 @@ import { applyEvent } from './state.ts';
 export interface ActionDeps {
   port: SchoolDataPort; repo: RequirementRepo; forms: NativeFormCatalog; now: () => Date; tokenSecret: string;
   staffDirectory?: (schoolId: string, staffId: string) => boolean;
+  /** STAFF-side facts about enrollments (student name, grade, program ...) for the review queue. School-scoped by the provider. Synthetic in S4. */
+  staffFacts?: (schoolId: string) => import('./queue.ts').StaffFact[];
+  schoolName?: (schoolId: string) => string;
 }
 export type ActionError = TransitionError | 'conflict' | 'duplicate_submission' | 'not_found' | 'forbidden' | 'blocked' | 'not_submittable_here' | 'form_unavailable'
-  | 'form_changed' | 'evidence_already_used' | 'invalid_submission_fields' | 'forged_field' | 'bad_token' | 'token_expired' | 'stale_form' | 'unknown_field';
+  | 'form_changed' | 'document_review_required' | 'evidence_already_used' | 'invalid_submission_fields' | 'forged_field' | 'bad_token' | 'token_expired' | 'stale_form' | 'unknown_field';
 export type ActionResult =
   | { ok: true; state: RequirementState; assignment: RequirementAssignment; replayed?: boolean }
   | { ok: false; error: ActionError; fieldErrors?: Record<string, string>; blockedBy?: string[] };
 const fail = (error: ActionError, extra: object = {}): ActionResult => ({ ok: false, error, ...extra });
 const SUBMISSION_KINDS = ['native_form', 'manual_acknowledgment'];
 
-interface Target { a: RequirementAssignment; blockedBy: string[]; facts: { student: NonNullable<Awaited<ReturnType<SchoolDataPort['getStudent']>>>; enrollment: import('../school-data/port.ts').EnrollmentRecord; guardian: GuardianProfile | null } }
+export interface Target { a: RequirementAssignment; blockedBy: string[]; facts: { student: NonNullable<Awaited<ReturnType<SchoolDataPort['getStudent']>>>; enrollment: import('../school-data/port.ts').EnrollmentRecord; guardian: GuardianProfile | null } }
 
 /** Resolve + AUTHORIZE the target through the read path, cross-checking every native UUID against its permanent business id. */
-async function guardianTarget(d: ActionDeps, ctx: PortContext, studentKey: string, enrollmentKey: string | null, assignmentId: string): Promise<{ t: Target } | { error: 'not_found' | 'forbidden' }> {
+export async function guardianTarget(d: ActionDeps, ctx: PortContext, studentKey: string, enrollmentKey: string | null, assignmentId: string): Promise<{ t: Target } | { error: 'not_found' | 'forbidden' }> {
   const view = await loadEnrollmentView({ port: d.port, repo: d.repo, now: d.now() }, ctx, studentKey, enrollmentKey);
   if (view.status !== 'ok') return { error: 'not_found' };
   const v = view.requirements.find((r) => r.assignment.id === assignmentId);
@@ -105,7 +108,7 @@ export async function submitRequirement(d: ActionDeps, ctx: PortContext, student
   // legality BEFORE doing work (dry run of the same state machine the commit uses)
   const dry = applyEvent({ state: a.state, template: a.template }, 'submit', { kind: 'guardian', id: ctx.parentId }, { at: d.now().toISOString(), assignmentId: a.id, validSubmission: true });
   if (!dry.ok) return fail(dry.error);
-  const val = validateNativeSubmission(f.blocks, resolveBindings(entry, facts), raw);
+  const val = validateNativeSubmission(f.blocks, resolveBindings(entry, facts), raw, f.rules);
   if (!val.ok) return fail(val.code === 'unknown_field' ? 'unknown_field' : val.code === 'tampered_field' ? 'forged_field' : 'invalid_submission_fields', { fieldErrors: val.fieldErrors });
   const at = d.now().toISOString();
   const submission: SubmissionRecord = {
@@ -128,6 +131,8 @@ export interface StaffCtx { schoolId: string; staffId: string }
 export async function staffAct(d: ActionDeps, staff: StaffCtx, assignmentId: string, action: StaffAction, reason?: string, internalNote?: string): Promise<ActionResult> {
   if (!d.staffDirectory?.(staff.schoolId, staff.staffId)) return fail('forbidden');             // must be a staff member OF THIS SCHOOL
   const a = await d.repo.getAssignment(staff.schoolId, assignmentId); if (!a) return fail('not_found');
+  // Documents are approved / sent back ONLY through the document review path, which binds the decision to ONE version and checks its release status.
+  if (a.template.kind === 'document_upload' && (action === 'approve' || action === 'request_corrections')) return fail('document_review_required');
   const actor: Actor = { kind: 'staff', id: staff.staffId };
   const x = await transitionAssignment(d.repo, staff.schoolId, a.enrollmentObjectId, a.id, action, actor, { at: d.now().toISOString(), reason, internalNote });
   return x.ok ? { ok: true, state: x.assignment.state, assignment: x.assignment } : fail(x.error);

@@ -11,7 +11,7 @@
     "test:votel:db": "node --experimental-strip-types --disable-warning=ExperimentalWarning --import ./lib/votel/__tests__/db/register-alias.mjs --test lib/votel/__tests__/db/db.test.ts",
     "test:pgstore-it": "node --experimental-strip-types --disable-warning=ExperimentalWarning --test lib/votel-events/__tests__/pg-store.integration.ts",
     "test:m2-pg": "node --experimental-strip-types --disable-warning=ExperimentalWarning --test lib/enrollment-requirements/__tests__/pg-repo.integration.ts",
-    "test:m1": "node --experimental-strip-types --disable-warning=ExperimentalWarning --test lib/guardian-access/__tests__/*.test.ts lib/school-data/__tests__/*.test.ts lib/votel-events/__tests__/*.test.ts lib/native-sync/__tests__/*.test.ts lib/native-mcp/__tests__/*.test.ts lib/enrollment-requirements/__tests__/*.test.ts"
+    "test:m1": "node --experimental-strip-types --disable-warning=ExperimentalWarning --test lib/guardian-access/__tests__/*.test.ts lib/school-data/__tests__/*.test.ts lib/votel-events/__tests__/*.test.ts lib/native-sync/__tests__/*.test.ts lib/native-mcp/__tests__/*.test.ts lib/enrollment-requirements/__tests__/*.test.ts lib/native-forms/__tests__/*.test.ts lib/enrollment-documents/__tests__/*.test.ts"
   },
   "dependencies": {
     "@stripe/react-stripe-js": "^6.3.0",

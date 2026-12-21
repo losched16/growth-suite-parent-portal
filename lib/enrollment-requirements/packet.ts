@@ -9,7 +9,8 @@ const YEAR_RE = /^\d{4}-\d{4}$/;
 export const ALLOWED_POLICIES: Record<RequirementKind, readonly CompletionPolicy[]> = {
   native_form: ['auto_on_valid_submission', 'staff_review'],
   native_contract: ['verified_external_evidence'],
-  document_upload: ['auto_on_valid_submission', 'staff_review'],
+  // S4: an uploaded file is UNVERIFIED evidence (content, authenticity, legibility): it can never complete a requirement on upload alone.
+  document_upload: ['staff_review'],
   payment: ['verified_external_evidence'],
   financial_aid_application: ['staff_review', 'verified_external_evidence'],
   tuition_billing_setup: ['verified_external_evidence', 'staff_manual'],

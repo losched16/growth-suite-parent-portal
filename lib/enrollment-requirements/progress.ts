@@ -34,3 +34,21 @@ export function summarize(views: readonly AssignmentView[]): Progress {
     allRequiredSatisfied: req.length > 0 && reqSat === req.length,
   };
 }
+
+export interface ConfirmationEligibility { eligible: boolean; outstandingRequired: string[]; inReview: string[]; correctionsRequired: string[] }
+/**
+ * READ-ONLY eligibility signal for a staff member to confirm an enrollment. It never confirms anything and never changes a native
+ * Enrollment or Student status: that stays a deliberate staff action in Growth Suite. Eligible only when EVERY required requirement
+ * is satisfied (completed by an approved/verified route, or waived with a recorded reason); an upload, a rejected file, a
+ * quarantined file or an unverified external claim never counts.
+ */
+export function confirmationEligibility(views: readonly AssignmentView[]): ConfirmationEligibility {
+  const req = views.filter((v) => v.assignment.template.required);
+  const open = req.filter((v) => !v.satisfied);
+  return {
+    eligible: req.length > 0 && open.length === 0,
+    outstandingRequired: open.map((v) => v.assignment.requirementKey),
+    inReview: open.filter((v) => ['submitted', 'under_review'].includes(v.assignment.state)).map((v) => v.assignment.requirementKey),
+    correctionsRequired: open.filter((v) => v.assignment.state === 'corrections_required').map((v) => v.assignment.requirementKey),
+  };
+}

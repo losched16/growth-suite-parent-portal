@@ -73,6 +73,8 @@ export interface RequirementAssignment {
   evidence: EvidenceProof[];
   /** The ONE submission whose approval/auto-validation satisfies this requirement (null unless completed via a submission). Earlier attempts stay as history. */
   satisfiedBySubmissionId: string | null;
+  /** document_upload requirements: the ONE document version whose staff approval satisfies the requirement (null otherwise). Earlier versions stay as history. */
+  satisfiedByDocumentVersionId?: string | null;
 }
 
 export interface HistoryEntry {

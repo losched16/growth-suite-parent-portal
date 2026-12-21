@@ -76,6 +76,9 @@ export default async function ChildPage({ params, searchParams }: { params: Prom
                 {canSubmit && ['native_form', 'manual_acknowledgment'].includes(t.kind) && ['not_started', 'in_progress', 'corrections_required'].includes(a.state) && v.blockedBy.length === 0 &&
                   <Link href={`/enrollment-demo/children/${studentKey}/requirements/${a.id}`} data-testid="open-form" className="mt-3 inline-block rounded-lg bg-emerald-600 px-3.5 py-1.5 text-sm font-medium text-white hover:bg-emerald-700">{a.state === 'not_started' ? 'Start form' : a.state === 'corrections_required' ? 'Fix and resubmit' : 'Continue form'}</Link>}
                 {['native_form', 'manual_acknowledgment'].includes(t.kind) && ['submitted', 'under_review', 'completed'].includes(a.state) && <Link href={`/enrollment-demo/children/${studentKey}/requirements/${a.id}`} data-testid="view-submission" className="mt-3 inline-block text-sm text-slate-600 underline">View submission</Link>}
+                {t.kind === 'document_upload' && (canSubmit && ['not_started', 'in_progress', 'corrections_required'].includes(a.state) && v.blockedBy.length === 0
+                  ? <Link href={`/enrollment-demo/children/${studentKey}/requirements/${a.id}`} data-testid="open-upload" className="mt-3 inline-block rounded-lg bg-emerald-600 px-3.5 py-1.5 text-sm font-medium text-white hover:bg-emerald-700">{a.state === 'corrections_required' ? 'Upload a corrected document' : 'Upload document'}</Link>
+                  : <Link href={`/enrollment-demo/children/${studentKey}/requirements/${a.id}`} data-testid="view-uploads" className="mt-3 inline-block text-sm text-slate-600 underline">View uploads</Link>)}
               </li>); })}
           </ul>}
     </section>

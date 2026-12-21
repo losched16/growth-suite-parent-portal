@@ -32,3 +32,16 @@ export function Bar({ percent }: { percent: number }) {
   );
 }
 export const fmtDate = (d: string) => new Date(`${d}T12:00:00Z`).toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric', timeZone: 'UTC' });
+
+// ---- S4 document labels (honest: "not malware-scanned" is never shown as scanned) ----
+export const SCAN_LABEL: Record<string, string> = {
+  pending: 'Security check pending', clean: 'Security check passed', infected: 'Blocked by security check', failed: 'Security check could not run', not_configured: 'Not malware-scanned (no scanner configured)',
+};
+export const SCAN_STYLE: Record<string, string> = {
+  pending: 'bg-slate-100 text-slate-700', clean: 'bg-emerald-50 text-emerald-800', infected: 'bg-rose-50 text-rose-800', failed: 'bg-amber-50 text-amber-900', not_configured: 'bg-amber-50 text-amber-900',
+};
+export const REVIEW_LABEL: Record<string, string> = {
+  pending: 'Awaiting review', approved: 'Approved', correction_requested: 'Corrections requested', security_rejected: 'Rejected (security)',
+};
+export function ScanChip({ scan }: { scan: string }) { return <span data-testid="scan-chip" data-scan={scan} className={`rounded px-1.5 py-0.5 text-xs ${SCAN_STYLE[scan] ?? SCAN_STYLE.pending}`}>{SCAN_LABEL[scan] ?? scan}</span>; }
+export const fmtBytes = (n: number) => (n < 1024 ? `${n} B` : n < 1048576 ? `${(n / 1024).toFixed(1)} KB` : `${(n / 1048576).toFixed(1)} MB`);

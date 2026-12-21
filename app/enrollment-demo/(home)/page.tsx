@@ -8,6 +8,8 @@ import { GUARDIANS, SCHOOLS, STAFF_USERS } from '@/lib/school-data/fixtures/synt
 const PERSONAS: Record<string, string> = {
   'Ana Rivera': 'Two children (new Kindergartner + returning 3rd grader)', 'Ben Rivera': 'Co-guardian; access to Sofia revoked',
   'Carla Okafor': 'One returning child on an earlier packet version', 'Dev Okafor': 'Co-guardian with view-only access',
+  'Paula Tran': 'Cedar: birth cert awaiting review; immunization sent back then replaced (v2); Minh complete except fee', 'Raul Ortiz': 'Cedar: Ines (corrections needed) and Tomas (nothing uploaded yet)',
+  'June Ashby': 'Cedar: Wren — an upload was quarantined by a security check', 'Simon Tran': 'Cedar co-guardian: view-only, cannot upload or see medical documents', 'Reva Ortiz': 'Cedar co-guardian whose access was revoked',
   'Uma Unauthorized': 'Shares a CRM contact link with children but has NO access', 'Omar Other': 'Guardian at a different school',
 };
 

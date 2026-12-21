@@ -15,14 +15,14 @@ import { NotConfiguredScanner } from '../enrollment-documents/scanner.ts';
 import type { DocDeps } from '../enrollment-documents/actions.ts';
 
 export const demoEnabled = () => fixtureAvailability(process.env).available;
-let repoP: Promise<InMemoryRequirementRepo> | null = null;
-let storeSingleton: PrivateDocumentStore | null = null;
+// Pinned on globalThis: Next bundles pages and route handlers separately, and BOTH must see the same synthetic in-memory repo and store.
+const G = globalThis as unknown as { __gsDemoRepo?: Promise<InMemoryRequirementRepo>; __gsDemoStore?: PrivateDocumentStore };
 /** SYNTHETIC local private store (outside the app directory, never public). Only constructed when the demo guard allows it. */
-export const docStore = (): PrivateDocumentStore => (storeSingleton ??= new LocalDiskDocumentStore());
+export const docStore = (): PrivateDocumentStore => (G.__gsDemoStore ??= new LocalDiskDocumentStore());
 export interface Demo { port: SchoolDataPort; repo: InMemoryRequirementRepo; now: Date }
 export async function demo(): Promise<Demo> {
-  repoP ??= buildSyntheticRequirements(new Date()).then(async (r) => { await seedCedar(r, new Date(), docStore()); return r; });
-  return { port: createFixturePort({ students: STUDENTS, enrollments: ENROLLMENTS, guardians: GUARDIANS, accessRows: ACCESS_ROWS }), repo: await repoP, now: new Date() };
+  G.__gsDemoRepo ??= buildSyntheticRequirements(new Date()).then(async (r) => { await seedCedar(r, new Date(), docStore()); return r; });
+  return { port: createFixturePort({ students: STUDENTS, enrollments: ENROLLMENTS, guardians: GUARDIANS, accessRows: ACCESS_ROWS }), repo: await G.__gsDemoRepo, now: new Date() };
 }
 /** The signed-in synthetic guardian, or null. Also re-checks the guard for the guardian's school. */
 export function demoGuardian(cookie: string | undefined): FxGuardian | null {
